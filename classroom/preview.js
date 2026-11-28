@@ -26,18 +26,13 @@ async function load() {
   const {key} = await response.json();
   const raw = Uint8Array.from(key.match(/../g), pair => parseInt(pair,16));
   const aes = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']);
-  const lesson = await fetch('./reels-v4.bin');
+  const lesson = await fetch('./reels-v5.bin');
   if (!lesson.ok) throw new Error();
   const sealed = new Uint8Array(await lesson.arrayBuffer());
   const bytes = await crypto.subtle.decrypt({name:'AES-GCM',iv:sealed.subarray(0,12)},aes,sealed.subarray(12));
   const html = new TextDecoder().decode(bytes);
-  const themeResponse = await fetch('./lesson-theme.css');
-  if (!themeResponse.ok) throw new Error();
-  const theme = await themeResponse.text();
   if (current !== version) return;
-  frame.srcdoc = html
-    .replace('</head>', () => '<style>' + theme + '</style></head>')
-    .replace('<span class="ttl">따라하기 · 부산 패밀리데이 영상 만들기</span>', '<span class="ttl"><strong>튜토리얼</strong></span>');
+  frame.srcdoc = html;
   frame.hidden = false;
   panel.hidden = true;
 }
