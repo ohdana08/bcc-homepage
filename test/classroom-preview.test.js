@@ -1,0 +1,23 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {classroomPreview} from '../lib/classroom-preview.js';
+
+for (const [label, token, user, admin, expected] of [
+  ['anonymous', null, null, false, 401],
+  ['expired session', 'expired', null, false, 401],
+  ['ordinary account', 'valid', {id:'student'}, false, 403],
+  ['instructor', 'valid', {id:'instructor'}, true, 200]
+]) {
+  test('classroom preview access: '+label, async () => {
+    const db = {
+      auth:{getUser:async () => ({data:{user}})},
+      from:() => ({select:() => ({eq:() => ({maybeSingle:async () => ({data:{is_admin:admin}})})})})
+    };
+    const headers = {};
+    const res = {code:200, setHeader:(k,v)=>{headers[k]=v;},status(n){this.code=n;return this;}, end(){},json(body){this.body=body;}};
+    await classroomPreview({method:'GET',headers:token?{authorization:'Bearer '+token}:{}},res,{db,env:{BCC_CLASSROOM_PREVIEW_V1:'a'.repeat(64)}});
+    assert.equal(res.code,expected);
+    assert.equal(Boolean(res.body?.key),expected===200);
+    assert.match(headers['Cache-Control'],/no-store/);
+  });
+}

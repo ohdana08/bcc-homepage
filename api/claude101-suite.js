@@ -18,7 +18,10 @@ import { handleInquiryNotifications } from '../lib/inquiry-notifications.js';
 
 import { handleMentoringAdmin } from '../lib/mentoring-admin.js';
 
+import { classroomPreview } from '../lib/classroom-preview.js';
+
 const HANDLERS = {
+  'classroom-preview': classroomPreview,
   'mentoring-admin': handleMentoringAdmin,
   'lecture-desk': handleLectureDesk,
   'inquiry-notifications': handleInquiryNotifications,
