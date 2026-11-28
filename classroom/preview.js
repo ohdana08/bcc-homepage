@@ -37,7 +37,7 @@ async function load() {
   if (current !== version) return;
   frame.srcdoc = html
     .replace('</head>', () => '<style>' + theme + '</style></head>')
-    .replace('<span class="ttl">따라하기 · 부산 패밀리데이', '<span class="ttl"><strong>따라하기 · 부산 패밀리데이</strong>');
+    .replace('<span class="ttl">따라하기 · 부산 패밀리데이 영상 만들기</span>', '<span class="ttl"><strong>튜토리얼</strong></span>');
   frame.hidden = false;
   panel.hidden = true;
 }
