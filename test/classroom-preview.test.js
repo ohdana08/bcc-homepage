@@ -15,7 +15,7 @@ for (const [label, token, user, admin, expected] of [
     };
     const headers = {};
     const res = {code:200, setHeader:(k,v)=>{headers[k]=v;},status(n){this.code=n;return this;}, end(){},json(body){this.body=body;}};
-    await classroomPreview({method:'GET',headers:token?{authorization:'Bearer '+token}:{}},res,{db,env:{BCC_CLASSROOM_PREVIEW_V3:'a'.repeat(64)}});
+    await classroomPreview({method:'GET',headers:token?{authorization:'Bearer '+token}:{}},res,{db,env:{BCC_CLASSROOM_PREVIEW_V4:'a'.repeat(64)}});
     assert.equal(res.code,expected);
     assert.equal(Boolean(res.body?.key),expected===200);
     assert.match(headers['Cache-Control'],/no-store/);
