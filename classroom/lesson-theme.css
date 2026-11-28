@@ -1,0 +1,42 @@
+.hw {
+  background: linear-gradient(108deg, #060d20 40%, #141332 85%, #262051);
+}
+header { background: #060d20; }
+#toc { background: white; }
+.hw .ttl {
+  color: white;
+  font-size: clamp(16px, 2vw, 24px);
+  font-weight: 850;
+  line-height: 1.24;
+  letter-spacing: -.035em;
+}
+.ttl strong { color: #fff56a; font-weight: inherit; }
+.hw .pos { color: #e4dff7; }
+button.cp[data-copy] {
+  position: relative;
+  isolation: isolate;
+  background: transparent;
+  color: #22183e;
+  padding: 0 8px;
+  min-width: 62px;
+  height: 62px;
+  font-weight: 850;
+}
+button.cp[data-copy]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: #fff56a;
+  clip-path: polygon(50.0% 0.0%, 56.9% 6.5%, 65.5% 2.4%, 70.0% 10.8%, 79.4% 9.5%, 81.1% 18.9%, 90.5% 20.6%, 89.2% 30.0%, 97.6% 34.5%, 93.5% 43.1%, 100.0% 50.0%, 93.5% 56.9%, 97.6% 65.5%, 89.2% 70.0%, 90.5% 79.4%, 81.1% 81.1%, 79.4% 90.5%, 70.0% 89.2%, 65.5% 97.6%, 56.9% 93.5%, 50.0% 100.0%, 43.1% 93.5%, 34.5% 97.6%, 30.0% 89.2%, 20.6% 90.5%, 18.9% 81.1%, 9.5% 79.4%, 10.8% 70.0%, 2.4% 65.5%, 6.5% 56.9%, 0.0% 50.0%, 6.5% 43.1%, 2.4% 34.5%, 10.8% 30.0%, 9.5% 20.6%, 18.9% 18.9%, 20.6% 9.5%, 30.0% 10.8%, 34.5% 2.4%, 43.1% 6.5%);
+}
+button.cp[data-copy]:hover::before { background: #ffed48; }
+button.cp[data-copy]:focus-visible, #next:focus-visible { outline: 3px solid #4c3393; outline-offset: 2px; }
+#next {
+  background: #9a7bf3;
+  color: #fff;
+  font-size: 19px;
+  font-weight: 800;
+  border-radius: 4px;
+}
+#next:hover:enabled { background: #8868df; }
