@@ -180,7 +180,15 @@
     return supabase;
   }
 
+  if (new URLSearchParams(location.search).get('from') === 'classroom') {
+    sessionStorage.setItem('bcc-return-classroom', '1');
+  }
   function showHub() {
+    if (sessionStorage.getItem('bcc-return-classroom') === '1') {
+      sessionStorage.removeItem('bcc-return-classroom');
+      location.replace('/classroom/preview.html');
+      return;
+    }
     $('loginView').classList.add('hidden');
     $('hubView').classList.remove('hidden');
   }

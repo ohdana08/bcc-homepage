@@ -17,7 +17,7 @@ async function load() {
     if (event === 'SIGNED_OUT' || (owner && owner !== session?.user.id)) clear('관리자 계정으로 다시 로그인해 주세요.');
   });
   const {data:{session}} = await client.auth.getSession();
-  if (!session) return clear('BCC 관리자 로그인 후 이 페이지를 다시 열어 주세요.');
+  if (!session) return clear('아래 버튼으로 관리자 로그인하면 교안 1단계가 열립니다.');
   owner = session.user.id;
   const current = version;
   const response = await fetch('/api/claude101-suite?fn=classroom-preview', {cache:'no-store',headers:{Authorization:'Bearer ' + session.access_token}});
@@ -26,7 +26,7 @@ async function load() {
   const {key} = await response.json();
   const raw = Uint8Array.from(key.match(/../g), pair => parseInt(pair,16));
   const aes = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']);
-  const lesson = await fetch('./reels-v1.bin');
+  const lesson = await fetch('./reels-v2.bin');
   if (!lesson.ok) throw new Error();
   const sealed = new Uint8Array(await lesson.arrayBuffer());
   const bytes = await crypto.subtle.decrypt({name:'AES-GCM',iv:sealed.subarray(0,12)},aes,sealed.subarray(12));
