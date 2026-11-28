@@ -1,3 +1,4 @@
+import { readLesson } from './read-lesson.js';
 const panel = document.querySelector('main');
 const frame = document.querySelector('iframe');
 const status = panel.querySelector('p');
@@ -24,13 +25,7 @@ async function load() {
   if ([401,403].includes(response.status)) return clear('BCC 관리자만 교안을 열 수 있습니다.');
   if (!response.ok) throw new Error();
   const {key} = await response.json();
-  const raw = Uint8Array.from(key.match(/../g), pair => parseInt(pair,16));
-  const aes = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']);
-  const lesson = await fetch('./reels-v5.bin');
-  if (!lesson.ok) throw new Error();
-  const sealed = new Uint8Array(await lesson.arrayBuffer());
-  const bytes = await crypto.subtle.decrypt({name:'AES-GCM',iv:sealed.subarray(0,12)},aes,sealed.subarray(12));
-  const html = new TextDecoder().decode(bytes);
+  const html = await readLesson(key);
   if (current !== version) return;
   frame.srcdoc = html;
   frame.hidden = false;
