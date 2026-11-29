@@ -28,7 +28,13 @@ form.addEventListener('submit', async event => {
     }
     if (!response.ok) throw new Error();
     const {key} = await response.json();
-    frame.srcdoc = await readLesson(key, form.dataset.bundle);
+    const html = await readLesson(key, form.dataset.bundle);
+    if (form.dataset.course === 'fm-report') {
+      const url = URL.createObjectURL(new Blob([html], {type: 'text/html;charset=utf-8'}));
+      location.assign(url);
+      return;
+    }
+    frame.srcdoc = html;
     frame.hidden = false;
     document.querySelector('main').hidden = true;
     document.querySelector('header').hidden = true;
