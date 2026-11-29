@@ -1,4 +1,4 @@
-import { toolNotes, toolControls } from './video-tools.js';
+import { addAssignment, toolNotes, toolControls } from './video-tools.js';
 export async function readLesson(key, file = './reels-v5.bin') {
   const raw = Uint8Array.from(key.match(/../g), pair => parseInt(pair,16));
   const aes = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']);
@@ -14,7 +14,15 @@ export async function readLesson(key, file = './reels-v5.bin') {
     const end = html.indexOf(';\nconst $=', first);
     if (end < 0) throw new Error('숏츠 교안의 끝을 찾지 못했습니다.');
     const pages = JSON.parse('[' + html.slice(first, end));
-    for (const page of pages) page[2] += toolNotes(page[0], 'shorts');
+    for (const page of pages) {
+      const notes = toolNotes(page[0], 'shorts');
+      if (!notes) continue;
+      const card = document.createElement('template');
+      card.innerHTML = page[3];
+      addAssignment(page[0], card.content);
+      page[3] = card.innerHTML;
+      page[2] += notes;
+    }
     const practice = html.slice(0, start) + 'const pages=' +
       JSON.stringify(pages).replaceAll('<', '\\u003c') + html.slice(end);
     return practice.replace('</body>', () => toolControls + '</body>').replace(/<a[^<>]*>강사 편집기 열기 ↗<\/a>/g, '')
@@ -34,6 +42,7 @@ export async function readLesson(key, file = './reels-v5.bin') {
       return;
     }
     const title = step.querySelector('h2').textContent.trim();
+    addAssignment(title, step);
     step.querySelector('.body').insertAdjacentHTML('beforeend', toolNotes(title, 'reels'));
     const number = index - first + 1;
     step.id = 's' + number;
