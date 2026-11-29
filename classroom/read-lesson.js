@@ -5,5 +5,34 @@ export async function readLesson(key, file = './reels-v5.bin') {
   if (!lesson.ok) throw new Error();
   const sealed = new Uint8Array(await lesson.arrayBuffer());
   const bytes = await crypto.subtle.decrypt({name:'AES-GCM',iv:sealed.subarray(0,12)},aes,sealed.subarray(12));
-  return new TextDecoder().decode(bytes);
+  const html = new TextDecoder().decode(bytes);
+  if (file === './shorts-lesson-v1.bin' || file === './student-shorts-lesson-v1.bin') {
+    const start = html.indexOf('const pages=[[');
+    const first = html.indexOf('["대본 두 문장을 두 장면으로 만들기"', start);
+    if (start < 0 || first < 0) throw new Error('숏츠 교안 시작 단계를 찾지 못했습니다.');
+    const practice = html.slice(0, start) + 'const pages=[' + html.slice(first);
+    return practice.replace(/<a[^<>]*>강사 편집기 열기 ↗<\/a>/g, '')
+      .replace(' 아래 버튼은 강사가 이 맥에서 직접 만든 편집기를 엽니다.', '');
+  }
+  if (file !== './reels-v5.bin') return html;
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  const steps = Array.from(doc.querySelectorAll('.step'));
+  const links = Array.from(doc.querySelectorAll('#toc a'));
+  const first = steps.findIndex(step => step.querySelector('h2')?.textContent.trim() === '하고 싶은 것만 말하기');
+  if (first < 0 || steps.length !== links.length) throw new Error('릴스 교안의 목차를 확인해 주세요.');
+  steps.forEach((step, index) => {
+    const link = links[index];
+    if (index < first) {
+      step.remove();
+      (link.closest('li') || link).remove();
+      return;
+    }
+    const number = index - first + 1;
+    step.id = 's' + number;
+    step.setAttribute('aria-label', number + '단계');
+    link.setAttribute('href', '#' + step.id);
+    link.dataset.i = String(number);
+    link.querySelector('.tn').textContent = String(number);
+  });
+  return '<!doctype html>' + doc.documentElement.outerHTML;
 }

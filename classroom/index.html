@@ -15,14 +15,14 @@
     .classroom-course h2 a { color: inherit; text-decoration: none; }
     .preview-link { display:inline-block; margin-top:1rem; padding:.65rem 1.2rem; border-radius:.5rem; background:#172923; color:white; text-decoration:none; font-weight:700; }
     .classroom-status { display: inline-block; background: #eaf3e8; color: #235039; padding: .2rem .65rem; border-radius: .35rem; font-size: .875rem; font-weight: 700; }
-  #entry {margin-top:1.4rem}
-    #entry label {display:block;font-weight:700;margin-bottom:.45rem}
+  .entry {margin-top:1.4rem}
+    .entry label {display:block;font-weight:700;margin-bottom:.45rem}
     .entry-row {display:flex;flex-wrap:wrap;gap:.5rem}
     .entry-row input {min-width:0;padding:.7rem;border:1px solid #89938e;border-radius:.5rem;font:inherit}
     .entry-row .preview-link {margin:0;border:0;font:inherit;font-weight:700;cursor:pointer}
     .teacher {display:inline-block;margin-top:1rem;color:inherit}
     #lesson {position:fixed;inset:0;width:100%;height:100dvh;border:0;background:white;z-index:10}
-    </style>
+    .setup{display:block;border:0;background:none;color:#27563d;text-decoration:underline;cursor:pointer;font:inherit;margin-top:.75rem;padding:0}.classroom-course + .classroom-course{border-top:0}</style>
 </head>
 <body>
   <header class="category-bar">
@@ -37,17 +37,28 @@
       <p>오예림 강사와 한 단계씩 따라 하는 실습 수업입니다.</p>
     </header>
     <article class="classroom-course">
-      <span class="classroom-status">16단계 실습</span>
+      <span class="classroom-status">13단계 실습</span>
       <h2>내 캐릭터와 목소리로 릴스 만들기</h2>
       <p>내 얼굴을 대신할 캐릭터를 만들고, 목소리와 배경음악을 더해 세로 영상 한 편을 완성합니다.</p>
-      <form id="entry">
-        <label for="course-code">수업 코드</label>
-        <div class="entry-row"><input id="course-code" type="text" required maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="강사가 안내한 코드"><button class="preview-link" type="submit">실습 시작 →</button></div>
-        <p id="entry-status" role="status"></p>
+      <form class="entry">
+        <label for="code-reels">수업 코드</label>
+        <div class="entry-row"><input id="code-reels" type="text" required maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="강사가 안내한 코드"><button class="preview-link" type="submit">실습 시작 →</button></div>
+        <button class="setup" type="submit" value="setup">공통 도구 설치 안내 →</button><p class="entry-status" role="status"></p>
       </form>
       <a class="teacher" href="/classroom/preview.html">강사용 미리보기 →</a>
     </article>
-    <article class="classroom-course"><span class="classroom-status">31단계 실습</span><h2>Claude Code로 숏츠 만들기</h2><a class="preview-link" href="./shorts-student.html">숏츠 실습실 입장 →</a></article>
+    <article class="classroom-course">
+      <span class="classroom-status">21단계 실습</span>
+      <h2>Claude Code로 숏츠 만들기</h2>
+      <p>대본을 장면으로 나누고 자막과 음성을 더해 세로 MP4를 완성합니다.</p>
+      <form class="entry" data-course="shorts" data-bundle="./student-shorts-lesson-v1.bin">
+        <label for="code-shorts">수업 코드</label>
+        <div class="entry-row"><input id="code-shorts" type="text" required maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="강사가 안내한 코드"><button class="preview-link" type="submit">실습 시작 →</button></div>
+        <button class="setup" type="submit" value="setup">공통 도구 설치 안내 →</button><p class="entry-status" role="status"></p>
+      </form>
+      <a class="teacher" href="/classroom/shorts.html">강사용 미리보기 →</a>
+
+    </article>
   </main>
   <iframe id="lesson" hidden title="교육생 실습 튜토리얼" sandbox="allow-scripts allow-downloads allow-popups allow-popups-to-escape-sandbox" referrerpolicy="no-referrer"></iframe>
   <script type="module" src="./student.js"></script>
