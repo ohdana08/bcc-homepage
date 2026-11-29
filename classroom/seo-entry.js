@@ -13,12 +13,22 @@ export async function openSeoLesson(code, bundle) {
     {name: 'AES-GCM', iv: sealed.subarray(16, 28)}, key, sealed.subarray(28)
   );
   const course = JSON.parse(new TextDecoder().decode(plain));
-  let html = course.html;
-  for (const [path, encoded] of Object.entries(course.images)) {
-    const bytes = Uint8Array.from(atob(encoded), char => char.charCodeAt(0));
-    const url = URL.createObjectURL(new Blob([bytes], {type: 'image/png'}));
-    html = html.replaceAll('"'+path+'"', '"'+url+'"');
-  }
+  // Create image URLs in the lesson document so they survive leaving the catalog.
+  const assets = JSON.stringify(course.images);
+  const loader = `<script>
+    const lessonImages = ${assets};
+    for (const [path, encoded] of Object.entries(lessonImages)) {
+      const bytes = Uint8Array.from(atob(encoded), char => char.charCodeAt(0));
+      const url = URL.createObjectURL(new Blob([bytes], {type: 'image/png'}));
+      document.querySelectorAll('[data-lesson-image]').forEach(element => {
+        if (element.dataset.lessonImage === path) {
+          element.setAttribute(element.tagName === 'IMG' ? 'src' : 'href', url);
+        }
+      });
+    }
+  </script>`;
+  const html = course.html.replace(/(?:src|href)="(images\/[^"]+)"/g, 'data-lesson-image="$1"')
+    .replace('</body>', () => loader + '</body>');
   const url = URL.createObjectURL(new Blob([html], {type: 'text/html;charset=utf-8'}));
   location.assign(url + '#step-1');
 }
