@@ -22,7 +22,7 @@
     .entry-row .preview-link {margin:0;border:0;font:inherit;font-weight:700;cursor:pointer}
     .teacher {display:inline-block;margin-top:1rem;color:inherit}
     #lesson {position:fixed;inset:0;width:100%;height:100dvh;border:0;background:white;z-index:10}
-    .classroom-course + .classroom-course{border-top:0}.tool-options{display:flex;gap:.65rem;align-items:flex-start;flex-wrap:wrap}.tool-options details{border:1px solid var(--line);border-radius:.5rem;overflow:hidden}.tool-options summary{background:#172923;color:white;font-weight:700;padding:.65rem 1rem;cursor:pointer}.tool-options details div{display:grid;padding:.35rem .75rem}.tool-options a{padding:.45rem .25rem;text-decoration:underline}</style>
+    .classroom-course + .classroom-course{border-top:0}.tool-options{display:flex;gap:.65rem;align-items:flex-start;flex-wrap:wrap}.tool-options details{border:1px solid var(--line);border-radius:.5rem;overflow:hidden}.tool-options summary{background:#172923;color:white;font-weight:700;padding:.65rem 1rem;cursor:pointer}.tool-options details div{display:grid;padding:.35rem .75rem}.tool-options a{padding:.45rem .25rem;text-decoration:underline}.tool-use{margin-inline-start:.4em;font-size:.9em;font-weight:400;color:#eff6f2}.tool-options details{max-width:100%}</style>
 </head>
 <body>
   <header class="category-bar">
@@ -46,17 +46,17 @@
       </div>
       <h3 id="video-tools">영상 편집 도구 11종</h3>
       <div class="tool-options">
-        <details name="setup-tool"><summary>FFmpeg</summary><div><a href="./setup/#video-windows/2">Windows 설치</a><a href="./setup/#video-mac/2">Mac 설치</a></div></details>
-        <details name="setup-tool"><summary>Silero VAD</summary><div><a href="./setup/#video-windows/3">Windows 설치</a><a href="./setup/#video-mac/3">Mac 설치</a></div></details>
-        <details name="setup-tool"><summary>Whisper</summary><div><a href="./setup/#video-windows/4">Windows 설치</a><a href="./setup/#video-mac/4">Mac 설치</a></div></details>
-        <details name="setup-tool"><summary>Playwright</summary><div><a href="./setup/#video-windows/5">Windows 설치</a><a href="./setup/#video-mac/5">Mac 설치</a></div></details>
-        <details name="setup-tool"><summary>yt-dlp</summary><div><a href="./setup/#video-windows/6">Windows 설치</a><a href="./setup/#video-mac/6">Mac 설치</a></div></details>
-        <details name="setup-tool"><summary>Pillow</summary><div><a href="./setup/#video-windows/7">Windows 설치</a><a href="./setup/#video-mac/7">Mac 설치</a></div></details>
-        <details name="setup-tool"><summary>OpenCV</summary><div><a href="./setup/#video-windows/8">Windows 설치</a><a href="./setup/#video-mac/8">Mac 설치</a></div></details>
-        <details name="setup-tool"><summary>Remotion</summary><div><a href="./setup/#video-windows/9">Windows 설치</a><a href="./setup/#video-mac/9">Mac 설치</a></div></details>
-        <details name="setup-tool"><summary>ComfyUI</summary><div><a href="./setup/#video-windows/10">Windows 설치</a><a href="./setup/#video-mac/10">Mac 설치</a></div></details>
-        <details name="setup-tool"><summary>FaceFusion</summary><div><a href="./setup/#video-windows/11">Windows 설치</a><a href="./setup/#video-mac/11">Mac 설치</a></div></details>
-        <details name="setup-tool"><summary>CosyVoice</summary><div><a href="./setup/#video-windows/12">Windows 설치</a><a href="./setup/#video-mac/12">Mac 설치</a></div></details>
+        <details name="setup-tool"><summary>FFmpeg <span class="tool-use">영상과 소리를 합쳐 MP4로 저장해요.</span></summary><div><a href="./setup/#video-windows/2">Windows 설치</a><a href="./setup/#video-mac/2">Mac 설치</a></div></details>
+        <details name="setup-tool"><summary>Silero VAD <span class="tool-use">녹음에서 말하는 구간과 조용한 구간을 찾아요.</span></summary><div><a href="./setup/#video-windows/3">Windows 설치</a><a href="./setup/#video-mac/3">Mac 설치</a></div></details>
+        <details name="setup-tool"><summary>Whisper <span class="tool-use">녹음한 말을 글로 옮겨 자막을 만들어요.</span></summary><div><a href="./setup/#video-windows/4">Windows 설치</a><a href="./setup/#video-mac/4">Mac 설치</a></div></details>
+        <details name="setup-tool"><summary>Playwright <span class="tool-use">브라우저 버튼을 자동으로 누르고 화면을 캡처해요.</span></summary><div><a href="./setup/#video-windows/5">Windows 설치</a><a href="./setup/#video-mac/5">Mac 설치</a></div></details>
+        <details name="setup-tool"><summary>yt-dlp <span class="tool-use">영상 링크에서 영상이나 소리를 내려받아요.</span></summary><div><a href="./setup/#video-windows/6">Windows 설치</a><a href="./setup/#video-mac/6">Mac 설치</a></div></details>
+        <details name="setup-tool"><summary>Pillow <span class="tool-use">사진을 자르거나 크기를 바꿔 세로 화면에 맞춰요.</span></summary><div><a href="./setup/#video-windows/7">Windows 설치</a><a href="./setup/#video-mac/7">Mac 설치</a></div></details>
+        <details name="setup-tool"><summary>OpenCV <span class="tool-use">영상에서 원하는 순간을 사진 한 장으로 뽑아요.</span></summary><div><a href="./setup/#video-windows/8">Windows 설치</a><a href="./setup/#video-mac/8">Mac 설치</a></div></details>
+        <details name="setup-tool"><summary>Remotion <span class="tool-use">글자와 그림에 움직임을 넣어 영상으로 만들어요.</span></summary><div><a href="./setup/#video-windows/9">Windows 설치</a><a href="./setup/#video-mac/9">Mac 설치</a></div></details>
+        <details name="setup-tool"><summary>ComfyUI <span class="tool-use">원하는 모습을 글로 설명해 캐릭터 이미지를 만들어요.</span></summary><div><a href="./setup/#video-windows/10">Windows 설치</a><a href="./setup/#video-mac/10">Mac 설치</a></div></details>
+        <details name="setup-tool"><summary>FaceFusion <span class="tool-use">사진이나 영상 속 얼굴을 다른 얼굴로 바꿔요.</span></summary><div><a href="./setup/#video-windows/11">Windows 설치</a><a href="./setup/#video-mac/11">Mac 설치</a></div></details>
+        <details name="setup-tool"><summary>CosyVoice <span class="tool-use">입력한 대본을 읽어 주는 음성 파일을 만들어요.</span></summary><div><a href="./setup/#video-windows/12">Windows 설치</a><a href="./setup/#video-mac/12">Mac 설치</a></div></details>
       </div>
     </article>
     <article class="classroom-course" id="cardnews">
