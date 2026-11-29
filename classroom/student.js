@@ -16,7 +16,7 @@ form.addEventListener('submit', async event => {
       method: 'POST',
       cache: 'no-store',
       headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({code: code.value})
+      body: JSON.stringify({code: code.value, course: form.dataset.course})
     });
     if (response.status === 403) {
       status.textContent = '수업 코드를 다시 확인해 주세요.';
@@ -26,7 +26,7 @@ form.addEventListener('submit', async event => {
     }
     if (!response.ok) throw new Error();
     const {key} = await response.json();
-    frame.srcdoc = await readLesson(key);
+    frame.srcdoc = await readLesson(key, form.dataset.bundle);
     frame.hidden = false;
     document.querySelector('main').hidden = true;
     document.querySelector('header').hidden = true;
