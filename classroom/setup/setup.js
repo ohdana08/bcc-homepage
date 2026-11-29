@@ -1,4 +1,4 @@
-const tools = {antigravity:'안티그래비티',claude:'클로드 코드',codex:'코덱스'};
+const tools = {antigravity:'안티그래비티',claude:'클로드 코드',codex:'코덱스',video:'영상 편집 도구'};
 const get = s => document.querySelector(s);
 const choose = get('.chooser'), main = get('main'), dialog = get('dialog');
 for (const [id, name] of Object.entries(tools)) {
@@ -27,3 +27,20 @@ get('#close').onclick=()=>dialog.close();
 get('nav').onclick=()=>dialog.close();
 window.onhashchange=show;
 show();
+
+main.addEventListener('click', async event => {
+  if (!event.target.closest('[data-copy]')) return;
+  const prompt = main.querySelector('pre');
+  const status = main.querySelector('output');
+  try {
+    await navigator.clipboard.writeText(prompt.textContent);
+    status.textContent = '복사했습니다.';
+  } catch {
+    const range = document.createRange();
+    range.selectNodeContents(prompt);
+    const selection = window.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+    status.textContent = '선택한 문장을 복사하세요.';
+  }
+});
