@@ -182,13 +182,13 @@
   }
 
   const returnCourse = new URLSearchParams(location.search).get('from');
-  if (['shorts','shorts-editor'].includes(returnCourse)) sessionStorage.setItem('bcc-return-shorts',returnCourse);
+  if (['shorts','shorts-editor','cardnews'].includes(returnCourse)) sessionStorage.setItem('bcc-return-shorts',returnCourse);
   if (returnCourse === 'classroom') {
     sessionStorage.setItem('bcc-return-classroom', '1');
   }
   function showHub() {
     const shorts = sessionStorage.getItem('bcc-return-shorts');
-    if (['shorts','shorts-editor'].includes(shorts)) {
+    if (['shorts','shorts-editor','cardnews'].includes(shorts)) {
       sessionStorage.removeItem('bcc-return-shorts');
       location.replace('/classroom/'+shorts+'.html');
       return;
