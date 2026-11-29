@@ -94,6 +94,7 @@
       <h1 style="text-align:left;font-size:20px">어떤 공장을 열까요?</h1>
       <button class="logout" id="logoutBtn">로그아웃</button>
     </div>
+    <a class="tool" href="/classroom/shorts.html"><span class="emoji">▤</span><span><span class="t">숏츠 편집기 실습실</span><span class="d">Claude Code 설치부터 MP4 완성까지 · 강사 미리보기</span></span><span class="arrow">›</span></a>
     <a class="tool" href="/classroom/preview.html">
       <span class="emoji">▤</span>
       <span><span class="t">수업 실습실</span><span class="d">영상 제작 교안 · 강사 미리보기</span></span>
@@ -180,10 +181,18 @@
     return supabase;
   }
 
-  if (new URLSearchParams(location.search).get('from') === 'classroom') {
+  const returnCourse = new URLSearchParams(location.search).get('from');
+  if (['shorts','shorts-editor'].includes(returnCourse)) sessionStorage.setItem('bcc-return-shorts',returnCourse);
+  if (returnCourse === 'classroom') {
     sessionStorage.setItem('bcc-return-classroom', '1');
   }
   function showHub() {
+    const shorts = sessionStorage.getItem('bcc-return-shorts');
+    if (['shorts','shorts-editor'].includes(shorts)) {
+      sessionStorage.removeItem('bcc-return-shorts');
+      location.replace('/classroom/'+shorts+'.html');
+      return;
+    }
     if (sessionStorage.getItem('bcc-return-classroom') === '1') {
       sessionStorage.removeItem('bcc-return-classroom');
       location.replace('/classroom/preview.html');
