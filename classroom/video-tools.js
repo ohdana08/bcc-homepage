@@ -33,13 +33,63 @@ const assignments = {
   '최종 MP4 재생해서 확인하기': 'OpenCV로 shorts-final.mp4를 다시 열어 첫 장면과 둘째 장면 중간에서 한 장씩 뽑아 최종확인.jpg에 나란히 담아 줘. 두 장면의 배경·자막을 미리보기와 대조하고 마지막 프레임까지 읽히는지 확인해 줘.'
 };
 
+const results = {
+  '하고 싶은 것만 말하기': [['ready.mp4', '5초 동안 ‘준비 완료’가 보이나요?']],
+  '얼굴 대신 나올 내 캐릭터 만들기': [['character.png', '세로 화면 안에 얼굴과 입이 모두 들어와요.']],
+  '고른 스타일로 모션그래픽 만들기': [['motion.mp4', '제목이 나타날 때 캐릭터의 움직임과 목소리를 함께 확인하세요.']],
+  '소리까지 들어간 세로 영상 뽑기': [['reel.mp4', '완성한 릴스예요. 소리를 켜고 끝까지 재생해 보세요.']],
+  '찍어둔 내 영상, 말로 편집하기': [['edited.mp4', '다듬은 음성에 맞춰 두 문장의 자막이 차례로 나타나요.']],
+  '자막을 읽기 좋게 바꾸기': [['caption.mp4', '“창문을 열어요.” 다음에 “바람이 들어와요.”가 뜨는지 보세요.']],
+  '가로 사진을 세로 화면에 맞추기': [['fill.png', '채우기 · 사진의 양옆이 잘리고 세로 화면이 가득 차요.'], ['fit.png', '맞추기 · 여백과 함께 사진의 양옆이 모두 보여요.']],
+  '장면 전환에 효과음 넣기': [['transition.mp3', '장면에 넣은 효과음만 먼저 들어 보세요.'], ['transition-scene.mp4', '둘째 문장이 시작될 때 같은 효과음이 한 번 들려요.']],
+  '영상 파일 내보내기': [['shorts.mp4', '내보낸 MP4에서 두 장면의 자막과 소리를 확인하세요.']],
+  '음성의 앞뒤 여백 자르기': [['trim.wav', '첫 음절과 끝 음절이 잘리지 않았는지 들어 보세요.']],
+  '새 문장을 내 목소리로 읽기': [['voice.wav', '예시 녹음을 참조해 새로 합성한 “오늘은 창문을 열어요.”를 들어 보세요.']],
+  '최종 MP4 재생해서 확인하기': [['frames.jpg', '최종 MP4에서 뽑은 두 장면이에요. 배경과 자막 위치를 비교하세요.'], ['shorts.mp4', '위 두 장면이 실제 영상에서 어떤 순서로 나오는지 보세요.']]
+};
+
+function showResults(prompt, items) {
+  const pair = document.createElement('div');
+  pair.className = 'practice-pair';
+  prompt.replaceWith(pair);
+  pair.append(prompt);
+  const panel = document.createElement('aside');
+  panel.className = 'practice-results';
+  const heading = document.createElement('strong');
+  heading.textContent = '실습 결과 예시';
+  panel.append(heading);
+  for (const [file, caption] of items) {
+    const figure = document.createElement('figure');
+    const type = /\.(png|jpg)$/.test(file) ? 'img' : file.endsWith('.mp4') ? 'video' : 'audio';
+    const media = document.createElement(type);
+    media.src = new URL('practice-results/' + file, import.meta.url).href;
+    if (type === 'img') media.alt = caption;
+    else {
+      media.controls = true;
+      media.preload = 'metadata';
+      media.setAttribute('aria-label', caption);
+      if (type === 'video') media.playsInline = true;
+    }
+    const label = document.createElement('figcaption');
+    label.textContent = caption;
+    figure.append(media, label);
+    panel.append(figure);
+  }
+  pair.append(panel);
+}
+
 export function addAssignment(title, container) {
   const task = assignments[title];
   if (!task) return;
+  let shown = false;
   for (const pre of container.querySelectorAll('pre')) {
     // The first character prompt only asks the learner to choose a reference.
     if (title === '얼굴 대신 나올 내 캐릭터 만들기' && pre.textContent.includes('아직 그리지는 마')) continue;
     pre.append(document.createTextNode('\n\n' + task));
+    if (!shown) {
+      showResults(pre.closest('.blk, .prompt'), results[title]);
+      shown = true;
+    }
   }
 }
 
@@ -60,6 +110,13 @@ export function toolNotes(title, course) {
 }
 
 export const toolControls = `<style>
+.practice-pair {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));align-items:start;gap:14px;margin:1rem 0}
+.practice-pair>* {min-width:0}
+.practice-results {padding:12px;border:1px solid #dce3eb;border-radius:10px;background:white}
+.practice-results figure {margin:10px 0 0}
+.practice-results figure :is(img,video,audio) {display:block;width:100%;max-height:340px;object-fit:contain;border:0}
+.practice-results figcaption {padding:6px 0;font-size:14px;line-height:1.45}
+
 .video-tool {margin:1rem 0;border-top:1px solid #dce3eb;padding:.6rem 0}
 .video-tool summary {cursor:pointer;font-weight:bold;padding:.45rem}
 .video-tool details {margin-left:.6rem}
