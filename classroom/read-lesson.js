@@ -1,3 +1,4 @@
+import { toolNotes, toolControls } from './video-tools.js';
 export async function readLesson(key, file = './reels-v5.bin') {
   const raw = Uint8Array.from(key.match(/../g), pair => parseInt(pair,16));
   const aes = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']);
@@ -10,8 +11,13 @@ export async function readLesson(key, file = './reels-v5.bin') {
     const start = html.indexOf('const pages=[[');
     const first = html.indexOf('["대본 두 문장을 두 장면으로 만들기"', start);
     if (start < 0 || first < 0) throw new Error('숏츠 교안 시작 단계를 찾지 못했습니다.');
-    const practice = html.slice(0, start) + 'const pages=[' + html.slice(first);
-    return practice.replace(/<a[^<>]*>강사 편집기 열기 ↗<\/a>/g, '')
+    const end = html.indexOf(';\nconst $=', first);
+    if (end < 0) throw new Error('숏츠 교안의 끝을 찾지 못했습니다.');
+    const pages = JSON.parse('[' + html.slice(first, end));
+    for (const page of pages) page[2] += toolNotes(page[0], 'shorts');
+    const practice = html.slice(0, start) + 'const pages=' +
+      JSON.stringify(pages).replaceAll('<', '\\u003c') + html.slice(end);
+    return practice.replace('</body>', () => toolControls + '</body>').replace(/<a[^<>]*>강사 편집기 열기 ↗<\/a>/g, '')
       .replace(' 아래 버튼은 강사가 이 맥에서 직접 만든 편집기를 엽니다.', '');
   }
   if (file !== './reels-v5.bin') return html;
@@ -27,6 +33,8 @@ export async function readLesson(key, file = './reels-v5.bin') {
       (link.closest('li') || link).remove();
       return;
     }
+    const title = step.querySelector('h2').textContent.trim();
+    step.querySelector('.body').insertAdjacentHTML('beforeend', toolNotes(title, 'reels'));
     const number = index - first + 1;
     step.id = 's' + number;
     step.setAttribute('aria-label', number + '단계');
@@ -34,5 +42,5 @@ export async function readLesson(key, file = './reels-v5.bin') {
     link.dataset.i = String(number);
     link.querySelector('.tn').textContent = String(number);
   });
-  return '<!doctype html>' + doc.documentElement.outerHTML;
+  return '<!doctype html>' + doc.documentElement.outerHTML.replace('</body>', () => toolControls + '</body>');
 }

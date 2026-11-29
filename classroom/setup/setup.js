@@ -1,4 +1,4 @@
-const tools = {antigravity:'안티그래비티',claude:'클로드 코드',codex:'코덱스',video:'영상 편집 도구'};
+const tools = {antigravity:'안티그래비티',claude:'클로드 코드',codex:'코덱스'};
 const get = s => document.querySelector(s);
 const choose = get('.chooser'), main = get('main'), dialog = get('dialog');
 for (const [id, name] of Object.entries(tools)) {
