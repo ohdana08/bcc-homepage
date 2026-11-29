@@ -22,7 +22,7 @@
     .entry-row .preview-link {margin:0;border:0;font:inherit;font-weight:700;cursor:pointer}
     .teacher {display:inline-block;margin-top:1rem;color:inherit}
     #lesson {position:fixed;inset:0;width:100%;height:100dvh;border:0;background:white;z-index:10}
-    .setup{display:block;border:0;background:none;color:#27563d;text-decoration:underline;cursor:pointer;font:inherit;margin-top:.75rem;padding:0}.classroom-course + .classroom-course{border-top:0}</style>
+    .classroom-course + .classroom-course{border-top:0}</style>
 </head>
 <body>
   <header class="category-bar">
@@ -37,13 +37,22 @@
       <p>오예림 강사와 한 단계씩 따라 하는 실습 수업입니다.</p>
     </header>
     <article class="classroom-course">
+      <h2>공통 도구 설치 안내</h2>
+      <p>릴스 또는 숏츠 수업 코드를 입력한 뒤 안티그래비티, 클로드 코드, 코덱스 중 설치할 도구를 고르세요.</p>
+      <form class="entry" data-course="common">
+        <label for="code-setup">수업 코드</label>
+        <div class="entry-row"><input id="code-setup" type="text" required maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="강사가 안내한 코드"><button class="preview-link" type="submit" value="setup">설치할 도구 선택 →</button></div>
+        <p class="entry-status" role="status"></p>
+      </form>
+    </article>
+    <article class="classroom-course">
       <span class="classroom-status">13단계 실습</span>
       <h2>내 캐릭터와 목소리로 릴스 만들기</h2>
       <p>내 얼굴을 대신할 캐릭터를 만들고, 목소리와 배경음악을 더해 세로 영상 한 편을 완성합니다.</p>
       <form class="entry">
         <label for="code-reels">수업 코드</label>
         <div class="entry-row"><input id="code-reels" type="text" required maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="강사가 안내한 코드"><button class="preview-link" type="submit">실습 시작 →</button></div>
-        <button class="setup" type="submit" value="setup">공통 도구 설치 안내 →</button><p class="entry-status" role="status"></p>
+        <p class="entry-status" role="status"></p>
       </form>
       <a class="teacher" href="/classroom/preview.html">강사용 미리보기 →</a>
     </article>
@@ -54,7 +63,7 @@
       <form class="entry" data-course="shorts" data-bundle="./student-shorts-lesson-v1.bin">
         <label for="code-shorts">수업 코드</label>
         <div class="entry-row"><input id="code-shorts" type="text" required maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="강사가 안내한 코드"><button class="preview-link" type="submit">실습 시작 →</button></div>
-        <button class="setup" type="submit" value="setup">공통 도구 설치 안내 →</button><p class="entry-status" role="status"></p>
+        <p class="entry-status" role="status"></p>
       </form>
       <a class="teacher" href="/classroom/shorts.html">강사용 미리보기 →</a>
 
