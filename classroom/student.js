@@ -9,7 +9,6 @@ const status = form.querySelector('[role=status]');
 form.addEventListener('submit', async event => {
   event.preventDefault();
   const button = event.submitter || form.querySelector('button');
-  const setup = button.value === 'setup';
   if (form.dataset.busy) return;
   form.dataset.busy = 'true';
   button.disabled = true;
@@ -19,7 +18,7 @@ form.addEventListener('submit', async event => {
       method: 'POST',
       cache: 'no-store',
       headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({code: code.value, course: form.dataset.course, resource: setup ? 'setup' : undefined})
+      body: JSON.stringify({code: code.value, course: form.dataset.course})
     });
     if (response.status === 403) {
       status.textContent = '수업 코드를 다시 확인해 주세요.';
@@ -29,7 +28,7 @@ form.addEventListener('submit', async event => {
     }
     if (!response.ok) throw new Error();
     const {key} = await response.json();
-    frame.srcdoc = await readLesson(key, setup ? './common-setup-v1.bin' : form.dataset.bundle);
+    frame.srcdoc = await readLesson(key, form.dataset.bundle);
     frame.hidden = false;
     document.querySelector('main').hidden = true;
     document.querySelector('header').hidden = true;

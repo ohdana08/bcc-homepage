@@ -1,0 +1,47 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>실습 도구 설치</title><style>
+*{box-sizing:border-box}body{margin:0;color:#142642;font:16px/1.65 -apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all}button{font:inherit;font-weight:700;cursor:pointer;border:0;border-radius:8px;padding:8px 16px}button:focus-visible,summary:focus-visible{outline:3px solid #4362ac}header,footer{display:flex;align-items:center;gap:12px;padding:9px 18px}header{color:white;border-bottom:4px solid #193962}.ttl{margin-right:auto}.pos{font-size:14px}main{display:grid;grid-template-columns:minmax(270px,1fr) minmax(0,2fr);gap:clamp(24px,4vw,70px);padding:28px clamp(18px,3vw,52px) 36px;min-height:calc(100svh - 135px)}h1{line-height:1.25;font-size:clamp(25px,2.6vw,40px);letter-spacing:-.05em;margin:16px 0}h2{font-size:20px;margin:0}.stage{display:inline-block;color:#fff;background:#193961;font-weight:800;border-radius:8px;padding:5px 14px}ol{list-style:none;padding:0;counter-reset:step}li{counter-increment:step;position:relative;padding:12px 0 12px 36px;border-bottom:1px solid #dce3ea}li:before{content:counter(step);position:absolute;left:0;top:14px;border-radius:50%;background:#193961;color:white;width:24px;text-align:center;font-size:14px;font-weight:bold}.check{border-left:4px solid #9a7bf3;padding-left:14px}.demo,.prompt{border:1px solid #d7e0ea;border-radius:10px;overflow:hidden}.demo{display:flex;align-items:center;gap:24px;padding:16px 20px;background:#f5f7fb}.frame{background:#244969;aspect-ratio:9/16;width:110px;flex:none;color:white;display:grid;place-items:center;text-align:center;padding:8px;font-weight:800;line-height:1.45}.demo p{margin:5px 0 12px;font-size:14px}.demo button[aria-pressed=true]{background:#193961;color:white}.prompt{margin-top:16px;padding:16px 20px}.brief{display:flex;align-items:center;justify-content:space-between}.brief button{border:0}pre{font:inherit;line-height:1.65;white-space:pre-wrap;margin:8px 0}.terms{color:#44556c;font-size:15px}.terms b{color:#193961}footer{position:sticky;bottom:0;background:#fff;border-top:1px solid #d7e0ea}footer button{height:46px}footer button:disabled{cursor:default}#next{flex:1}dialog{border:1px solid #d7e0ea;border-radius:10px}dialog::backdrop{background:#12192b88}@media(max-width:760px){main{grid-template-columns:1fr}.demo{gap:14px}.prompt{padding:12px}.frame{width:90px}}
+</style><style>.hw {
+  background: linear-gradient(108deg, #060d20 40%, #141332 85%, #262051);
+}
+header { background: #060d20; }
+#toc { background: white; }
+.hw .ttl {
+  color: white;
+  font-size: clamp(16px, 2vw, 24px);
+  font-weight: 850;
+  line-height: 1.24;
+  letter-spacing: -.035em;
+}
+.ttl strong { color: #fff56a; font-weight: inherit; }
+.hw .pos { color: #e4dff7; }
+button.cp[data-copy] {
+  position: relative;
+  isolation: isolate;
+  background: transparent;
+  color: #22183e;
+  padding: 0 8px;
+  min-width: 62px;
+  height: 62px;
+  font-weight: 850;
+}
+button.cp[data-copy]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: #fff56a;
+  clip-path: polygon(50.0% 0.0%, 56.9% 6.5%, 65.5% 2.4%, 70.0% 10.8%, 79.4% 9.5%, 81.1% 18.9%, 90.5% 20.6%, 89.2% 30.0%, 97.6% 34.5%, 93.5% 43.1%, 100.0% 50.0%, 93.5% 56.9%, 97.6% 65.5%, 89.2% 70.0%, 90.5% 79.4%, 81.1% 81.1%, 79.4% 90.5%, 70.0% 89.2%, 65.5% 97.6%, 56.9% 93.5%, 50.0% 100.0%, 43.1% 93.5%, 34.5% 97.6%, 30.0% 89.2%, 20.6% 90.5%, 18.9% 81.1%, 9.5% 79.4%, 10.8% 70.0%, 2.4% 65.5%, 6.5% 56.9%, 0.0% 50.0%, 6.5% 43.1%, 2.4% 34.5%, 10.8% 30.0%, 9.5% 20.6%, 18.9% 18.9%, 20.6% 9.5%, 30.0% 10.8%, 34.5% 2.4%, 43.1% 6.5%);
+}
+button.cp[data-copy]:hover::before { background: #ffed48; }
+button.cp[data-copy]:focus-visible, #next:focus-visible { outline: 3px solid #4c3393; outline-offset: 2px; }
+#next {
+  background: #9a7bf3;
+  color: #fff;
+  font-size: 19px;
+  font-weight: 800;
+  border-radius: 4px;
+}
+#next:hover:enabled { background: #8868df; }
+</style><style>figure{margin:0 0 18px;border:1px solid #d7e0ea;border-radius:10px;overflow:hidden}.photo{position:relative}.photo img{display:block;width:100%}.photo i{position:absolute;border:3px solid #ff303b;border-radius:5px}figcaption,aside{padding:14px;background:#f5f7fb}aside{border-radius:10px;padding:24px}.action{display:inline-block;padding:10px 16px;color:white;background:#2864d9;border-radius:8px;text-decoration:none}.prompt{margin:0}dialog{max-height:75vh}dialog a{display:block;padding:5px}footer{z-index:2}</style><style>
+[hidden]{display:none!important}*{box-sizing:border-box}body{color:#142341}header.hw{position:static}.chooser{max-width:900px;margin:56px auto;padding:0 24px}.chooser h1{font-size:36px;margin:0}.chooser p{color:#495971}.chooser article{border-top:1px solid #cad5e2;padding:20px 0;display:flex;align-items:center;gap:10px}.chooser h2{flex:1;margin:0}.chooser a,.back{color:#234fab;font-weight:700;text-decoration:none}.chooser a{border:1px solid #acbed9;padding:8px 14px;border-radius:8px}.back{font-size:15px}main section{min-width:0}figure img{max-width:100%}dialog button{cursor:pointer}.pos{margin-left:auto}.hw a{color:white;margin-right:14px}.guide{padding:18px;background:#f4f7fb;border-radius:10px}.guide p{margin-bottom:8px}@media(max-width:650px){.chooser article{flex-wrap:wrap}.chooser h2{flex-basis:100%}}
+</style><body><header class="hw"><b class="ttl"><strong>튜토리얼</strong></b><span class="pos"></span><a href="#" class="back" hidden>도구 선택</a><button id="toc" hidden>목차</button></header><div class="chooser"><h1>실습 도구 설치</h1><p>수업에서 사용할 앱과 내 컴퓨터 종류를 고르세요. 작업 폴더가 연결되면 설치 실습이 끝납니다.</p></div><main hidden></main><footer hidden><button id="prev">← 이전</button><button id="next">다음 →</button></footer><dialog><h2>목차</h2><nav></nav><button id="close">닫기</button></dialog><script src="lessons.js"></script><script src="setup.js"></script></body></html>

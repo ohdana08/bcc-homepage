@@ -22,7 +22,7 @@
     .entry-row .preview-link {margin:0;border:0;font:inherit;font-weight:700;cursor:pointer}
     .teacher {display:inline-block;margin-top:1rem;color:inherit}
     #lesson {position:fixed;inset:0;width:100%;height:100dvh;border:0;background:white;z-index:10}
-    .classroom-course + .classroom-course{border-top:0}</style>
+    .classroom-course + .classroom-course{border-top:0}.tool-options{display:flex;gap:.65rem;align-items:flex-start;flex-wrap:wrap}.tool-options details{border:1px solid var(--line);border-radius:.5rem;overflow:hidden}.tool-options summary{background:#172923;color:white;font-weight:700;padding:.65rem 1rem;cursor:pointer}.tool-options details div{display:grid;padding:.35rem .75rem}.tool-options a{padding:.45rem .25rem;text-decoration:underline}</style>
 </head>
 <body>
   <header class="category-bar">
@@ -38,12 +38,12 @@
     </header>
     <article class="classroom-course">
       <h2>공통 도구 설치 안내</h2>
-      <p>릴스 또는 숏츠 수업 코드를 입력한 뒤 안티그래비티, 클로드 코드, 코덱스 중 설치할 도구를 고르세요.</p>
-      <form class="entry" data-course="common">
-        <label for="code-setup">수업 코드</label>
-        <div class="entry-row"><input id="code-setup" type="text" required maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="강사가 안내한 코드"><button class="preview-link" type="submit" value="setup">설치할 도구 선택 →</button></div>
-        <p class="entry-status" role="status"></p>
-      </form>
+      <p>설치할 도구를 고른 뒤 내 컴퓨터에 맞는 설치 안내를 여세요.</p>
+      <div class="tool-options">
+        <details name="setup-tool"><summary>안티그래비티</summary><div><a href="./setup/#antigravity-windows/1">Windows 설치</a><a href="./setup/#antigravity-mac/1">Mac 설치</a></div></details>
+        <details name="setup-tool"><summary>클로드코드</summary><div><a href="./setup/#claude-windows/1">Windows 설치</a><a href="./setup/#claude-mac/1">Mac 설치</a></div></details>
+        <details name="setup-tool"><summary>코덱스</summary><div><a href="./setup/#codex-windows/1">Windows 설치</a><a href="./setup/#codex-mac/1">Mac 설치</a></div></details>
+      </div>
     </article>
     <article class="classroom-course">
       <span class="classroom-status">13단계 실습</span>
