@@ -78,9 +78,13 @@
     </article>
     <article class="classroom-course" id="seo">
       <span class="classroom-status">6단계 실습</span>
-      <h2><a href="https://bcc-seo-classroom.vercel.app/">Claude로 내 사이트 SEO 진단하기</a></h2>
+      <h2>Claude로 내 사이트 SEO 진단하기</h2>
       <p>내 사이트의 검색 노출 상태를 진단하고, 문제를 고친 뒤 2주 후 첫 점수표와 비교합니다.</p>
-      <a class="preview-link" href="https://bcc-seo-classroom.vercel.app/">수업 코드로 입장 →</a>
+      <form class="entry" data-course="seo" data-bundle="./student-seo-lesson-v1.bin">
+        <label for="code-seo">수업 코드</label>
+        <div class="entry-row"><input id="code-seo" type="text" required maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="강사가 안내한 코드"><button class="preview-link" type="submit">실습 시작 →</button></div>
+        <p class="entry-status" role="status"></p>
+      </form>
     </article>
     <article class="classroom-course" id="cardnews">
       <span class="classroom-status">5단계 실습</span>
