@@ -284,57 +284,57 @@ const lessons = {
     ],
     [
       "FFmpeg 설치하기",
-      "<p>영상과 음성을 변환에 쓰는 도구입니다. 오른쪽 <b>복사</b>를 누른 뒤 Claude Code에 붙여넣고 Enter를 누르세요.</p><a class=\"action\" href=\"https://ffmpeg.org/download.html\" target=\"_blank\" rel=\"noopener\">공식 설치 안내 ↗</a><p class=\"check\"><b>설치 확인</b><br>테스트 색상 화면과 사인파를 합친 1초 MP4를 만들고 ffprobe로 영상·음성 트랙을 확인합니다.</p>",
+      "<p>영상과 음성을 변환에 쓰는 도구입니다. 오른쪽 <b>복사</b>를 누른 뒤 Claude Code에 붙여넣고 Enter를 누르세요.</p><a class=\"action\" href=\"https://ffmpeg.org/download.html\" target=\"_blank\" rel=\"noopener\">공식 설치 안내 ↗</a><p class=\"check\"><b>설치 확인</b><br>1초짜리 MP4가 열리고 영상·오디오 트랙이 하나씩 표시됩니다.</p>",
       "<div class=\"prompt\"><div class=\"head\"><h2>Claude Code에 붙여넣기</h2><button class=\"cp\" data-copy>복사</button></div><pre style=\"white-space:pre-wrap\">Windows의 video-tools 폴더에서 작업해 줘. 영상과 음성을 변환에 쓸 FFmpeg을 준비하려고 해. 공식 안내(https://ffmpeg.org/download.html)를 기준으로 기존 설치와 호환성을 먼저 확인해 줘. ffmpeg와 ffprobe를 사용할 수 있게 설치하거나 기존 설치를 찾아 줘. 다른 실습 도구와 의존성이 충돌하면 별도 환경을 써 줘. 테스트 색상 화면과 사인파를 합친 1초 MP4를 만들고 ffprobe로 영상·음성 트랙을 확인해 줘. 마지막에 실제로 확인한 결과와 다시 실행하는 방법을 알려줘.</pre><output aria-live=\"polite\"></output></div>"
     ],
     [
       "Silero VAD 설치하기",
-      "<p>음성에서 말하는 구간을 찾기에 쓰는 도구입니다. 오른쪽 <b>복사</b>를 누른 뒤 Claude Code에 붙여넣고 Enter를 누르세요.</p><a class=\"action\" href=\"https://github.com/snakers4/silero-vad\" target=\"_blank\" rel=\"noopener\">공식 설치 안내 ↗</a><p class=\"check\"><b>설치 확인</b><br>모델을 로드하고 16kHz 무음 1초를 입력해 음성 구간이 빈 목록인지 확인합니다.</p>",
+      "<p>음성에서 말하는 구간을 찾기에 쓰는 도구입니다. 오른쪽 <b>복사</b>를 누른 뒤 Claude Code에 붙여넣고 Enter를 누르세요.</p><a class=\"action\" href=\"https://github.com/snakers4/silero-vad\" target=\"_blank\" rel=\"noopener\">공식 설치 안내 ↗</a><p class=\"check\"><b>설치 확인</b><br>모델이 로드되고 무음 테스트에서 감지한 구간이 0개입니다.</p>",
       "<div class=\"prompt\"><div class=\"head\"><h2>Claude Code에 붙여넣기</h2><button class=\"cp\" data-copy>복사</button></div><pre style=\"white-space:pre-wrap\">Windows의 video-tools 폴더에서 작업해 줘. 음성에서 말하는 구간을 찾기에 쓸 Silero VAD을 준비하려고 해. 공식 안내(https://github.com/snakers4/silero-vad)를 기준으로 기존 설치와 호환성을 먼저 확인해 줘. 공식 silero-vad Python 패키지와 호환되는 CPU용 의존성을 설치해 줘. 다른 실습 도구와 의존성이 충돌하면 별도 환경을 써 줘. 모델을 로드하고 16kHz 무음 1초를 입력해 음성 구간이 빈 목록인지 확인해 줘. 마지막에 실제로 확인한 결과와 다시 실행하는 방법을 알려줘.</pre><output aria-live=\"polite\"></output></div>"
     ],
     [
       "Whisper 설치하기",
-      "<p>음성을 자막으로 변환에 쓰는 도구입니다. 오른쪽 <b>복사</b>를 누른 뒤 Claude Code에 붙여넣고 Enter를 누르세요.</p><a class=\"action\" href=\"https://github.com/openai/whisper\" target=\"_blank\" rel=\"noopener\">공식 설치 안내 ↗</a><p class=\"check\"><b>설치 확인</b><br>내가 폴더에 넣은 짧은 한국어 음성을 tiny 다국어 모델로 전사해 SRT로 저장합니다. 음성이 없으면 필요한 파일을 확인하세요.</p>",
+      "<p>음성을 자막으로 변환에 쓰는 도구입니다. 오른쪽 <b>복사</b>를 누른 뒤 Claude Code에 붙여넣고 Enter를 누르세요.</p><a class=\"action\" href=\"https://github.com/openai/whisper\" target=\"_blank\" rel=\"noopener\">공식 설치 안내 ↗</a><p class=\"check\"><b>설치 확인</b><br>SRT를 열면 음성에서 읽은 문장과 시간이 표시됩니다.</p>",
       "<div class=\"prompt\"><div class=\"head\"><h2>Claude Code에 붙여넣기</h2><button class=\"cp\" data-copy>복사</button></div><pre style=\"white-space:pre-wrap\">Windows의 video-tools 폴더에서 작업해 줘. 음성을 자막으로 변환에 쓸 Whisper을 준비하려고 해. 공식 안내(https://github.com/openai/whisper)를 기준으로 기존 설치와 호환성을 먼저 확인해 줘. OpenAI의 openai-whisper를 설치하고 FFmpeg를 확인해 줘. 다른 실습 도구와 의존성이 충돌하면 별도 환경을 써 줘. 내가 폴더에 넣은 짧은 한국어 음성을 tiny 다국어 모델로 전사해 SRT로 저장해 줘. 음성이 없으면 필요한 파일을 알려줘. 마지막에 실제로 확인한 결과와 다시 실행하는 방법을 알려줘.</pre><output aria-live=\"polite\"></output></div>"
     ],
     [
       "Playwright 설치하기",
-      "<p>편집기 화면을 열고 캡처에 쓰는 도구입니다. 오른쪽 <b>복사</b>를 누른 뒤 Claude Code에 붙여넣고 Enter를 누르세요.</p><a class=\"action\" href=\"https://playwright.dev/python/docs/intro\" target=\"_blank\" rel=\"noopener\">공식 설치 안내 ↗</a><p class=\"check\"><b>설치 확인</b><br>로컬 HTML에 테스트 제목을 넣고 Chromium으로 열어 screenshot.png로 저장합니다.</p>",
+      "<p>편집기 화면을 열고 캡처에 쓰는 도구입니다. 오른쪽 <b>복사</b>를 누른 뒤 Claude Code에 붙여넣고 Enter를 누르세요.</p><a class=\"action\" href=\"https://playwright.dev/python/docs/intro\" target=\"_blank\" rel=\"noopener\">공식 설치 안내 ↗</a><p class=\"check\"><b>설치 확인</b><br>screenshot.png를 열면 테스트 페이지 제목이 보입니다.</p>",
       "<div class=\"prompt\"><div class=\"head\"><h2>Claude Code에 붙여넣기</h2><button class=\"cp\" data-copy>복사</button></div><pre style=\"white-space:pre-wrap\">Windows의 video-tools 폴더에서 작업해 줘. 편집기 화면을 열고 캡처에 쓸 Playwright을 준비하려고 해. 공식 안내(https://playwright.dev/python/docs/intro)를 기준으로 기존 설치와 호환성을 먼저 확인해 줘. Python용 playwright와 이 버전에 맞는 Chromium 브라우저를 설치해 줘. 다른 실습 도구와 의존성이 충돌하면 별도 환경을 써 줘. 로컬 HTML에 테스트 제목을 넣고 Chromium으로 열어 screenshot.png로 저장해 줘. 마지막에 실제로 확인한 결과와 다시 실행하는 방법을 알려줘.</pre><output aria-live=\"polite\"></output></div>"
     ],
     [
       "yt-dlp 설치하기",
-      "<p>영상 소스를 내려받기에 쓰는 도구입니다. 오른쪽 <b>복사</b>를 누른 뒤 Claude Code에 붙여넣고 Enter를 누르세요.</p><a class=\"action\" href=\"https://github.com/yt-dlp/yt-dlp\" target=\"_blank\" rel=\"noopener\">공식 설치 안내 ↗</a><p class=\"check\"><b>설치 확인</b><br>내가 제공하는 다운로드 권한이 있는 영상 URL로 simulate 모드를 실행해 제목을 보여줘. URL이 없으면 버전 확인까지만 하고 확인하세요.</p>",
+      "<p>영상 소스를 내려받기에 쓰는 도구입니다. 오른쪽 <b>복사</b>를 누른 뒤 Claude Code에 붙여넣고 Enter를 누르세요.</p><a class=\"action\" href=\"https://github.com/yt-dlp/yt-dlp\" target=\"_blank\" rel=\"noopener\">공식 설치 안내 ↗</a><p class=\"check\"><b>설치 확인</b><br>버전 번호가 표시되고, 권한 있는 영상 URL로 테스트하면 영상 제목이 출력됩니다.</p>",
       "<div class=\"prompt\"><div class=\"head\"><h2>Claude Code에 붙여넣기</h2><button class=\"cp\" data-copy>복사</button></div><pre style=\"white-space:pre-wrap\">Windows의 video-tools 폴더에서 작업해 줘. 영상 소스를 내려받기에 쓸 yt-dlp을 준비하려고 해. 공식 안내(https://github.com/yt-dlp/yt-dlp)를 기준으로 기존 설치와 호환성을 먼저 확인해 줘. 공식 yt-dlp를 설치하고 실행 버전을 확인해 줘. 다른 실습 도구와 의존성이 충돌하면 별도 환경을 써 줘. 내가 제공하는 다운로드 권한이 있는 영상 URL로 simulate 모드를 실행해 제목을 보여줘. URL이 없으면 버전 확인까지만 하고 알려줘. 마지막에 실제로 확인한 결과와 다시 실행하는 방법을 알려줘.</pre><output aria-live=\"polite\"></output></div>"
     ],
     [
       "Pillow 설치하기",
-      "<p>이미지 크기와 비율 조정에 쓰는 도구입니다. 오른쪽 <b>복사</b>를 누른 뒤 Claude Code에 붙여넣고 Enter를 누르세요.</p><a class=\"action\" href=\"https://pillow.readthedocs.io/en/stable/installation/basic-installation.html\" target=\"_blank\" rel=\"noopener\">공식 설치 안내 ↗</a><p class=\"check\"><b>설치 확인</b><br>세로 540×960 PNG를 만들고 다시 열어서 크기를 출력합니다.</p>",
+      "<p>이미지 크기와 비율 조정에 쓰는 도구입니다. 오른쪽 <b>복사</b>를 누른 뒤 Claude Code에 붙여넣고 Enter를 누르세요.</p><a class=\"action\" href=\"https://pillow.readthedocs.io/en/stable/installation/basic-installation.html\" target=\"_blank\" rel=\"noopener\">공식 설치 안내 ↗</a><p class=\"check\"><b>설치 확인</b><br>저장한 PNG의 크기가 540×960으로 표시됩니다.</p>",
       "<div class=\"prompt\"><div class=\"head\"><h2>Claude Code에 붙여넣기</h2><button class=\"cp\" data-copy>복사</button></div><pre style=\"white-space:pre-wrap\">Windows의 video-tools 폴더에서 작업해 줘. 이미지 크기와 비율 조정에 쓸 Pillow을 준비하려고 해. 공식 안내(https://pillow.readthedocs.io/en/stable/installation/basic-installation.html)를 기준으로 기존 설치와 호환성을 먼저 확인해 줘. Pillow를 설치해 줘. 다른 실습 도구와 의존성이 충돌하면 별도 환경을 써 줘. 세로 540×960 PNG를 만들고 다시 열어서 크기를 출력해 줘. 마지막에 실제로 확인한 결과와 다시 실행하는 방법을 알려줘.</pre><output aria-live=\"polite\"></output></div>"
     ],
     [
       "OpenCV 설치하기",
-      "<p>영상에서 프레임 추출에 쓰는 도구입니다. 오른쪽 <b>복사</b>를 누른 뒤 Claude Code에 붙여넣고 Enter를 누르세요.</p><a class=\"action\" href=\"https://pypi.org/project/opencv-python/\" target=\"_blank\" rel=\"noopener\">공식 설치 안내 ↗</a><p class=\"check\"><b>설치 확인</b><br>FFmpeg 단계에서 만든 MP4의 첫 프레임을 읽어 first-frame.jpg로 저장하고 크기를 확인하세요.</p>",
+      "<p>영상에서 프레임 추출에 쓰는 도구입니다. 오른쪽 <b>복사</b>를 누른 뒤 Claude Code에 붙여넣고 Enter를 누르세요.</p><a class=\"action\" href=\"https://pypi.org/project/opencv-python/\" target=\"_blank\" rel=\"noopener\">공식 설치 안내 ↗</a><p class=\"check\"><b>설치 확인</b><br>first-frame.jpg를 열면 테스트 영상의 첫 장면이 보입니다.</p>",
       "<div class=\"prompt\"><div class=\"head\"><h2>Claude Code에 붙여넣기</h2><button class=\"cp\" data-copy>복사</button></div><pre style=\"white-space:pre-wrap\">Windows의 video-tools 폴더에서 작업해 줘. 영상에서 프레임 추출에 쓸 OpenCV을 준비하려고 해. 공식 안내(https://pypi.org/project/opencv-python/)를 기준으로 기존 설치와 호환성을 먼저 확인해 줘. opencv-python을 설치하고 cv2를 불러와 줘. 다른 실습 도구와 의존성이 충돌하면 별도 환경을 써 줘. FFmpeg 단계에서 만든 MP4의 첫 프레임을 읽어 first-frame.jpg로 저장하고 크기를 알려줘. 마지막에 실제로 확인한 결과와 다시 실행하는 방법을 알려줘.</pre><output aria-live=\"polite\"></output></div>"
     ],
     [
       "Remotion 설치하기",
-      "<p>장면을 코드로 구성해 MP4로 출력에 쓰는 도구입니다. 오른쪽 <b>복사</b>를 누른 뒤 Claude Code에 붙여넣고 Enter를 누르세요.</p><a class=\"action\" href=\"https://www.remotion.dev/docs/\" target=\"_blank\" rel=\"noopener\">공식 설치 안내 ↗</a><p class=\"check\"><b>설치 확인</b><br>단색 배경에 제목이 있는 1초짜리 세로 장면을 등록하고 MP4로 렌더링해 길이를 확인합니다.</p>",
+      "<p>장면을 코드로 구성해 MP4로 출력에 쓰는 도구입니다. 오른쪽 <b>복사</b>를 누른 뒤 Claude Code에 붙여넣고 Enter를 누르세요.</p><a class=\"action\" href=\"https://www.remotion.dev/docs/\" target=\"_blank\" rel=\"noopener\">공식 설치 안내 ↗</a><p class=\"check\"><b>설치 확인</b><br>제목이 있는 1초 세로 MP4가 재생됩니다.</p>",
       "<div class=\"prompt\"><div class=\"head\"><h2>Claude Code에 붙여넣기</h2><button class=\"cp\" data-copy>복사</button></div><pre style=\"white-space:pre-wrap\">Windows의 video-tools 폴더에서 작업해 줘. 장면을 코드로 구성해 MP4로 출력에 쓸 Remotion을 준비하려고 해. 공식 안내(https://www.remotion.dev/docs/)를 기준으로 기존 설치와 호환성을 먼저 확인해 줘. 호환되는 Node.js를 확인하고 이 폴더에 최소 Remotion 프로젝트를 만들어 줘. remotion과 CLI 버전을 맞춰 줘. 다른 실습 도구와 의존성이 충돌하면 별도 환경을 써 줘. 단색 배경에 제목이 있는 1초짜리 세로 장면을 등록하고 MP4로 렌더링해 길이를 확인해 줘. 마지막에 실제로 확인한 결과와 다시 실행하는 방법을 알려줘.</pre><output aria-live=\"polite\"></output></div>"
     ],
     [
       "ComfyUI 설치하기",
-      "<p>이미지를 생성하는 작업 화면 열기에 쓰는 도구입니다. 오른쪽 <b>복사</b>를 누른 뒤 Claude Code에 붙여넣고 Enter를 누르세요.</p><a class=\"action\" href=\"https://docs.comfy.org/installation/desktop\" target=\"_blank\" rel=\"noopener\">공식 설치 안내 ↗</a><p class=\"check\"><b>설치 확인</b><br>앱을 열어 빈 워크플로가 보이는지 확인하는 방법을 확인하세요. 모델 다운로드가 필요하면 이름과 크기를 먼저 확인하세요.</p>",
+      "<p>이미지를 생성하는 작업 화면 열기에 쓰는 도구입니다. 오른쪽 <b>복사</b>를 누른 뒤 Claude Code에 붙여넣고 Enter를 누르세요.</p><a class=\"action\" href=\"https://docs.comfy.org/installation/desktop\" target=\"_blank\" rel=\"noopener\">공식 설치 안내 ↗</a><p class=\"check\"><b>설치 확인</b><br>ComfyUI에서 새 워크플로를 열 수 있습니다.</p>",
       "<div class=\"prompt\"><div class=\"head\"><h2>Claude Code에 붙여넣기</h2><button class=\"cp\" data-copy>복사</button></div><pre style=\"white-space:pre-wrap\">Windows의 video-tools 폴더에서 작업해 줘. 이미지를 생성하는 작업 화면 열기에 쓸 ComfyUI을 준비하려고 해. 공식 안내(https://docs.comfy.org/installation/desktop)를 기준으로 기존 설치와 호환성을 먼저 확인해 줘. 내 운영체제와 GPU가 공식 데스크톱 설치 조건에 맞는지 확인해 줘. 지원되면 공식 설치 파일과 눌러야 할 버튼을 순서대로 안내하고, 지원되지 않으면 공식 수동 설치 경로의 가능 여부를 알려줘. 다른 실습 도구와 의존성이 충돌하면 별도 환경을 써 줘. 앱을 열어 빈 워크플로가 보이는지 확인하는 방법을 알려줘. 모델 다운로드가 필요하면 이름과 크기를 먼저 알려줘. 마지막에 실제로 확인한 결과와 다시 실행하는 방법을 알려줘.</pre><output aria-live=\"polite\"></output></div>"
     ],
     [
       "FaceFusion 설치하기",
-      "<p>얼굴 합성 작업 화면 열기에 쓰는 도구입니다. 오른쪽 <b>복사</b>를 누른 뒤 Claude Code에 붙여넣고 Enter를 누르세요.</p><a class=\"action\" href=\"https://docs.facefusion.io/installation\" target=\"_blank\" rel=\"noopener\">공식 설치 안내 ↗</a><p class=\"check\"><b>설치 확인</b><br>로컬 UI를 실행하고 소스와 대상 파일을 선택하는 칸이 열리는지 확인합니다.</p>",
+      "<p>얼굴 합성 작업 화면 열기에 쓰는 도구입니다. 오른쪽 <b>복사</b>를 누른 뒤 Claude Code에 붙여넣고 Enter를 누르세요.</p><a class=\"action\" href=\"https://docs.facefusion.io/installation\" target=\"_blank\" rel=\"noopener\">공식 설치 안내 ↗</a><p class=\"check\"><b>설치 확인</b><br>로컬 화면에 소스와 대상 파일을 고르는 칸이 보입니다.</p>",
       "<div class=\"prompt\"><div class=\"head\"><h2>Claude Code에 붙여넣기</h2><button class=\"cp\" data-copy>복사</button></div><pre style=\"white-space:pre-wrap\">Windows의 video-tools 폴더에서 작업해 줘. 얼굴 합성 작업 화면 열기에 쓸 FaceFusion을 준비하려고 해. 공식 안내(https://docs.facefusion.io/installation)를 기준으로 기존 설치와 호환성을 먼저 확인해 줘. 공식 수동 설치 안내를 기준으로 별도 환경에 FaceFusion을 설치해 줘. 내 장비에 맞는 실행 제공자를 선택해 줘. 다른 실습 도구와 의존성이 충돌하면 별도 환경을 써 줘. 로컬 UI를 실행하고 소스와 대상 파일을 선택하는 칸이 열리는지 확인해 줘. 마지막에 실제로 확인한 결과와 다시 실행하는 방법을 알려줘.</pre><output aria-live=\"polite\"></output></div>"
     ],
     [
       "CosyVoice 설치하기",
-      "<p>음성을 생성하는 환경 준비에 쓰는 도구입니다. 오른쪽 <b>복사</b>를 누른 뒤 Claude Code에 붙여넣고 Enter를 누르세요.</p><a class=\"action\" href=\"https://github.com/FunAudioLLM/CosyVoice\" target=\"_blank\" rel=\"noopener\">공식 설치 안내 ↗</a><p class=\"check\"><b>설치 확인</b><br>공식 예제로 짧은 문장을 WAV로 저장하고 재생 길이를 확인하세요. 내 장비에서 실행을 확인하기 어려우면 어느 단계까지 확인했는지 적어 줘.</p>",
+      "<p>음성을 생성하는 환경 준비에 쓰는 도구입니다. 오른쪽 <b>복사</b>를 누른 뒤 Claude Code에 붙여넣고 Enter를 누르세요.</p><a class=\"action\" href=\"https://github.com/FunAudioLLM/CosyVoice\" target=\"_blank\" rel=\"noopener\">공식 설치 안내 ↗</a><p class=\"check\"><b>설치 확인</b><br>생성된 WAV를 열면 예시 문장이 들립니다.</p>",
       "<div class=\"prompt\"><div class=\"head\"><h2>Claude Code에 붙여넣기</h2><button class=\"cp\" data-copy>복사</button></div><pre style=\"white-space:pre-wrap\">Windows의 video-tools 폴더에서 작업해 줘. 음성을 생성하는 환경 준비에 쓸 CosyVoice을 준비하려고 해. 공식 안내(https://github.com/FunAudioLLM/CosyVoice)를 기준으로 기존 설치와 호환성을 먼저 확인해 줘. 공식 CosyVoice 저장소의 지원 환경을 내 장비와 비교해 줘. 호환될 때만 별도 환경에 의존성을 설치해 줘. 모델을 받기 전에 크기를 알려줘. 다른 실습 도구와 의존성이 충돌하면 별도 환경을 써 줘. 공식 예제로 짧은 문장을 WAV로 저장하고 재생 길이를 알려줘. 내 장비에서 실행을 확인하기 어려우면 어느 단계까지 확인했는지 적어 줘. 마지막에 실제로 확인한 결과와 다시 실행하는 방법을 알려줘.</pre><output aria-live=\"polite\"></output></div>"
     ]
   ],
@@ -346,57 +346,57 @@ const lessons = {
     ],
     [
       "FFmpeg 설치하기",
-      "<p>영상과 음성을 변환에 쓰는 도구입니다. 오른쪽 <b>복사</b>를 누른 뒤 Claude Code에 붙여넣고 Enter를 누르세요.</p><a class=\"action\" href=\"https://ffmpeg.org/download.html\" target=\"_blank\" rel=\"noopener\">공식 설치 안내 ↗</a><p class=\"check\"><b>설치 확인</b><br>테스트 색상 화면과 사인파를 합친 1초 MP4를 만들고 ffprobe로 영상·음성 트랙을 확인합니다.</p>",
+      "<p>영상과 음성을 변환에 쓰는 도구입니다. 오른쪽 <b>복사</b>를 누른 뒤 Claude Code에 붙여넣고 Enter를 누르세요.</p><a class=\"action\" href=\"https://ffmpeg.org/download.html\" target=\"_blank\" rel=\"noopener\">공식 설치 안내 ↗</a><p class=\"check\"><b>설치 확인</b><br>1초짜리 MP4가 열리고 영상·오디오 트랙이 하나씩 표시됩니다.</p>",
       "<div class=\"prompt\"><div class=\"head\"><h2>Claude Code에 붙여넣기</h2><button class=\"cp\" data-copy>복사</button></div><pre style=\"white-space:pre-wrap\">macOS의 video-tools 폴더에서 작업해 줘. 영상과 음성을 변환에 쓸 FFmpeg을 준비하려고 해. 공식 안내(https://ffmpeg.org/download.html)를 기준으로 기존 설치와 호환성을 먼저 확인해 줘. ffmpeg와 ffprobe를 사용할 수 있게 설치하거나 기존 설치를 찾아 줘. 다른 실습 도구와 의존성이 충돌하면 별도 환경을 써 줘. 테스트 색상 화면과 사인파를 합친 1초 MP4를 만들고 ffprobe로 영상·음성 트랙을 확인해 줘. 마지막에 실제로 확인한 결과와 다시 실행하는 방법을 알려줘.</pre><output aria-live=\"polite\"></output></div>"
     ],
     [
       "Silero VAD 설치하기",
-      "<p>음성에서 말하는 구간을 찾기에 쓰는 도구입니다. 오른쪽 <b>복사</b>를 누른 뒤 Claude Code에 붙여넣고 Enter를 누르세요.</p><a class=\"action\" href=\"https://github.com/snakers4/silero-vad\" target=\"_blank\" rel=\"noopener\">공식 설치 안내 ↗</a><p class=\"check\"><b>설치 확인</b><br>모델을 로드하고 16kHz 무음 1초를 입력해 음성 구간이 빈 목록인지 확인합니다.</p>",
+      "<p>음성에서 말하는 구간을 찾기에 쓰는 도구입니다. 오른쪽 <b>복사</b>를 누른 뒤 Claude Code에 붙여넣고 Enter를 누르세요.</p><a class=\"action\" href=\"https://github.com/snakers4/silero-vad\" target=\"_blank\" rel=\"noopener\">공식 설치 안내 ↗</a><p class=\"check\"><b>설치 확인</b><br>모델이 로드되고 무음 테스트에서 감지한 구간이 0개입니다.</p>",
       "<div class=\"prompt\"><div class=\"head\"><h2>Claude Code에 붙여넣기</h2><button class=\"cp\" data-copy>복사</button></div><pre style=\"white-space:pre-wrap\">macOS의 video-tools 폴더에서 작업해 줘. 음성에서 말하는 구간을 찾기에 쓸 Silero VAD을 준비하려고 해. 공식 안내(https://github.com/snakers4/silero-vad)를 기준으로 기존 설치와 호환성을 먼저 확인해 줘. 공식 silero-vad Python 패키지와 호환되는 CPU용 의존성을 설치해 줘. 다른 실습 도구와 의존성이 충돌하면 별도 환경을 써 줘. 모델을 로드하고 16kHz 무음 1초를 입력해 음성 구간이 빈 목록인지 확인해 줘. 마지막에 실제로 확인한 결과와 다시 실행하는 방법을 알려줘.</pre><output aria-live=\"polite\"></output></div>"
     ],
     [
       "Whisper 설치하기",
-      "<p>음성을 자막으로 변환에 쓰는 도구입니다. 오른쪽 <b>복사</b>를 누른 뒤 Claude Code에 붙여넣고 Enter를 누르세요.</p><a class=\"action\" href=\"https://github.com/openai/whisper\" target=\"_blank\" rel=\"noopener\">공식 설치 안내 ↗</a><p class=\"check\"><b>설치 확인</b><br>내가 폴더에 넣은 짧은 한국어 음성을 tiny 다국어 모델로 전사해 SRT로 저장합니다. 음성이 없으면 필요한 파일을 확인하세요.</p>",
+      "<p>음성을 자막으로 변환에 쓰는 도구입니다. 오른쪽 <b>복사</b>를 누른 뒤 Claude Code에 붙여넣고 Enter를 누르세요.</p><a class=\"action\" href=\"https://github.com/openai/whisper\" target=\"_blank\" rel=\"noopener\">공식 설치 안내 ↗</a><p class=\"check\"><b>설치 확인</b><br>SRT를 열면 음성에서 읽은 문장과 시간이 표시됩니다.</p>",
       "<div class=\"prompt\"><div class=\"head\"><h2>Claude Code에 붙여넣기</h2><button class=\"cp\" data-copy>복사</button></div><pre style=\"white-space:pre-wrap\">macOS의 video-tools 폴더에서 작업해 줘. 음성을 자막으로 변환에 쓸 Whisper을 준비하려고 해. 공식 안내(https://github.com/openai/whisper)를 기준으로 기존 설치와 호환성을 먼저 확인해 줘. OpenAI의 openai-whisper를 설치하고 FFmpeg를 확인해 줘. 다른 실습 도구와 의존성이 충돌하면 별도 환경을 써 줘. 내가 폴더에 넣은 짧은 한국어 음성을 tiny 다국어 모델로 전사해 SRT로 저장해 줘. 음성이 없으면 필요한 파일을 알려줘. 마지막에 실제로 확인한 결과와 다시 실행하는 방법을 알려줘.</pre><output aria-live=\"polite\"></output></div>"
     ],
     [
       "Playwright 설치하기",
-      "<p>편집기 화면을 열고 캡처에 쓰는 도구입니다. 오른쪽 <b>복사</b>를 누른 뒤 Claude Code에 붙여넣고 Enter를 누르세요.</p><a class=\"action\" href=\"https://playwright.dev/python/docs/intro\" target=\"_blank\" rel=\"noopener\">공식 설치 안내 ↗</a><p class=\"check\"><b>설치 확인</b><br>로컬 HTML에 테스트 제목을 넣고 Chromium으로 열어 screenshot.png로 저장합니다.</p>",
+      "<p>편집기 화면을 열고 캡처에 쓰는 도구입니다. 오른쪽 <b>복사</b>를 누른 뒤 Claude Code에 붙여넣고 Enter를 누르세요.</p><a class=\"action\" href=\"https://playwright.dev/python/docs/intro\" target=\"_blank\" rel=\"noopener\">공식 설치 안내 ↗</a><p class=\"check\"><b>설치 확인</b><br>screenshot.png를 열면 테스트 페이지 제목이 보입니다.</p>",
       "<div class=\"prompt\"><div class=\"head\"><h2>Claude Code에 붙여넣기</h2><button class=\"cp\" data-copy>복사</button></div><pre style=\"white-space:pre-wrap\">macOS의 video-tools 폴더에서 작업해 줘. 편집기 화면을 열고 캡처에 쓸 Playwright을 준비하려고 해. 공식 안내(https://playwright.dev/python/docs/intro)를 기준으로 기존 설치와 호환성을 먼저 확인해 줘. Python용 playwright와 이 버전에 맞는 Chromium 브라우저를 설치해 줘. 다른 실습 도구와 의존성이 충돌하면 별도 환경을 써 줘. 로컬 HTML에 테스트 제목을 넣고 Chromium으로 열어 screenshot.png로 저장해 줘. 마지막에 실제로 확인한 결과와 다시 실행하는 방법을 알려줘.</pre><output aria-live=\"polite\"></output></div>"
     ],
     [
       "yt-dlp 설치하기",
-      "<p>영상 소스를 내려받기에 쓰는 도구입니다. 오른쪽 <b>복사</b>를 누른 뒤 Claude Code에 붙여넣고 Enter를 누르세요.</p><a class=\"action\" href=\"https://github.com/yt-dlp/yt-dlp\" target=\"_blank\" rel=\"noopener\">공식 설치 안내 ↗</a><p class=\"check\"><b>설치 확인</b><br>내가 제공하는 다운로드 권한이 있는 영상 URL로 simulate 모드를 실행해 제목을 보여줘. URL이 없으면 버전 확인까지만 하고 확인하세요.</p>",
+      "<p>영상 소스를 내려받기에 쓰는 도구입니다. 오른쪽 <b>복사</b>를 누른 뒤 Claude Code에 붙여넣고 Enter를 누르세요.</p><a class=\"action\" href=\"https://github.com/yt-dlp/yt-dlp\" target=\"_blank\" rel=\"noopener\">공식 설치 안내 ↗</a><p class=\"check\"><b>설치 확인</b><br>버전 번호가 표시되고, 권한 있는 영상 URL로 테스트하면 영상 제목이 출력됩니다.</p>",
       "<div class=\"prompt\"><div class=\"head\"><h2>Claude Code에 붙여넣기</h2><button class=\"cp\" data-copy>복사</button></div><pre style=\"white-space:pre-wrap\">macOS의 video-tools 폴더에서 작업해 줘. 영상 소스를 내려받기에 쓸 yt-dlp을 준비하려고 해. 공식 안내(https://github.com/yt-dlp/yt-dlp)를 기준으로 기존 설치와 호환성을 먼저 확인해 줘. 공식 yt-dlp를 설치하고 실행 버전을 확인해 줘. 다른 실습 도구와 의존성이 충돌하면 별도 환경을 써 줘. 내가 제공하는 다운로드 권한이 있는 영상 URL로 simulate 모드를 실행해 제목을 보여줘. URL이 없으면 버전 확인까지만 하고 알려줘. 마지막에 실제로 확인한 결과와 다시 실행하는 방법을 알려줘.</pre><output aria-live=\"polite\"></output></div>"
     ],
     [
       "Pillow 설치하기",
-      "<p>이미지 크기와 비율 조정에 쓰는 도구입니다. 오른쪽 <b>복사</b>를 누른 뒤 Claude Code에 붙여넣고 Enter를 누르세요.</p><a class=\"action\" href=\"https://pillow.readthedocs.io/en/stable/installation/basic-installation.html\" target=\"_blank\" rel=\"noopener\">공식 설치 안내 ↗</a><p class=\"check\"><b>설치 확인</b><br>세로 540×960 PNG를 만들고 다시 열어서 크기를 출력합니다.</p>",
+      "<p>이미지 크기와 비율 조정에 쓰는 도구입니다. 오른쪽 <b>복사</b>를 누른 뒤 Claude Code에 붙여넣고 Enter를 누르세요.</p><a class=\"action\" href=\"https://pillow.readthedocs.io/en/stable/installation/basic-installation.html\" target=\"_blank\" rel=\"noopener\">공식 설치 안내 ↗</a><p class=\"check\"><b>설치 확인</b><br>저장한 PNG의 크기가 540×960으로 표시됩니다.</p>",
       "<div class=\"prompt\"><div class=\"head\"><h2>Claude Code에 붙여넣기</h2><button class=\"cp\" data-copy>복사</button></div><pre style=\"white-space:pre-wrap\">macOS의 video-tools 폴더에서 작업해 줘. 이미지 크기와 비율 조정에 쓸 Pillow을 준비하려고 해. 공식 안내(https://pillow.readthedocs.io/en/stable/installation/basic-installation.html)를 기준으로 기존 설치와 호환성을 먼저 확인해 줘. Pillow를 설치해 줘. 다른 실습 도구와 의존성이 충돌하면 별도 환경을 써 줘. 세로 540×960 PNG를 만들고 다시 열어서 크기를 출력해 줘. 마지막에 실제로 확인한 결과와 다시 실행하는 방법을 알려줘.</pre><output aria-live=\"polite\"></output></div>"
     ],
     [
       "OpenCV 설치하기",
-      "<p>영상에서 프레임 추출에 쓰는 도구입니다. 오른쪽 <b>복사</b>를 누른 뒤 Claude Code에 붙여넣고 Enter를 누르세요.</p><a class=\"action\" href=\"https://pypi.org/project/opencv-python/\" target=\"_blank\" rel=\"noopener\">공식 설치 안내 ↗</a><p class=\"check\"><b>설치 확인</b><br>FFmpeg 단계에서 만든 MP4의 첫 프레임을 읽어 first-frame.jpg로 저장하고 크기를 확인하세요.</p>",
+      "<p>영상에서 프레임 추출에 쓰는 도구입니다. 오른쪽 <b>복사</b>를 누른 뒤 Claude Code에 붙여넣고 Enter를 누르세요.</p><a class=\"action\" href=\"https://pypi.org/project/opencv-python/\" target=\"_blank\" rel=\"noopener\">공식 설치 안내 ↗</a><p class=\"check\"><b>설치 확인</b><br>first-frame.jpg를 열면 테스트 영상의 첫 장면이 보입니다.</p>",
       "<div class=\"prompt\"><div class=\"head\"><h2>Claude Code에 붙여넣기</h2><button class=\"cp\" data-copy>복사</button></div><pre style=\"white-space:pre-wrap\">macOS의 video-tools 폴더에서 작업해 줘. 영상에서 프레임 추출에 쓸 OpenCV을 준비하려고 해. 공식 안내(https://pypi.org/project/opencv-python/)를 기준으로 기존 설치와 호환성을 먼저 확인해 줘. opencv-python을 설치하고 cv2를 불러와 줘. 다른 실습 도구와 의존성이 충돌하면 별도 환경을 써 줘. FFmpeg 단계에서 만든 MP4의 첫 프레임을 읽어 first-frame.jpg로 저장하고 크기를 알려줘. 마지막에 실제로 확인한 결과와 다시 실행하는 방법을 알려줘.</pre><output aria-live=\"polite\"></output></div>"
     ],
     [
       "Remotion 설치하기",
-      "<p>장면을 코드로 구성해 MP4로 출력에 쓰는 도구입니다. 오른쪽 <b>복사</b>를 누른 뒤 Claude Code에 붙여넣고 Enter를 누르세요.</p><a class=\"action\" href=\"https://www.remotion.dev/docs/\" target=\"_blank\" rel=\"noopener\">공식 설치 안내 ↗</a><p class=\"check\"><b>설치 확인</b><br>단색 배경에 제목이 있는 1초짜리 세로 장면을 등록하고 MP4로 렌더링해 길이를 확인합니다.</p>",
+      "<p>장면을 코드로 구성해 MP4로 출력에 쓰는 도구입니다. 오른쪽 <b>복사</b>를 누른 뒤 Claude Code에 붙여넣고 Enter를 누르세요.</p><a class=\"action\" href=\"https://www.remotion.dev/docs/\" target=\"_blank\" rel=\"noopener\">공식 설치 안내 ↗</a><p class=\"check\"><b>설치 확인</b><br>제목이 있는 1초 세로 MP4가 재생됩니다.</p>",
       "<div class=\"prompt\"><div class=\"head\"><h2>Claude Code에 붙여넣기</h2><button class=\"cp\" data-copy>복사</button></div><pre style=\"white-space:pre-wrap\">macOS의 video-tools 폴더에서 작업해 줘. 장면을 코드로 구성해 MP4로 출력에 쓸 Remotion을 준비하려고 해. 공식 안내(https://www.remotion.dev/docs/)를 기준으로 기존 설치와 호환성을 먼저 확인해 줘. 호환되는 Node.js를 확인하고 이 폴더에 최소 Remotion 프로젝트를 만들어 줘. remotion과 CLI 버전을 맞춰 줘. 다른 실습 도구와 의존성이 충돌하면 별도 환경을 써 줘. 단색 배경에 제목이 있는 1초짜리 세로 장면을 등록하고 MP4로 렌더링해 길이를 확인해 줘. 마지막에 실제로 확인한 결과와 다시 실행하는 방법을 알려줘.</pre><output aria-live=\"polite\"></output></div>"
     ],
     [
       "ComfyUI 설치하기",
-      "<p>이미지를 생성하는 작업 화면 열기에 쓰는 도구입니다. 오른쪽 <b>복사</b>를 누른 뒤 Claude Code에 붙여넣고 Enter를 누르세요.</p><a class=\"action\" href=\"https://docs.comfy.org/installation/desktop\" target=\"_blank\" rel=\"noopener\">공식 설치 안내 ↗</a><p class=\"check\"><b>설치 확인</b><br>앱을 열어 빈 워크플로가 보이는지 확인하는 방법을 확인하세요. 모델 다운로드가 필요하면 이름과 크기를 먼저 확인하세요.</p>",
+      "<p>이미지를 생성하는 작업 화면 열기에 쓰는 도구입니다. 오른쪽 <b>복사</b>를 누른 뒤 Claude Code에 붙여넣고 Enter를 누르세요.</p><a class=\"action\" href=\"https://docs.comfy.org/installation/desktop\" target=\"_blank\" rel=\"noopener\">공식 설치 안내 ↗</a><p class=\"check\"><b>설치 확인</b><br>ComfyUI에서 새 워크플로를 열 수 있습니다.</p>",
       "<div class=\"prompt\"><div class=\"head\"><h2>Claude Code에 붙여넣기</h2><button class=\"cp\" data-copy>복사</button></div><pre style=\"white-space:pre-wrap\">macOS의 video-tools 폴더에서 작업해 줘. 이미지를 생성하는 작업 화면 열기에 쓸 ComfyUI을 준비하려고 해. 공식 안내(https://docs.comfy.org/installation/desktop)를 기준으로 기존 설치와 호환성을 먼저 확인해 줘. 내 운영체제와 GPU가 공식 데스크톱 설치 조건에 맞는지 확인해 줘. 지원되면 공식 설치 파일과 눌러야 할 버튼을 순서대로 안내하고, 지원되지 않으면 공식 수동 설치 경로의 가능 여부를 알려줘. 다른 실습 도구와 의존성이 충돌하면 별도 환경을 써 줘. 앱을 열어 빈 워크플로가 보이는지 확인하는 방법을 알려줘. 모델 다운로드가 필요하면 이름과 크기를 먼저 알려줘. 마지막에 실제로 확인한 결과와 다시 실행하는 방법을 알려줘.</pre><output aria-live=\"polite\"></output></div>"
     ],
     [
       "FaceFusion 설치하기",
-      "<p>얼굴 합성 작업 화면 열기에 쓰는 도구입니다. 오른쪽 <b>복사</b>를 누른 뒤 Claude Code에 붙여넣고 Enter를 누르세요.</p><a class=\"action\" href=\"https://docs.facefusion.io/installation\" target=\"_blank\" rel=\"noopener\">공식 설치 안내 ↗</a><p class=\"check\"><b>설치 확인</b><br>로컬 UI를 실행하고 소스와 대상 파일을 선택하는 칸이 열리는지 확인합니다.</p>",
+      "<p>얼굴 합성 작업 화면 열기에 쓰는 도구입니다. 오른쪽 <b>복사</b>를 누른 뒤 Claude Code에 붙여넣고 Enter를 누르세요.</p><a class=\"action\" href=\"https://docs.facefusion.io/installation\" target=\"_blank\" rel=\"noopener\">공식 설치 안내 ↗</a><p class=\"check\"><b>설치 확인</b><br>로컬 화면에 소스와 대상 파일을 고르는 칸이 보입니다.</p>",
       "<div class=\"prompt\"><div class=\"head\"><h2>Claude Code에 붙여넣기</h2><button class=\"cp\" data-copy>복사</button></div><pre style=\"white-space:pre-wrap\">macOS의 video-tools 폴더에서 작업해 줘. 얼굴 합성 작업 화면 열기에 쓸 FaceFusion을 준비하려고 해. 공식 안내(https://docs.facefusion.io/installation)를 기준으로 기존 설치와 호환성을 먼저 확인해 줘. 공식 수동 설치 안내를 기준으로 별도 환경에 FaceFusion을 설치해 줘. 내 장비에 맞는 실행 제공자를 선택해 줘. 다른 실습 도구와 의존성이 충돌하면 별도 환경을 써 줘. 로컬 UI를 실행하고 소스와 대상 파일을 선택하는 칸이 열리는지 확인해 줘. 마지막에 실제로 확인한 결과와 다시 실행하는 방법을 알려줘.</pre><output aria-live=\"polite\"></output></div>"
     ],
     [
       "CosyVoice 설치하기",
-      "<p>음성을 생성하는 환경 준비에 쓰는 도구입니다. 오른쪽 <b>복사</b>를 누른 뒤 Claude Code에 붙여넣고 Enter를 누르세요.</p><a class=\"action\" href=\"https://github.com/FunAudioLLM/CosyVoice\" target=\"_blank\" rel=\"noopener\">공식 설치 안내 ↗</a><p class=\"check\"><b>설치 확인</b><br>공식 예제로 짧은 문장을 WAV로 저장하고 재생 길이를 확인하세요. 내 장비에서 실행을 확인하기 어려우면 어느 단계까지 확인했는지 적어 줘.</p>",
+      "<p>음성을 생성하는 환경 준비에 쓰는 도구입니다. 오른쪽 <b>복사</b>를 누른 뒤 Claude Code에 붙여넣고 Enter를 누르세요.</p><a class=\"action\" href=\"https://github.com/FunAudioLLM/CosyVoice\" target=\"_blank\" rel=\"noopener\">공식 설치 안내 ↗</a><p class=\"check\"><b>설치 확인</b><br>생성된 WAV를 열면 예시 문장이 들립니다.</p>",
       "<div class=\"prompt\"><div class=\"head\"><h2>Claude Code에 붙여넣기</h2><button class=\"cp\" data-copy>복사</button></div><pre style=\"white-space:pre-wrap\">macOS의 video-tools 폴더에서 작업해 줘. 음성을 생성하는 환경 준비에 쓸 CosyVoice을 준비하려고 해. 공식 안내(https://github.com/FunAudioLLM/CosyVoice)를 기준으로 기존 설치와 호환성을 먼저 확인해 줘. 공식 CosyVoice 저장소의 지원 환경을 내 장비와 비교해 줘. 호환될 때만 별도 환경에 의존성을 설치해 줘. 모델을 받기 전에 크기를 알려줘. 다른 실습 도구와 의존성이 충돌하면 별도 환경을 써 줘. 공식 예제로 짧은 문장을 WAV로 저장하고 재생 길이를 알려줘. 내 장비에서 실행을 확인하기 어려우면 어느 단계까지 확인했는지 적어 줘. 마지막에 실제로 확인한 결과와 다시 실행하는 방법을 알려줘.</pre><output aria-live=\"polite\"></output></div>"
     ]
   ]
