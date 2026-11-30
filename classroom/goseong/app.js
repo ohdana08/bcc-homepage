@@ -1,7 +1,6 @@
 import {createClient} from 'https://esm.sh/@supabase/supabase-js@2';
 const $=id=>document.getElementById(id);
 const status=text=>{$('status').textContent=text};
-const admin=location.search.includes('admin=1')||sessionStorage.getItem('goseong-mode')==='admin';
 let db,attempt,cards=[],stopSync=()=>{};
 async function api(action,body={}){
  const {data:{session}}=await db.auth.getSession();
@@ -60,18 +59,23 @@ function renderControls(state){
  if(!state.canOpenSixth){const note=document.createElement('p');note.textContent='6단계는 12월 7일부터 강사가 직접 열 수 있어요.';area.append(note)}
 }
 async function adminView(){
- const {entries,progress}=await api('admin');renderControls(progress);status('제출 작품 '+entries.length+'건');
+ const {entries,progress}=await api('admin');renderControls(progress);
+ const nav=document.createElement('nav');nav.setAttribute('aria-label','수업 미리보기');
+ for(const [label,path] of [['카드뉴스','cardnews.html'],['보고서','fm-report.html'],['인스타그램','instagram-reels.html'],['SEO','seo.html'],['캐릭터 릴스','preview.html'],['숏츠','shorts.html']]){
+  const link=document.createElement('a');link.href='/classroom/'+path;link.textContent=label+' 미리보기';nav.append(link,document.createTextNode(' '));
+ }
+ $('works').append(nav);status('관리자 모드 · 제출 작품 '+entries.length+'건');
  for(const [i,name] of entries.entries()){const article=document.createElement('article'),button=document.createElement('button');button.textContent='작품 '+(i+1)+' 열기';button.onclick=handle(async()=>{const work=await api('view',{name});const label=document.createElement('p');label.textContent=work.email+' · '+(work.consented?'모집 메일 수신 동의':'모집 메일 미신청');article.replaceChildren(label);work.cards.forEach(src=>{const img=new Image();img.src=src;article.append(img)})});article.append(button);$('works').append(article)}
 }
 async function init(){
  const config=await fetch('/api/config').then(r=>r.json());
- db=createClient(config.supabaseUrl,config.supabaseAnonKey,{auth:{flowType:'pkce',storage:sessionStorage,storageKey:'bcc-goseong-session',detectSessionInUrl:false}});
+ db=createClient(config.supabaseUrl,config.supabaseAnonKey,{auth:{flowType:'pkce',storage:window.bccBrowserSession,detectSessionInUrl:false}});
  const code=new URLSearchParams(location.search).get('code');
- if(code){sessionStorage.removeItem('goseong-pending');history.replaceState(null,'',location.pathname+(admin?'?admin=1':''));const {error}=await db.auth.exchangeCodeForSession(code);if(error)status('로그인을 다시 시도해 주세요.')}
+ if(code){sessionStorage.removeItem('goseong-pending');history.replaceState(null,'',location.pathname);const {error}=await db.auth.exchangeCodeForSession(code);if(error)status('로그인을 다시 시도해 주세요.')}
  const {data:{session}}=await db.auth.getSession();
- $('login').onclick=handle(async()=>{sessionStorage.setItem('goseong-pending','1');sessionStorage.setItem('goseong-mode',admin?'admin':'student');const {error}=await db.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+'/admin.html',queryParams:{prompt:'select_account'}}});if(error)throw error});
+ $('login').onclick=handle(async()=>{sessionStorage.setItem('goseong-pending','1');const {error}=await db.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+'/admin.html',queryParams:{prompt:'select_account'}}});if(error)throw error});
  if(!session){$('entry').hidden=false;return}
- if(admin){await adminView();return}
+ if((await api('role')).admin){await adminView();return}
  if(await myWorks()){
   status('제출한 작품을 열거나 새 카드뉴스를 만들어 보세요.');
   let busy=false,active=true;

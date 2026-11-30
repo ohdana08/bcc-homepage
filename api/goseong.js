@@ -33,8 +33,11 @@ export default async function handler(req,res) {
     if(!token) return res.status(401).end();
     const {data:{user},error}=await db.auth.getUser(token);
     if(error||!user) return res.status(401).end();
-    if(['admin','view','advance'].includes(action)){
+    if(['role','admin','view','advance'].includes(action)){
+      const owner=user.email_confirmed_at && user.email?.toLowerCase()==='ohdana08@gmail.com';
+      if(!owner)return action==='role'?res.json({admin:false}):res.status(403).end();
       const {data}=await db.from('profiles').select('is_admin').eq('id',user.id).single();
+      if(action==='role')return res.json({admin:data?.is_admin===true});
       if(!data?.is_admin) return res.status(403).end();
       const store=await ensurePrivate(db);
       if(action==='advance')return res.json(await advance(store,req.body?.step));
