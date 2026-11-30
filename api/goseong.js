@@ -28,6 +28,31 @@ async function hasRecord(store,folder,name){
   if(result.error)throw result.error;
   return result.data.some(row=>row.name===name);
 }
+async function listRoomUsers(store, folder) {
+  const ids=[];
+  for(let offset=0;;offset+=100){
+    const {data,error}=await store.list(folder,{limit:100,offset,sortBy:{column:'name',order:'asc'}});
+    if(error)throw error;
+    for(const row of data){
+      if(/^[a-f0-9-]{36}\.json$/.test(row.name))ids.push(row.name.slice(0,-5));
+    }
+    if(data.length<100)return ids;
+  }
+}
+
+async function roomRoster(db,store,ownerId){
+  const groups=await Promise.all(['attendance','first-use'].map(folder=>listRoomUsers(store,folder)));
+  const ids=[...new Set(groups.flat())].filter(id=>id!==ownerId);
+  const emails=[];
+  for(let i=0;i<ids.length;i+=10){
+    const users=await Promise.all(ids.slice(i,i+10).map(id=>db.auth.admin.getUserById(id)));
+    for(const {data,error} of users){
+      if(error && error.status!==404)throw error;
+      if(data?.user?.email)emails.push(data.user.email);
+    }
+  }
+  return emails.sort();
+}
 export default async function handler(req,res) {
   res.setHeader('Cache-Control','private, no-store');
   const action=req.query.action;
@@ -58,7 +83,7 @@ export default async function handler(req,res) {
           entries.push(...page.data.map(x=>x.name));
           if(page.data.length<100)break;
         }
-        return res.json({entries,progress:await readProgress(store)});
+        return res.json({entries,progress:await readProgress(store),roster:await roomRoster(db,store,user.id)});
       }
       const name=req.body?.name;
       if(!/^[\da-f-]{36}(?:\.[\da-f-]{36})?\.json$/.test(name))return res.status(400).end();
@@ -79,7 +104,11 @@ export default async function handler(req,res) {
       entries.push(...page.data.map(row=>row.name).filter(key=>key===name||key.startsWith(user.id+'.')));
       if(page.data.length<100)break;
     }
-    if(action==='mine-list')return res.json({entries});
+    if(action==='mine-list'){
+      const saved=await store.upload('attendance/'+name,'1',{contentType:'text/plain',upsert:false});
+      if(saved.error && String(saved.error.statusCode)!=='409' && !/already exists|duplicate/i.test(saved.error.message))throw saved.error;
+      return res.json({entries});
+    }
     if(action==='mine'){
       const key=req.body?.name||entries[0];
       if(!key)return res.json({cards:[]});

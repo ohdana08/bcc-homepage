@@ -100,7 +100,13 @@ function renderControls(state){
 
 }
 async function adminView(){
- const {entries,progress}=await api('admin');renderControls(progress);
+ const {entries,progress,roster}=await api('admin');renderControls(progress);
+ const title=document.createElement('h3');
+ title.textContent=room+' 입장 명단 · '+roster.length+'명';
+ const refresh=document.createElement('button');refresh.textContent='명단 새로고침';refresh.onclick=handle(adminView);
+ const list=document.createElement('ul');
+ for(const email of roster){const item=document.createElement('li');item.textContent=email;list.append(item)}
+ $('roster').replaceChildren(title,refresh,list);
  const submissions=$('submissions');
  const heading=document.createElement('h3');heading.textContent='제출 작품 '+entries.length+'건';submissions.replaceChildren(heading);
  for(const [i,name] of entries.entries()){const article=document.createElement('article'),button=document.createElement('button');button.textContent='작품 '+(i+1)+' 열기';button.onclick=handle(async()=>{const work=await api('view',{name});const label=document.createElement('p');label.textContent=work.email+' · '+(work.consented?'모집 메일 수신 동의':'모집 메일 미신청');article.replaceChildren(label);work.cards.forEach(src=>{const img=new Image();img.src=src;article.append(img)})});article.append(button);submissions.append(article)}
