@@ -24,7 +24,7 @@ async function myWorks(){
  $('again').hidden=false;
  return true;
 }
-function after(){window.onpopstate=null;for(const id of ['lesson','upload'])$(id).hidden=true;$('after').hidden=false;status('내 작품함에 저장했어요.');window.scrollTo(0,0)}
+function after(){$('nextClass').hidden=false;window.onpopstate=null;for(const id of ['lesson','upload'])$(id).hidden=true;$('after').hidden=false;status('내 작품함에 저장했어요.');window.scrollTo(0,0)}
 async function compress(file){
  const image=await createImageBitmap(file);
  try{
@@ -95,8 +95,8 @@ function renderControls(state){
   const button=document.createElement('button');button.textContent=text;
   button.onclick=handle(async()=>renderControls(await api('advance',{step})));area.append(button);
  }
- if(!state.sixth && state.canOpenSixth)add('6단계 열기 · 블로그·인스타그램·뉴스레터 활용',6);
- if(!state.canOpenSixth){const note=document.createElement('p');note.textContent='6단계는 12월 7일부터 강사가 직접 열 수 있어요.';area.append(note)}
+ if(!state.sixth && state.canOpenSixth)add('학생들과 함께 6단계 열기',6);
+
 }
 async function adminView(){
  const {entries,progress}=await api('admin');renderControls(progress);
@@ -139,10 +139,21 @@ async function startLesson(){
  const frame=$('lesson');
  let current=progress,active=true,busy=false;
  const publish=()=>frame.contentWindow.postMessage({type:'progress',state:current},'*');
+ function showSixth(){
+  $('upload').hidden=true;$('after').hidden=true;$('nextClass').hidden=true;frame.hidden=false;
+  publish();frame.contentWindow.postMessage({type:'open-sixth'},'*');frame.scrollIntoView();
+ }
+ function nextInfo(){
+  $('releaseHint').textContent=current.sixth?'6단계가 열렸어요.':$('manage').hidden?'선생님이 열면 이 화면에서 함께 시작해요.':'준비가 되면 아래 버튼으로 학생 화면도 함께 넘길 수 있어요.';
+  $('releaseNext').hidden=!current.sixth && $('manage').hidden;
+  $('releaseNext').textContent=current.sixth?'6단계 프롬프트 보기':'학생들과 함께 6단계 열기';
+ }
+ $('releaseNext').onclick=handle(async()=>{if(!current.sixth)current=await api('advance',{step:6});if(current.sixth){nextInfo();showSixth()}});
+ nextInfo();$('nextClass').hidden=true;
  async function sync(){
   if(!active||busy||document.hidden)return;
   busy=true;
-  try{const state=await api('progress');if(active && (current.step!==state.step||current.free!==state.free)){current=state;publish();if(state.sixth){frame.hidden=false;$('after').hidden=true;frame.scrollIntoView()}}}
+  try{const state=await api('progress');if(active && (current.step!==state.step||current.free!==state.free)){current=state;nextInfo();if(state.sixth)showSixth();else publish()}}
   catch{if(active)status('진도 연결을 다시 확인하고 있어요.')}
   finally{busy=false}
  }
@@ -153,9 +164,11 @@ async function startLesson(){
  if(!progress.sixth)$('works').replaceChildren();$('again').hidden=true;$('after').hidden=true;
  status('8장을 제출해 저장하면 수업이 끝난 뒤에도 계속 이용할 수 있어요.');
  function showUpload(){
+  nextInfo();$('nextClass').hidden=false;
   frame.hidden=true;$('upload').hidden=false;$('files').focus();
  }
  function reviewCards(){
+  $('nextClass').hidden=true;
   $('upload').hidden=true;frame.hidden=false;
   frame.contentWindow.postMessage({type:'review-cards'},'*');frame.focus();
  }
