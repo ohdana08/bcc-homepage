@@ -1,4 +1,3 @@
-import { addAssignment, toolNotes, toolControls } from './video-tools.js';
 export async function readLesson(key, file = './reels-v5.bin') {
   const raw = Uint8Array.from(key.match(/../g), pair => parseInt(pair,16));
   const aes = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']);
@@ -7,6 +6,10 @@ export async function readLesson(key, file = './reels-v5.bin') {
   const sealed = new Uint8Array(await lesson.arrayBuffer());
   const bytes = await crypto.subtle.decrypt({name:'AES-GCM',iv:sealed.subarray(0,12)},aes,sealed.subarray(12));
   const html = new TextDecoder().decode(bytes);
+  // Non-video courses must not load setup guides protected by a separate login.
+  const videoCourse = ['./reels-v5.bin', './shorts-lesson-v1.bin', './student-shorts-lesson-v1.bin'].includes(file);
+  if (!videoCourse) return html;
+  const { addAssignment, toolNotes, toolControls } = await import('./video-tools.js');
   if (file === './shorts-lesson-v1.bin' || file === './student-shorts-lesson-v1.bin') {
     const start = html.indexOf('const pages=[[');
     const first = html.indexOf('["대본 두 문장을 두 장면으로 만들기"', start);

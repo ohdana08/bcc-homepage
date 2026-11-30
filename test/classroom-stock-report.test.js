@@ -1,9 +1,21 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createHash,scryptSync} from 'node:crypto';
+import {createHash,scryptSync,createCipheriv,randomBytes} from 'node:crypto';
+import {readLesson} from '../classroom/read-lesson.js';
 import {classroomEntry} from '../lib/classroom-entry.js';
 import {classroomPreview} from '../lib/classroom-preview.js';
 const response=()=>({code:200,headers:{},setHeader(k,v){this.headers[k]=v;},status(n){this.code=n;return this;},end(){},json(body){this.body=body;}});
+test('non-video lessons decrypt without importing separately protected video guides', async()=>{
+  const key=randomBytes(32),iv=randomBytes(12),cipher=createCipheriv('aes-256-gcm',key,iv);
+  const html='<!doctype html><html lang="ko"><body>교육용 교안</body></html>';
+  const sealed=Buffer.concat([iv,cipher.update(html),cipher.final(),cipher.getAuthTag()]);
+  const original=globalThis.fetch, requests=[];
+  globalThis.fetch=async file=>{requests.push(file);return new Response(sealed);};
+  try{
+    assert.equal(await readLesson(key.toString('hex'),'./student-stock-report-lesson-v1.bin'),html);
+    assert.deepEqual(requests,['./student-stock-report-lesson-v1.bin']);
+  }finally{globalThis.fetch=original;}
+});
 test('stock classroom rejects absent/wrong/cross-course codes and derives only its key',()=>{
   const saved=process.env.BCC_STOCK_REPORT_STUDENT_CODE_HASH;
   process.env.BCC_STOCK_REPORT_STUDENT_CODE_HASH=createHash('sha256').update('TESTSTOCK99').digest('hex');
