@@ -86,7 +86,7 @@ $('submit').onclick=async()=>{
 };
 $('yes').onclick=handle(async()=>{await api('consent');$('after').hidden=true;status('강의 모집 메일 수신을 신청했어요. 수업을 마쳤습니다.')});
 $('finish').onclick=()=>{$('after').hidden=true;status('수업을 마쳤습니다. 제출한 카드뉴스는 저장됐어요.')};
-const channelNames=['인스타그램','블로그','뉴스레터','강의 PDF'];
+const channelNames=['인스타 프로필','인스타그램','블로그','뉴스레터','강의 PDF'];
 function renderControls(state){
  const area=$('controls');area.hidden=false;area.replaceChildren();
  const label=document.createElement('h2');
@@ -96,7 +96,7 @@ function renderControls(state){
   const button=document.createElement('button');button.textContent=text;
   button.onclick=handle(async()=>renderControls(await api('advance',{step})));area.append(button);
  }
- if(state.step<9)add('학생들과 함께 '+(state.step+1)+'단계 열기 · '+channelNames[state.step-5],state.step+1);
+ if(state.step<10)add('학생들과 함께 '+(state.step+1)+'단계 열기 · '+channelNames[state.step-5],state.step+1);
 
 }
 async function adminView(){
