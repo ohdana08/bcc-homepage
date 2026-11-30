@@ -10,7 +10,9 @@ function roomBucket(value) {
   const code = typeof value === 'string' ? value.trim().toLowerCase().replace(/^20(?=\d{6}[a-z]$)/, '') : '';
   if (!/^\d{6}[a-z]$/.test(code)) return null;
   const hash = createHash('sha256').update(code).digest('hex');
-  const allowed = ['a471e3ee9ca43b7f7088629a8cf8d8a01d74287712ed1a3e1e966a6d1d6fab68', ...(process.env.CARDNEWS_ROOM_HASHES || '').split(',')];
+  // Keep existing attendance, progress and works when correcting the room code.
+  if (hash === '4f2c1ed43407e9ea51acdff7672555f68d4cb3b3c07c51d36b2d90476b47e21b') return 'cardnews-room-a471e3ee9ca43b7f7088629a';
+  const allowed = (process.env.CARDNEWS_ROOM_HASHES || '').split(',');
   return allowed.includes(hash) ? 'cardnews-room-' + hash.slice(0,24) : null;
 }
 const consent = 'BCC의 AI 홍보 콘텐츠 강의 모집 안내를 이메일로 받겠습니다.';
