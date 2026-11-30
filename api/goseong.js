@@ -1,14 +1,20 @@
 import { readFile } from 'node:fs/promises';
-import { createDecipheriv } from 'node:crypto';
+import { createDecipheriv, createHash } from 'node:crypto';
 import { supabaseAdmin } from '../lib/supabase.js';
 
 import {readProgress,advance} from '../lib/goseong-progress.js';
 
 import {firstDayAccess} from '../lib/cardnews-first-use.js';
 
-const bucket = 'classroom-goseong-20261201';
+function roomBucket(value) {
+  const code = typeof value === 'string' ? value.trim().toLowerCase() : '';
+  if (!/^\d{6}[a-z]$/.test(code)) return null;
+  const hash = createHash('sha256').update(code).digest('hex');
+  const allowed = ['a471e3ee9ca43b7f7088629a8cf8d8a01d74287712ed1a3e1e966a6d1d6fab68', ...(process.env.CARDNEWS_ROOM_HASHES || '').split(',')];
+  return allowed.includes(hash) ? 'cardnews-room-' + hash.slice(0,24) : null;
+}
 const consent = 'BCC의 AI 홍보 콘텐츠 강의 모집 안내를 이메일로 받겠습니다.';
-async function ensurePrivate(db) {
+async function ensurePrivate(db,bucket) {
   let result = await db.storage.getBucket(bucket);
   if (!result.data && String(result.error?.message).includes('not found')) {
     await db.storage.createBucket(bucket, {public:false});
@@ -28,6 +34,9 @@ export default async function handler(req,res) {
   if(action==='status') return res.json({open:true});
   if(req.method!=='POST') return res.status(405).end();
   try {
+    const bucket=roomBucket(req.body?.room);
+    if(!bucket)return res.status(403).end();
+    if(action==='join')return res.json({ok:true});
     const db=supabaseAdmin();
     const token=req.headers.authorization?.match(/^Bearer (.+)$/)?.[1];
     if(!token) return res.status(401).end();
@@ -39,7 +48,7 @@ export default async function handler(req,res) {
       const {data}=await db.from('profiles').select('is_admin').eq('id',user.id).single();
       if(action==='role')return res.json({admin:data?.is_admin===true});
       if(!data?.is_admin) return res.status(403).end();
-      const store=await ensurePrivate(db);
+      const store=await ensurePrivate(db,bucket);
       if(action==='advance')return res.json(await advance(store,req.body?.step));
       if(action==='admin'){
         const entries=[];
@@ -60,7 +69,7 @@ export default async function handler(req,res) {
       return res.json({...record,consented:optedIn});
     }
     if(!user.email||!user.identities?.some(x=>x.provider==='google'))return res.status(403).end();
-    const store=await ensurePrivate(db);
+    const store=await ensurePrivate(db,bucket);
     if(action==='progress')return res.json(await readProgress(store));
     const name=user.id+'.json';
     const entries=[];

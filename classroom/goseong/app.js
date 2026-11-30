@@ -1,10 +1,10 @@
 import {createClient} from 'https://esm.sh/@supabase/supabase-js@2';
 const $=id=>document.getElementById(id);
 const status=text=>{$('status').textContent=text};
-let db,attempt,cards=[],stopSync=()=>{};
+let room,db,attempt,cards=[],stopSync=()=>{};
 async function api(action,body={}){
  const {data:{session}}=await db.auth.getSession();
- const response=await fetch('/api/goseong?action='+action,{method:'POST',headers:{Authorization:'Bearer '+(session?.access_token||''),'Content-Type':'application/json'},body:JSON.stringify(body)});
+ const response=await fetch('/api/goseong?action='+action,{method:'POST',headers:{Authorization:'Bearer '+(session?.access_token||''),'Content-Type':'application/json'},body:JSON.stringify({...body,room})});
  if(!response.ok)throw Error(response.status===410?'첫 실습 날 제출한 작품이 없어 다시 이용할 수 없어요.':response.status===403?'이 계정에는 열람 권한이 없어요.':'처리하지 못했어요. 잠시 후 다시 시도해 주세요.');
  return response.json();
 }
@@ -194,4 +194,19 @@ async function startLesson(){
  };
  frame.srcdoc=html;frame.hidden=false;
 }
-init().catch(e=>status(e.message));
+async function enterRoom(value){
+ room=value.trim().toLowerCase();
+ const response=await fetch('/api/goseong?action=join',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({room})});
+ if(!response.ok)throw Error(response.status===403?'수업 코드를 확인해 주세요.':'연결을 다시 확인해 주세요.');
+ sessionStorage.setItem('cardnews-room',room);
+ await init();
+ $('roomGate').hidden=true;
+}
+$('roomGate').onsubmit=async event=>{
+ event.preventDefault();
+ const button=event.currentTarget.querySelector('button');button.disabled=true;
+ try{status('');await enterRoom($('roomCode').value)}catch(e){status(e.message)}finally{button.disabled=false}
+};
+if(new URLSearchParams(location.search).has('code') && sessionStorage.getItem('cardnews-room')){
+ enterRoom(sessionStorage.getItem('cardnews-room')).catch(e=>status(e.message));
+}
