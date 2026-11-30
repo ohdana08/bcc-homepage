@@ -25,7 +25,7 @@ async function myWorks(){
  $('again').hidden=false;
  return true;
 }
-function after(){for(const id of ['lesson','upload'])$(id).hidden=true;$('after').hidden=false;status('고성도시재생센터 수업결과물에 저장했어요.');window.scrollTo(0,0)}
+function after(){for(const id of ['lesson','upload'])$(id).hidden=true;$('after').hidden=false;status('내 작품함에 저장했어요.');window.scrollTo(0,0)}
 async function compress(file){
  const image=await createImageBitmap(file);
  try{
