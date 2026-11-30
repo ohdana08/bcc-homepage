@@ -6,7 +6,7 @@ for (const [label, token, user, admin, expected] of [
   ['anonymous', null, null, false, 401],
   ['expired session', 'expired', null, false, 401],
   ['ordinary account', 'valid', {id:'student'}, false, 403],
-  ['instructor', 'valid', {id:'instructor'}, true, 200]
+  ['instructor', 'valid', {id:'instructor',email:'ohdana08@gmail.com',email_confirmed_at:'2026-01-01'}, true, 200]
 ]) {
   test('classroom preview access: '+label, async () => {
     const db = {

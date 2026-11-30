@@ -37,3 +37,7 @@ docs/lecture-desk*.md
 scripts/lecture-desk*.mjs
 scripts/verify-lecture-desk.mjs
 test/lecture-desk*.test.js
+
+# Stock report classroom packaging and synthetic tests remain local.
+scripts/pack-stock-report.mjs
+test/classroom-stock-report.test.js

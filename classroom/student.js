@@ -47,7 +47,7 @@ form.addEventListener('submit', async event => {
     const {key} = await response.json();
     const {readLesson} = await import('./read-lesson.js');
     const html = await readLesson(key, form.dataset.bundle);
-    if (['fm-report', 'instagram-reels'].includes(form.dataset.course)) {
+    if (['fm-report', 'instagram-reels', 'stock-report'].includes(form.dataset.course)) {
       const url = URL.createObjectURL(new Blob([html], {type: 'text/html;charset=utf-8'}));
       location.assign(url);
       return;
