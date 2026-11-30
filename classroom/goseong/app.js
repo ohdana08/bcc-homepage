@@ -213,6 +213,10 @@ $('roomGate').onsubmit=async event=>{
  const button=event.currentTarget.querySelector('button');button.disabled=true;
  try{status('');await enterRoom($('roomCode').value)}catch(e){status(e.message)}finally{button.disabled=false}
 };
-if(new URLSearchParams(location.search).has('code') && sessionStorage.getItem('cardnews-room')){
+const entryRoom=sessionStorage.getItem('cardnews-entry-room');
+sessionStorage.removeItem('cardnews-entry-room');
+if(entryRoom){
+ enterRoom(entryRoom).catch(e=>status(e.message));
+}else if(new URLSearchParams(location.search).has('code') && sessionStorage.getItem('cardnews-room')){
  enterRoom(sessionStorage.getItem('cardnews-room')).catch(e=>status(e.message));
 }

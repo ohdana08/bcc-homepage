@@ -14,6 +14,20 @@ form.addEventListener('submit', async event => {
   button.disabled = true;
   status.textContent = '수업을 여는 중이에요.';
   try {
+    if (form.dataset.course === 'cardnews') {
+      const room = code.value.trim().toLowerCase();
+      const result = await fetch('/api/goseong?action=join', {
+        method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({room})
+      });
+      if (!result.ok) {
+        status.textContent = result.status === 403 ? '수업 코드를 다시 확인해 주세요.' : '연결을 다시 확인해 주세요.';
+        code.focus();
+        return;
+      }
+      sessionStorage.setItem('cardnews-entry-room', room);
+      location.assign('/classroom/goseong/');
+      return;
+    }
     if (form.dataset.course === 'seo') {
       const {openSeoLesson} = await import('./seo-entry.js');
       await openSeoLesson(code.value, form.dataset.bundle);

@@ -97,7 +97,11 @@
       <span class="classroom-status">5단계 실습</span>
       <h2><a href="/classroom/goseong/">ChatGPT로 카드뉴스 만들기</a></h2>
       <p>주제와 독자를 정하고 표지부터 마지막 행동 안내까지 세로형 카드뉴스 8장을 만듭니다.</p>
-      <p class="entry"><a class="preview-link" href="/classroom/goseong/">입장하기</a></p>
+      <form class="entry" data-course="cardnews">
+        <label for="code-cardnews">수업 코드</label>
+        <div class="entry-row"><input id="code-cardnews" type="text" required maxlength="7" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="강사가 안내한 코드"><button class="preview-link" type="submit">실습 시작 →</button></div>
+        <p class="entry-status" role="status"></p>
+      </form>
 
 
     </article>
