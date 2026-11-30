@@ -47,23 +47,33 @@ export default async function handler(req,res) {
         return res.json({entries});
       }
       const name=req.body?.name;
-      if(!/^[\da-f-]{36}\.json$/.test(name))return res.status(400).end();
+      if(!/^[\da-f-]{36}(?:\.[\da-f-]{36})?\.json$/.test(name))return res.status(400).end();
       const work=await store.download('works/'+name);
       if(work.error)throw work.error;
       const record=await work.data.json();
-      const optedIn=await hasRecord(store,'consents',name);
+      const optedIn=await hasRecord(store,'consents',name.split('.')[0]+'.json');
       return res.json({...record,consented:optedIn});
     }
+    if(!user.email||!user.identities?.some(x=>x.provider==='google'))return res.status(403).end();
+    const store=await ensurePrivate(db);
+    const name=user.id+'.json';
+    const entries=[];
+    for(let offset=0;;offset+=100){
+      const page=await store.list('works',{search:user.id,offset,limit:100,sortBy:{column:'created_at',order:'desc'}});
+      if(page.error)throw page.error;
+      entries.push(...page.data.map(row=>row.name).filter(key=>key===name||key.startsWith(user.id+'.')));
+      if(page.data.length<100)break;
+    }
+    if(action==='mine-list')return res.json({entries});
     if(action==='mine'){
-      const store=await ensurePrivate(db);
-      const name=user.id+'.json';
-      if(!await hasRecord(store,'works',name))return res.json({cards:[]});
-      const work=await store.download('works/'+name);
+      const key=req.body?.name||entries[0];
+      if(!key)return res.json({cards:[]});
+      if(!entries.includes(key))return res.status(403).end();
+      const work=await store.download('works/'+key);
       if(work.error)throw work.error;
       return res.json({cards:(await work.data.json()).cards});
     }
-    if(!open)return res.status(410).end();
-    if(!user.email||!user.identities?.some(x=>x.provider==='google'))return res.status(403).end();
+    if(!open && !(Date.now()>=end && entries.length))return res.status(410).end();
     if(action==='lesson'){
       const bytes=await readFile(new URL('../classroom/cardnews-lesson-v1.bin',import.meta.url));
       const cipher=createDecipheriv('aes-256-gcm',Buffer.from(process.env.BCC_CARDNEWS_INSTRUCTOR_KEY,'hex'),bytes.subarray(0,12));
@@ -71,17 +81,17 @@ export default async function handler(req,res) {
       const html=Buffer.concat([cipher.update(bytes.subarray(12,-16)),cipher.final()]).toString();
       return res.json({html});
     }
-    const store=await ensurePrivate(db);
-    const name=user.id+'.json';
-    const path='works/'+name;
     if(action==='submit'){
       const cards=req.body?.cards;
       if(!Array.isArray(cards)||cards.length!==8||!cards.every(s=>typeof s==='string'&&s.length<500000&&/^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/=]+$/.test(s)))return res.status(400).end();
+      const attempt=req.body?.attempt;
+      if(attempt!==undefined && !/^[a-f0-9-]{36}$/.test(attempt))return res.status(400).end();
+      const path='works/'+(attempt?user.id+'.'+attempt+'.json':name);
       const saved=await store.upload(path,JSON.stringify({email:user.email,cards,submitted:new Date().toISOString()}),{contentType:'application/json',upsert:false});
       if(saved.error && String(saved.error.statusCode)!=='409'&&!/already exists/i.test(saved.error.message))throw saved.error;
       return res.json({submitted:true});
     }
-    const exists=await hasRecord(store,'works',name);
+    const exists=entries.length>0;
     if(action==='check')return res.json({submitted:exists});
     if(action!=='consent'||!exists)return res.status(400).end();
     const result=await store.upload('consents/'+name,JSON.stringify({email:user.email,consent,time:new Date().toISOString()}),{contentType:'application/json',upsert:false});
