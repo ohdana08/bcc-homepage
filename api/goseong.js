@@ -55,7 +55,7 @@ export default async function handler(req,res) {
       if(!/^[\da-f-]{36}(?:\.[\da-f-]{36})?\.json$/.test(name))return res.status(400).end();
       const work=await store.download('works/'+name);
       if(work.error)throw work.error;
-      const record=await work.data.json();
+      const record=JSON.parse(await work.data.text());
       const optedIn=await hasRecord(store,'consents',name.split('.')[0]+'.json');
       return res.json({...record,consented:optedIn});
     }
@@ -77,7 +77,7 @@ export default async function handler(req,res) {
       if(!entries.includes(key))return res.status(403).end();
       const work=await store.download('works/'+key);
       if(work.error)throw work.error;
-      return res.json({cards:(await work.data.json()).cards});
+      return res.json({cards:(JSON.parse(await work.data.text())).cards});
     }
     if(!entries.length){
       let instructor=false;
