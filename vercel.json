@@ -55,7 +55,7 @@
       "maxDuration": 60
     },
     "api/goseong.js": {
-      "includeFiles": "classroom/cardnews-lesson-v1.bin"
+      "includeFiles": "classroom/goseong/lesson.bin"
     }
   },
   "headers": [

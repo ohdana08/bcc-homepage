@@ -2,6 +2,8 @@ import { readFile } from 'node:fs/promises';
 import { createDecipheriv } from 'node:crypto';
 import { supabaseAdmin } from '../lib/supabase.js';
 
+import {readProgress,advance} from '../lib/goseong-progress.js';
+
 const start = Date.parse('2026-12-01T00:00:00+09:00');
 const end = Date.parse('2026-12-02T00:00:00+09:00');
 const bucket = 'classroom-goseong-20261201';
@@ -32,10 +34,11 @@ export default async function handler(req,res) {
     if(!token) return res.status(401).end();
     const {data:{user},error}=await db.auth.getUser(token);
     if(error||!user) return res.status(401).end();
-    if(action==='admin'||action==='view'){
+    if(['admin','view','advance'].includes(action)){
       const {data}=await db.from('profiles').select('is_admin').eq('id',user.id).single();
       if(!data?.is_admin) return res.status(403).end();
       const store=await ensurePrivate(db);
+      if(action==='advance')return res.json(await advance(store,req.body?.step));
       if(action==='admin'){
         const entries=[];
         for(let offset=0;;offset+=100){
@@ -44,7 +47,7 @@ export default async function handler(req,res) {
           entries.push(...page.data.map(x=>x.name));
           if(page.data.length<100)break;
         }
-        return res.json({entries});
+        return res.json({entries,progress:await readProgress(store)});
       }
       const name=req.body?.name;
       if(!/^[\da-f-]{36}(?:\.[\da-f-]{36})?\.json$/.test(name))return res.status(400).end();
@@ -56,6 +59,7 @@ export default async function handler(req,res) {
     }
     if(!user.email||!user.identities?.some(x=>x.provider==='google'))return res.status(403).end();
     const store=await ensurePrivate(db);
+    if(action==='progress')return res.json(await readProgress(store));
     const name=user.id+'.json';
     const entries=[];
     for(let offset=0;;offset+=100){
@@ -75,11 +79,11 @@ export default async function handler(req,res) {
     }
     if(!open && !(Date.now()>=end && entries.length))return res.status(410).end();
     if(action==='lesson'){
-      const bytes=await readFile(new URL('../classroom/cardnews-lesson-v1.bin',import.meta.url));
+      const bytes=await readFile(new URL('../classroom/goseong/lesson.bin',import.meta.url));
       const cipher=createDecipheriv('aes-256-gcm',Buffer.from(process.env.BCC_CARDNEWS_INSTRUCTOR_KEY,'hex'),bytes.subarray(0,12));
       cipher.setAuthTag(bytes.subarray(-16));
       const html=Buffer.concat([cipher.update(bytes.subarray(12,-16)),cipher.final()]).toString();
-      return res.json({html});
+      return res.json({html,progress:await readProgress(store)});
     }
     if(action==='submit'){
       const cards=req.body?.cards;

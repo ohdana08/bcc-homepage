@@ -2,7 +2,7 @@ import {createClient} from 'https://esm.sh/@supabase/supabase-js@2';
 const $=id=>document.getElementById(id);
 const status=text=>{$('status').textContent=text};
 const admin=location.search.includes('admin=1')||sessionStorage.getItem('goseong-mode')==='admin';
-let db,attempt,cards=[];
+let db,attempt,cards=[],stopSync=()=>{};
 async function api(action,body={}){
  const {data:{session}}=await db.auth.getSession();
  const response=await fetch('/api/goseong?action='+action,{method:'POST',headers:{Authorization:'Bearer '+(session?.access_token||''),'Content-Type':'application/json'},body:JSON.stringify(body)});
@@ -47,8 +47,20 @@ $('files').onchange=async()=>{const input=$('files');input.disabled=true;$('subm
 $('submit').onclick=handle(async()=>{await api('submit',{cards,attempt});after();await myWorks()});
 $('yes').onclick=handle(async()=>{await api('consent');$('after').hidden=true;status('강의 모집 메일 수신을 신청했어요. 수업을 마쳤습니다.')});
 $('finish').onclick=()=>{$('after').hidden=true;status('수업을 마쳤습니다. 제출한 카드뉴스는 저장됐어요.')};
+function renderControls(state){
+ const area=$('controls');area.hidden=false;area.replaceChildren();
+ const label=document.createElement('h2');
+ label.textContent=state.free?'자유 실습 · '+state.step+'단계까지 열림':'현재 함께 보는 단계 · '+state.step+'단계';
+ area.append(label);
+ function add(text,step){
+  const button=document.createElement('button');button.textContent=text;
+  button.onclick=handle(async()=>renderControls(await api('advance',{step})));area.append(button);
+ }
+ if(!state.sixth && state.canOpenSixth)add('6단계 열기 · 블로그·인스타그램·뉴스레터 활용',6);
+ if(!state.canOpenSixth){const note=document.createElement('p');note.textContent='6단계는 12월 7일부터 강사가 직접 열 수 있어요.';area.append(note)}
+}
 async function adminView(){
- const {entries}=await api('admin');status('제출 작품 '+entries.length+'건');
+ const {entries,progress}=await api('admin');renderControls(progress);status('제출 작품 '+entries.length+'건');
  for(const [i,name] of entries.entries()){const article=document.createElement('article'),button=document.createElement('button');button.textContent='작품 '+(i+1)+' 열기';button.onclick=handle(async()=>{const work=await api('view',{name});const label=document.createElement('p');label.textContent=work.email+' · '+(work.consented?'모집 메일 수신 동의':'모집 메일 미신청');article.replaceChildren(label);work.cards.forEach(src=>{const img=new Image();img.src=src;article.append(img)})});article.append(button);$('works').append(article)}
 }
 async function init(){
@@ -62,20 +74,43 @@ async function init(){
  $('login').onclick=handle(async()=>{sessionStorage.setItem('goseong-pending','1');sessionStorage.setItem('goseong-mode',admin?'admin':'student');const {error}=await db.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+'/admin.html',queryParams:{prompt:'select_account'}}});if(error)throw error});
  if(!session){$('entry').hidden=false;return}
  if(admin){await adminView();return}
- if(await myWorks()){status('제출한 작품을 열거나 새 카드뉴스를 만들어 보세요.');return}
+ if(await myWorks()){
+  status('제출한 작품을 열거나 새 카드뉴스를 만들어 보세요.');
+  let busy=false,active=true;
+  async function checkRelease(){
+   if(!active||busy||document.hidden)return;
+   busy=true;
+   try{if((await api('progress')).sixth && active)await startLesson()}catch{status('수업 연결을 다시 확인하고 있어요.')}finally{busy=false}
+  }
+  const timer=setInterval(checkRelease,4000);
+  document.addEventListener('visibilitychange',checkRelease);
+  stopSync=()=>{active=false;clearInterval(timer);document.removeEventListener('visibilitychange',checkRelease)};
+  await checkRelease();return;
+ }
  if(!gate.open){status('첫 이용은 12월 1일에 가능합니다. 수업 후에는 당일 제출한 계정으로 로그인해 주세요.');return}
  await startLesson();
 }
 $('again').onclick=handle(startLesson);
 async function startLesson(){
- const {html}=await api('lesson');
- const old="page===4?byId('done').showModal():showPage(page+1)";
- if(!html.includes(old))throw Error('교안 연결을 확인해 주세요.');
- const frame=$('lesson');frame.srcdoc=html.replace(old,"page===4?parent.postMessage('goseong-upload','*'):showPage(page+1)").replace("'실습 마치기'","'카드뉴스 8장 제출하기'");
+ stopSync();
+ const {html,progress}=await api('lesson');
+ const frame=$('lesson');
+ let current=progress,active=true,busy=false;
+ const publish=()=>frame.contentWindow.postMessage({type:'progress',state:current},'*');
+ async function sync(){
+  if(!active||busy||document.hidden)return;
+  busy=true;
+  try{const state=await api('progress');if(active && (current.step!==state.step||current.free!==state.free)){current=state;publish();if(state.sixth){frame.hidden=false;$('after').hidden=true;frame.scrollIntoView()}}}
+  catch{if(active)status('진도 연결을 다시 확인하고 있어요.')}
+  finally{busy=false}
+ }
+ const timer=setInterval(sync,4000);
+ document.addEventListener('visibilitychange',sync);
+ stopSync=()=>{active=false;clearInterval(timer);document.removeEventListener('visibilitychange',sync)};
  attempt=crypto.randomUUID();cards=[];$('files').value='';previews();$('submit').disabled=true;
- $('works').replaceChildren();$('again').hidden=true;$('after').hidden=true;
+ if(!progress.sixth)$('works').replaceChildren();$('again').hidden=true;$('after').hidden=true;
  status('8장을 제출해 저장하면 수업이 끝난 뒤에도 계속 이용할 수 있어요.');
- window.onmessage=e=>{if(e.source===frame.contentWindow&&e.data==='goseong-upload'){frame.hidden=true;$('upload').hidden=false;$('files').focus()}};
- frame.hidden=false;
+ window.onmessage=e=>{if(e.source!==frame.contentWindow)return;if(e.data==='lesson-ready')publish();if(e.data==='goseong-upload' && current.step>=5){frame.hidden=true;$('upload').hidden=false;$('files').focus()}};
+ frame.srcdoc=html;frame.hidden=false;
 }
 init().catch(e=>status(e.message));
