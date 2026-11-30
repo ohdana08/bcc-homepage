@@ -6,7 +6,7 @@ let db,attempt,cards=[],stopSync=()=>{};
 async function api(action,body={}){
  const {data:{session}}=await db.auth.getSession();
  const response=await fetch('/api/goseong?action='+action,{method:'POST',headers:{Authorization:'Bearer '+(session?.access_token||''),'Content-Type':'application/json'},body:JSON.stringify(body)});
- if(!response.ok)throw Error(response.status===410?'수업이 마감됐어요.':response.status===403?'이 계정에는 열람 권한이 없어요.':'처리하지 못했어요. 잠시 후 다시 시도해 주세요.');
+ if(!response.ok)throw Error(response.status===410?'첫 실습 날 제출한 작품이 없어 다시 이용할 수 없어요.':response.status===403?'이 계정에는 열람 권한이 없어요.':'처리하지 못했어요. 잠시 후 다시 시도해 주세요.');
  return response.json();
 }
 function handle(fn){return async event=>{const button=event.currentTarget;button.disabled=true;try{await fn()}catch(e){status(e.message)}finally{button.disabled=false}}}
@@ -64,8 +64,6 @@ async function adminView(){
  for(const [i,name] of entries.entries()){const article=document.createElement('article'),button=document.createElement('button');button.textContent='작품 '+(i+1)+' 열기';button.onclick=handle(async()=>{const work=await api('view',{name});const label=document.createElement('p');label.textContent=work.email+' · '+(work.consented?'모집 메일 수신 동의':'모집 메일 미신청');article.replaceChildren(label);work.cards.forEach(src=>{const img=new Image();img.src=src;article.append(img)})});article.append(button);$('works').append(article)}
 }
 async function init(){
- const gate=await fetch('/api/goseong?action=status',{cache:'no-store'}).then(r=>r.json());
- if(!gate.open&&!admin){status('첫 실습은 12월 1일에 열려요. 당일 작품을 제출했다면 이후에도 같은 계정으로 계속 이용할 수 있어요.');$('login').textContent='Google로 내 작품함 열기'}
  const config=await fetch('/api/config').then(r=>r.json());
  db=createClient(config.supabaseUrl,config.supabaseAnonKey,{auth:{flowType:'pkce',storage:sessionStorage,storageKey:'bcc-goseong-session',detectSessionInUrl:false}});
  const code=new URLSearchParams(location.search).get('code');
@@ -87,7 +85,6 @@ async function init(){
   stopSync=()=>{active=false;clearInterval(timer);document.removeEventListener('visibilitychange',checkRelease)};
   await checkRelease();return;
  }
- if(!gate.open){status('첫 이용은 12월 1일에 가능합니다. 수업 후에는 당일 제출한 계정으로 로그인해 주세요.');return}
  await startLesson();
 }
 $('again').onclick=handle(startLesson);

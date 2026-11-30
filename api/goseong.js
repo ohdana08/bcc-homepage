@@ -4,8 +4,8 @@ import { supabaseAdmin } from '../lib/supabase.js';
 
 import {readProgress,advance} from '../lib/goseong-progress.js';
 
-const start = Date.parse('2026-12-01T00:00:00+09:00');
-const end = Date.parse('2026-12-02T00:00:00+09:00');
+import {firstDayAccess} from '../lib/cardnews-first-use.js';
+
 const bucket = 'classroom-goseong-20261201';
 const consent = 'BCC의 AI 홍보 콘텐츠 강의 모집 안내를 이메일로 받겠습니다.';
 async function ensurePrivate(db) {
@@ -25,8 +25,7 @@ async function hasRecord(store,folder,name){
 export default async function handler(req,res) {
   res.setHeader('Cache-Control','private, no-store');
   const action=req.query.action;
-  const open=Date.now()>=start && Date.now()<end;
-  if(action==='status') return res.json({open,end});
+  if(action==='status') return res.json({open:true});
   if(req.method!=='POST') return res.status(405).end();
   try {
     const db=supabaseAdmin();
@@ -77,7 +76,7 @@ export default async function handler(req,res) {
       if(work.error)throw work.error;
       return res.json({cards:(await work.data.json()).cards});
     }
-    if(!open && !(Date.now()>=end && entries.length))return res.status(410).end();
+    if(!entries.length && !await firstDayAccess(store,user.id,action==='lesson'))return res.status(410).end();
     if(action==='lesson'){
       const bytes=await readFile(new URL('../classroom/goseong/lesson.bin',import.meta.url));
       const cipher=createDecipheriv('aes-256-gcm',Buffer.from(process.env.BCC_CARDNEWS_INSTRUCTOR_KEY,'hex'),bytes.subarray(0,12));
