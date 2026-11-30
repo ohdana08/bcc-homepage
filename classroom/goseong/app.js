@@ -24,7 +24,7 @@ async function myWorks(){
  $('again').hidden=false;
  return true;
 }
-function after(){for(const id of ['lesson','upload'])$(id).hidden=true;$('after').hidden=false;status('내 작품함에 저장했어요.');window.scrollTo(0,0)}
+function after(){window.onpopstate=null;for(const id of ['lesson','upload'])$(id).hidden=true;$('after').hidden=false;status('내 작품함에 저장했어요.');window.scrollTo(0,0)}
 async function compress(file){
  const image=await createImageBitmap(file);
  try{
@@ -152,7 +152,29 @@ async function startLesson(){
  attempt=crypto.randomUUID();cards=[];$('uploadStatus').textContent='';$('files').value='';previews();$('submit').disabled=true;
  if(!progress.sixth)$('works').replaceChildren();$('again').hidden=true;$('after').hidden=true;
  status('8장을 제출해 저장하면 수업이 끝난 뒤에도 계속 이용할 수 있어요.');
- window.onmessage=e=>{if(e.source!==frame.contentWindow)return;if(e.data==='lesson-ready')publish();if(e.data==='goseong-upload' && current.step>=5){frame.hidden=true;$('upload').hidden=false;$('files').focus()}};
+ function showUpload(){
+  frame.hidden=true;$('upload').hidden=false;$('files').focus();
+ }
+ function reviewCards(){
+  $('upload').hidden=true;frame.hidden=false;
+  frame.contentWindow.postMessage({type:'review-cards'},'*');frame.focus();
+ }
+ window.onpopstate=event=>{
+  if(event.state?.cardUpload===attempt)showUpload();
+  else if(!$('upload').hidden)reviewCards();
+ };
+ $('reviewCards').onclick=()=>{
+  if(history.state?.cardUpload===attempt)history.back();
+  else reviewCards();
+ };
+ window.onmessage=e=>{
+  if(e.source!==frame.contentWindow)return;
+  if(e.data==='lesson-ready')publish();
+  if(e.data==='goseong-upload' && current.step>=5){
+   if(history.state?.cardUpload!==attempt)history.pushState({cardUpload:attempt},'');
+   showUpload();
+  }
+ };
  frame.srcdoc=html;frame.hidden=false;
 }
 init().catch(e=>status(e.message));
