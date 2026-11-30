@@ -1,6 +1,3 @@
-import { readLesson } from './read-lesson.js';
-
-
 const frame = document.querySelector('#lesson');
 document.querySelectorAll('form.entry, form#entry').forEach(form => {
 const code = form.querySelector('input');
@@ -48,6 +45,7 @@ form.addEventListener('submit', async event => {
     }
     if (!response.ok) throw new Error();
     const {key} = await response.json();
+    const {readLesson} = await import('./read-lesson.js');
     const html = await readLesson(key, form.dataset.bundle);
     if (['fm-report', 'instagram-reels'].includes(form.dataset.course)) {
       const url = URL.createObjectURL(new Blob([html], {type: 'text/html;charset=utf-8'}));
