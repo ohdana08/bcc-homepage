@@ -118,7 +118,7 @@ async function init(){
  if(code){sessionStorage.removeItem('goseong-pending');history.replaceState(null,'',location.pathname);const {error}=await db.auth.exchangeCodeForSession(code);if(error)status('로그인을 다시 시도해 주세요.')}
  const {data:{session}}=await db.auth.getSession();
  $('login').onclick=handle(async()=>{sessionStorage.setItem('goseong-pending','1');const {error}=await db.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+'/admin.html',queryParams:{prompt:'select_account'}}});if(error)throw error});
- if(!session){$('entry').hidden=false;return}
+ if(!session){$('entry').hidden=false;if(!code)status('');return}
  if((await api('role')).admin){
   const manage=$('manage');manage.hidden=false;
   manage.ontoggle=async()=>{if(manage.open){try{await adminView()}catch(e){$('submissions').textContent=e.message}}};
@@ -200,7 +200,11 @@ async function startLesson(){
  };
  frame.srcdoc=html;frame.hidden=false;
 }
+function showRoomGate(message){
+ $('roomGate').hidden=false;status(message);
+}
 async function enterRoom(value){
+ $('roomGate').hidden=true;status('수업을 준비하고 있어요…');
  room=value.trim().toLowerCase();
  const response=await fetch('/api/goseong?action=join',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({room})});
  if(!response.ok)throw Error(response.status===403?'수업 코드를 확인해 주세요.':'연결을 다시 확인해 주세요.');
@@ -211,12 +215,14 @@ async function enterRoom(value){
 $('roomGate').onsubmit=async event=>{
  event.preventDefault();
  const button=event.currentTarget.querySelector('button');button.disabled=true;
- try{status('');await enterRoom($('roomCode').value)}catch(e){status(e.message)}finally{button.disabled=false}
+ try{status('');await enterRoom($('roomCode').value)}catch(e){showRoomGate(e.message)}finally{button.disabled=false}
 };
 const entryRoom=sessionStorage.getItem('cardnews-entry-room');
 sessionStorage.removeItem('cardnews-entry-room');
 if(entryRoom){
- enterRoom(entryRoom).catch(e=>status(e.message));
+ enterRoom(entryRoom).catch(e=>showRoomGate(e.message));
 }else if(new URLSearchParams(location.search).has('code') && sessionStorage.getItem('cardnews-room')){
- enterRoom(sessionStorage.getItem('cardnews-room')).catch(e=>status(e.message));
+ enterRoom(sessionStorage.getItem('cardnews-room')).catch(e=>showRoomGate(e.message));
+}else{
+ showRoomGate('');
 }
