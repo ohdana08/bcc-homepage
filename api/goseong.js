@@ -7,7 +7,7 @@ import {readProgress,advance} from '../lib/goseong-progress.js';
 import {firstDayAccess} from '../lib/cardnews-first-use.js';
 
 function roomBucket(value) {
-  const code = typeof value === 'string' ? value.trim().toLowerCase() : '';
+  const code = typeof value === 'string' ? value.trim().toLowerCase().replace(/^20(?=\d{6}[a-z]$)/, '') : '';
   if (!/^\d{6}[a-z]$/.test(code)) return null;
   const hash = createHash('sha256').update(code).digest('hex');
   const allowed = ['a471e3ee9ca43b7f7088629a8cf8d8a01d74287712ed1a3e1e966a6d1d6fab68', ...(process.env.CARDNEWS_ROOM_HASHES || '').split(',')];
