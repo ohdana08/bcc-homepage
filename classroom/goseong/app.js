@@ -32,18 +32,58 @@ async function compress(file){
   canvas.width=Math.max(1,Math.round(image.width*scale));canvas.height=Math.max(1,Math.round(image.height*scale));
   const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(image,0,0,canvas.width,canvas.height);
   for(const quality of [.88,.77,.65,.5,.35]){const result=canvas.toDataURL('image/jpeg',quality);if(result.length<490000)return result}
+  const small=document.createElement('canvas');
+  small.width=Math.max(1,Math.round(canvas.width/2));small.height=Math.max(1,Math.round(canvas.height/2));
+  small.getContext('2d').drawImage(canvas,0,0,small.width,small.height);
+  const compact=small.toDataURL('image/jpeg',.7);
+  if(compact.length<490000)return compact;
   throw Error('이미지 크기를 줄인 뒤 다시 선택해 주세요.');
  }finally{image.close()}
 }
+let uploading=false;
 function previews(){
- $('thumbs').replaceChildren();cards.forEach((src,i)=>{const button=document.createElement('button'),img=new Image();img.src=src;button.type='button';button.textContent=(i+1)+'장';button.append(img);
- button.onclick=()=>{if(i){[cards[i-1],cards[i]]=[cards[i],cards[i-1]];previews()}};$('thumbs').append(button)});
+ const grid=$('thumbs');grid.replaceChildren();
+ cards.forEach((src,i)=>{
+  const tile=document.createElement('article'),img=new Image(),label=document.createElement('strong');
+  img.src=src;img.alt=(i+1)+'장 미리보기';label.textContent=(i+1)+'장';tile.append(label,img);
+  function control(text,disabled,action){
+   const button=document.createElement('button');button.type='button';button.textContent=text;button.disabled=disabled;
+   button.setAttribute('aria-label',(i+1)+'장 '+text);button.onclick=()=>{action();previews()};tile.append(button);
+  }
+  function move(to){[cards[to],cards[i]]=[cards[i],cards[to]]}
+  control('앞으로',i===0,()=>move(i-1));control('뒤로',i===cards.length-1,()=>move(i+1));control('삭제',false,()=>cards.splice(i,1));
+  grid.append(tile);
+ });
+ $('count').textContent='선택한 이미지 '+cards.length+' / 8장'+(cards.length<8?' · '+(8-cards.length)+'장 더 추가하세요.':' · 제출할 수 있어요.');
+ $('submit').disabled=uploading||cards.length!==8;
 }
-$('files').onchange=async()=>{const input=$('files');input.disabled=true;$('submit').disabled=true;cards=[];previews();
- try{if(input.files.length!==8)throw Error('카드뉴스 이미지 8장을 선택해 주세요.');
- for(const file of input.files)cards.push(await compress(file));previews();$('submit').disabled=false;status('제출 전에 1~8장 순서를 확인하세요.');
- }catch(e){cards=[];status(e.message)}finally{input.disabled=false}};
-$('submit').onclick=handle(async()=>{await api('submit',{cards,attempt});after();await myWorks()});
+async function addFiles(files){
+ if(uploading||!files.length)return;
+ uploading=true;$('picker').disabled=true;$('submit').disabled=true;
+ const notices=[];
+ try{
+  for(const file of files){
+   if(cards.length===8){notices.push('최대 8장까지 담을 수 있어요. 교체하려면 먼저 삭제하세요.');break}
+   $('uploadStatus').textContent=file.name+' 읽는 중…';
+   try{cards.push(await compress(file))}catch{notices.push(file.name+' 파일을 읽지 못했어요. JPG 또는 PNG로 다시 추가하세요.')}
+  }
+ }finally{
+  uploading=false;$('picker').disabled=false;$('files').value='';previews();
+  $('uploadStatus').textContent=notices.join(' ');
+ }
+}
+$('files').onchange=e=>addFiles(Array.from(e.target.files));
+const drop=$('drop');
+drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};
+drop.ondragleave=()=>drop.classList.remove('over');
+drop.ondrop=e=>{e.preventDefault();drop.classList.remove('over');addFiles(Array.from(e.dataTransfer.files))};
+$('submit').onclick=async()=>{
+ if(uploading||cards.length!==8)return;
+ uploading=true;$('picker').disabled=true;$('submit').disabled=true;$('uploadStatus').textContent='8장을 저장하고 있어요…';
+ try{await api('submit',{cards,attempt});after();await myWorks()}
+ catch(e){$('uploadStatus').textContent=e.message;status(e.message)}
+ finally{uploading=false;$('picker').disabled=false;previews()}
+};
 $('yes').onclick=handle(async()=>{await api('consent');$('after').hidden=true;status('강의 모집 메일 수신을 신청했어요. 수업을 마쳤습니다.')});
 $('finish').onclick=()=>{$('after').hidden=true;status('수업을 마쳤습니다. 제출한 카드뉴스는 저장됐어요.')};
 function renderControls(state){
@@ -109,7 +149,7 @@ async function startLesson(){
  const timer=setInterval(sync,4000);
  document.addEventListener('visibilitychange',sync);
  stopSync=()=>{active=false;clearInterval(timer);document.removeEventListener('visibilitychange',sync)};
- attempt=crypto.randomUUID();cards=[];$('files').value='';previews();$('submit').disabled=true;
+ attempt=crypto.randomUUID();cards=[];$('uploadStatus').textContent='';$('files').value='';previews();$('submit').disabled=true;
  if(!progress.sixth)$('works').replaceChildren();$('again').hidden=true;$('after').hidden=true;
  status('8장을 제출해 저장하면 수업이 끝난 뒤에도 계속 이용할 수 있어요.');
  window.onmessage=e=>{if(e.source!==frame.contentWindow)return;if(e.data==='lesson-ready')publish();if(e.data==='goseong-upload' && current.step>=5){frame.hidden=true;$('upload').hidden=false;$('files').focus()}};
