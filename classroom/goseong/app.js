@@ -60,12 +60,9 @@ function renderControls(state){
 }
 async function adminView(){
  const {entries,progress}=await api('admin');renderControls(progress);
- const nav=document.createElement('nav');nav.setAttribute('aria-label','수업 미리보기');
- for(const [label,path] of [['카드뉴스','cardnews.html'],['보고서','fm-report.html'],['인스타그램','instagram-reels.html'],['SEO','seo.html'],['캐릭터 릴스','preview.html'],['숏츠','shorts.html']]){
-  const link=document.createElement('a');link.href='/classroom/'+path;link.textContent=label+' 미리보기';nav.append(link,document.createTextNode(' '));
- }
- $('works').append(nav);status('관리자 모드 · 제출 작품 '+entries.length+'건');
- for(const [i,name] of entries.entries()){const article=document.createElement('article'),button=document.createElement('button');button.textContent='작품 '+(i+1)+' 열기';button.onclick=handle(async()=>{const work=await api('view',{name});const label=document.createElement('p');label.textContent=work.email+' · '+(work.consented?'모집 메일 수신 동의':'모집 메일 미신청');article.replaceChildren(label);work.cards.forEach(src=>{const img=new Image();img.src=src;article.append(img)})});article.append(button);$('works').append(article)}
+ const submissions=$('submissions');
+ const heading=document.createElement('h3');heading.textContent='제출 작품 '+entries.length+'건';submissions.replaceChildren(heading);
+ for(const [i,name] of entries.entries()){const article=document.createElement('article'),button=document.createElement('button');button.textContent='작품 '+(i+1)+' 열기';button.onclick=handle(async()=>{const work=await api('view',{name});const label=document.createElement('p');label.textContent=work.email+' · '+(work.consented?'모집 메일 수신 동의':'모집 메일 미신청');article.replaceChildren(label);work.cards.forEach(src=>{const img=new Image();img.src=src;article.append(img)})});article.append(button);submissions.append(article)}
 }
 async function init(){
  const config=await fetch('/api/config').then(r=>r.json());
@@ -75,7 +72,11 @@ async function init(){
  const {data:{session}}=await db.auth.getSession();
  $('login').onclick=handle(async()=>{sessionStorage.setItem('goseong-pending','1');const {error}=await db.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+'/admin.html',queryParams:{prompt:'select_account'}}});if(error)throw error});
  if(!session){$('entry').hidden=false;return}
- if((await api('role')).admin){await adminView();return}
+ if((await api('role')).admin){
+  const manage=$('manage');manage.hidden=false;
+  manage.ontoggle=async()=>{if(manage.open){try{await adminView()}catch(e){$('submissions').textContent=e.message}}};
+  await startLesson();return;
+ }
  if(await myWorks()){
   status('제출한 작품을 열거나 새 카드뉴스를 만들어 보세요.');
   let busy=false,active=true;
