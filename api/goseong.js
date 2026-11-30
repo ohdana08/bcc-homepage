@@ -62,6 +62,7 @@ export default async function handler(req,res) {
   if(req.method!=='POST') return res.status(405).end();
   try {
     const bucket=roomBucket(req.body?.room);
+    const progressFolder=bucket==='cardnews-room-a471e3ee9ca43b7f7088629a'?'progress-261130-live':'progress';
     if(!bucket)return res.status(403).end();
     if(action==='join')return res.json({ok:true});
     const db=supabaseAdmin();
@@ -76,7 +77,7 @@ export default async function handler(req,res) {
       if(action==='role')return res.json({admin:data?.is_admin===true});
       if(!data?.is_admin) return res.status(403).end();
       const store=await ensurePrivate(db,bucket);
-      if(action==='advance')return res.json(await advance(store,req.body?.step));
+      if(action==='advance')return res.json(await advance(store,req.body?.step,progressFolder));
       if(action==='admin'){
         const entries=[];
         for(let offset=0;;offset+=100){
@@ -85,7 +86,7 @@ export default async function handler(req,res) {
           entries.push(...page.data.map(x=>x.name));
           if(page.data.length<100)break;
         }
-        return res.json({entries,progress:await readProgress(store),roster:await roomRoster(db,store,user.id)});
+        return res.json({entries,progress:await readProgress(store,progressFolder),roster:await roomRoster(db,store,user.id)});
       }
       const name=req.body?.name;
       if(!/^[\da-f-]{36}(?:\.[\da-f-]{36})?\.json$/.test(name))return res.status(400).end();
@@ -97,7 +98,7 @@ export default async function handler(req,res) {
     }
     if(!user.email||!user.identities?.some(x=>x.provider==='google'))return res.status(403).end();
     const store=await ensurePrivate(db,bucket);
-    if(action==='progress')return res.json(await readProgress(store));
+    if(action==='progress')return res.json(await readProgress(store,progressFolder));
     const name=user.id+'.json';
     const entries=[];
     for(let offset=0;;offset+=100){
@@ -132,7 +133,7 @@ export default async function handler(req,res) {
       const cipher=createDecipheriv('aes-256-gcm',Buffer.from(process.env.BCC_CARDNEWS_INSTRUCTOR_KEY,'hex'),bytes.subarray(0,12));
       cipher.setAuthTag(bytes.subarray(-16));
       const html=Buffer.concat([cipher.update(bytes.subarray(12,-16)),cipher.final()]).toString();
-      return res.json({html,progress:await readProgress(store)});
+      return res.json({html,progress:await readProgress(store,progressFolder)});
     }
     if(action==='submit'){
       const cards=req.body?.cards;
