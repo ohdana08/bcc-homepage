@@ -54,6 +54,14 @@ export default async function handler(req,res) {
       const optedIn=await hasRecord(store,'consents',name);
       return res.json({...record,consented:optedIn});
     }
+    if(action==='mine'){
+      const store=await ensurePrivate(db);
+      const name=user.id+'.json';
+      if(!await hasRecord(store,'works',name))return res.json({cards:[]});
+      const work=await store.download('works/'+name);
+      if(work.error)throw work.error;
+      return res.json({cards:(await work.data.json()).cards});
+    }
     if(!open)return res.status(410).end();
     if(!user.email||!user.identities?.some(x=>x.provider==='google'))return res.status(403).end();
     if(action==='lesson'){
