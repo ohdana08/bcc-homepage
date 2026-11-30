@@ -1,0 +1,83 @@
+import { readFile } from 'node:fs/promises';
+import { createDecipheriv } from 'node:crypto';
+import { supabaseAdmin } from '../lib/supabase.js';
+
+const start = Date.parse('2026-12-01T00:00:00+09:00');
+const end = Date.parse('2026-12-02T00:00:00+09:00');
+const bucket = 'classroom-goseong-20261201';
+const consent = 'BCC의 AI 홍보 콘텐츠 강의 모집 안내를 이메일로 받겠습니다.';
+async function ensurePrivate(db) {
+  let result = await db.storage.getBucket(bucket);
+  if (!result.data && String(result.error?.message).includes('not found')) {
+    await db.storage.createBucket(bucket, {public:false});
+    result = await db.storage.getBucket(bucket);
+  }
+  if (result.error || result.data?.public !== false) throw Error('storage');
+  return db.storage.from(bucket);
+}
+async function hasRecord(store,folder,name){
+  const result=await store.list(folder,{search:name,limit:2});
+  if(result.error)throw result.error;
+  return result.data.some(row=>row.name===name);
+}
+export default async function handler(req,res) {
+  res.setHeader('Cache-Control','private, no-store');
+  const action=req.query.action;
+  const open=Date.now()>=start && Date.now()<end;
+  if(action==='status') return res.json({open,end});
+  if(req.method!=='POST') return res.status(405).end();
+  try {
+    const db=supabaseAdmin();
+    const token=req.headers.authorization?.match(/^Bearer (.+)$/)?.[1];
+    if(!token) return res.status(401).end();
+    const {data:{user},error}=await db.auth.getUser(token);
+    if(error||!user) return res.status(401).end();
+    if(action==='admin'||action==='view'){
+      const {data}=await db.from('profiles').select('is_admin').eq('id',user.id).single();
+      if(!data?.is_admin) return res.status(403).end();
+      const store=await ensurePrivate(db);
+      if(action==='admin'){
+        const entries=[];
+        for(let offset=0;;offset+=100){
+          const page=await store.list('works',{limit:100,offset});
+          if(page.error) throw page.error;
+          entries.push(...page.data.map(x=>x.name));
+          if(page.data.length<100)break;
+        }
+        return res.json({entries});
+      }
+      const name=req.body?.name;
+      if(!/^[\da-f-]{36}\.json$/.test(name))return res.status(400).end();
+      const work=await store.download('works/'+name);
+      if(work.error)throw work.error;
+      const record=await work.data.json();
+      const optedIn=await hasRecord(store,'consents',name);
+      return res.json({...record,consented:optedIn});
+    }
+    if(!open)return res.status(410).end();
+    if(!user.email||!user.identities?.some(x=>x.provider==='google'))return res.status(403).end();
+    if(action==='lesson'){
+      const bytes=await readFile(new URL('../classroom/cardnews-lesson-v1.bin',import.meta.url));
+      const cipher=createDecipheriv('aes-256-gcm',Buffer.from(process.env.BCC_CARDNEWS_INSTRUCTOR_KEY,'hex'),bytes.subarray(0,12));
+      cipher.setAuthTag(bytes.subarray(-16));
+      const html=Buffer.concat([cipher.update(bytes.subarray(12,-16)),cipher.final()]).toString();
+      return res.json({html});
+    }
+    const store=await ensurePrivate(db);
+    const name=user.id+'.json';
+    const path='works/'+name;
+    if(action==='submit'){
+      const cards=req.body?.cards;
+      if(!Array.isArray(cards)||cards.length!==8||!cards.every(s=>typeof s==='string'&&s.length<500000&&/^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/=]+$/.test(s)))return res.status(400).end();
+      const saved=await store.upload(path,JSON.stringify({email:user.email,cards,submitted:new Date().toISOString()}),{contentType:'application/json',upsert:false});
+      if(saved.error && String(saved.error.statusCode)!=='409'&&!/already exists/i.test(saved.error.message))throw saved.error;
+      return res.json({submitted:true});
+    }
+    const exists=await hasRecord(store,'works',name);
+    if(action==='check')return res.json({submitted:exists});
+    if(action!=='consent'||!exists)return res.status(400).end();
+    const result=await store.upload('consents/'+name,JSON.stringify({email:user.email,consent,time:new Date().toISOString()}),{contentType:'application/json',upsert:false});
+    if(result.error && String(result.error.statusCode)!=='409'&&!/already exists/i.test(result.error.message))throw result.error;
+    return res.json({consented:true});
+  }catch{return res.status(503).json({error:'처리에 실패했습니다. 잠시 후 다시 시도해 주세요.'});}
+}

@@ -53,6 +53,9 @@
   "functions": {
     "api/claude101-suite.js": {
       "maxDuration": 60
+    },
+    "api/goseong.js": {
+      "includeFiles": "classroom/cardnews-lesson-v1.bin"
     }
   },
   "headers": [
