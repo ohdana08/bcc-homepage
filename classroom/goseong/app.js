@@ -86,6 +86,7 @@ $('submit').onclick=async()=>{
 };
 $('yes').onclick=handle(async()=>{await api('consent');$('after').hidden=true;status('강의 모집 메일 수신을 신청했어요. 수업을 마쳤습니다.')});
 $('finish').onclick=()=>{$('after').hidden=true;status('수업을 마쳤습니다. 제출한 카드뉴스는 저장됐어요.')};
+const channelNames=['인스타그램','블로그','뉴스레터','강의 PDF'];
 function renderControls(state){
  const area=$('controls');area.hidden=false;area.replaceChildren();
  const label=document.createElement('h2');
@@ -95,7 +96,7 @@ function renderControls(state){
   const button=document.createElement('button');button.textContent=text;
   button.onclick=handle(async()=>renderControls(await api('advance',{step})));area.append(button);
  }
- if(!state.sixth && state.canOpenSixth)add('학생들과 함께 6단계 열기',6);
+ if(state.step<9)add('학생들과 함께 '+(state.step+1)+'단계 열기 · '+channelNames[state.step-5],state.step+1);
 
 }
 async function adminView(){
@@ -138,15 +139,15 @@ async function startLesson(){
  const {html,progress}=await api('lesson');
  const frame=$('lesson');
  let current=progress,active=true,busy=false;
- const publish=()=>frame.contentWindow.postMessage({type:'progress',state:current},'*');
+ const publish=()=>frame.contentWindow.postMessage({type:'progress',state:current,instructor:!$('manage').hidden},'*');
  function showSixth(){
   $('upload').hidden=true;$('after').hidden=true;$('nextClass').hidden=true;frame.hidden=false;
   publish();frame.contentWindow.postMessage({type:'open-sixth'},'*');frame.scrollIntoView();
  }
  function nextInfo(){
-  $('releaseHint').textContent=current.sixth?'6단계가 열렸어요.':$('manage').hidden?'선생님이 열면 이 화면에서 함께 시작해요.':'준비가 되면 아래 버튼으로 학생 화면도 함께 넘길 수 있어요.';
+  $('releaseHint').textContent=current.sixth?current.step+'단계까지 열렸어요.':$('manage').hidden?'선생님이 열면 이 화면에서 함께 시작해요.':'준비가 되면 아래 버튼으로 학생 화면도 함께 넘길 수 있어요.';
   $('releaseNext').hidden=!current.sixth && $('manage').hidden;
-  $('releaseNext').textContent=current.sixth?'6단계 프롬프트 보기':'학생들과 함께 6단계 열기';
+  $('releaseNext').textContent=current.sixth?current.step+'단계 프롬프트 보기':'학생들과 함께 6단계 열기';
  }
  $('releaseNext').onclick=handle(async()=>{if(!current.sixth)current=await api('advance',{step:6});if(current.sixth){nextInfo();showSixth()}});
  nextInfo();$('nextClass').hidden=true;
@@ -183,6 +184,9 @@ async function startLesson(){
  window.onmessage=e=>{
   if(e.source!==frame.contentWindow)return;
   if(e.data==='lesson-ready')publish();
+  if(e.data?.type==='release-channel' && !$('manage').hidden && e.data.step===current.step+1){
+   api('advance',{step:e.data.step}).then(state=>{current=state;nextInfo();showSixth();renderControls(state)}).catch(err=>status(err.message));
+  }
   if(e.data==='goseong-upload' && current.step>=5){
    if(history.state?.cardUpload!==attempt)history.pushState({cardUpload:attempt},'');
    showUpload();
