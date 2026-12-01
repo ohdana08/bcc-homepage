@@ -23,6 +23,10 @@ async function load() {
     if (event === 'SIGNED_OUT' || (owner && owner !== session?.user.id)) clear('관리자 계정으로 다시 로그인해 주세요.');
   });
   const {data:{session}} = await client.auth.getSession();
+  if (!session && new URLSearchParams(location.search).get('from') === 'teacher') {
+    location.replace(panel.querySelector('a').href);
+    return;
+  }
   if (!session) return clear('아래 버튼으로 관리자 로그인하면 교안 1단계가 열립니다.');
   owner = session.user.id;
   const current = version;
