@@ -16,7 +16,7 @@ function closed(res){
   assert.match(res.headers['Cache-Control'],/no-store/);
 }
 test('closed code entry courses reject the requested code and normalized variants',()=>{
-  for(const course of ['reels','shorts','higgsfield','stock-report','first-report','instagram-reels','cardnews']){
+  for(const course of ['reels','shorts','higgsfield','stock-report','instagram-reels','cardnews']){
     for(const code of ['20261201a','20261201A','2026-1201a']){
       const res=response();classroomEntry({method:'POST',body:{course,code}},res);closed(res);
     }
@@ -80,8 +80,8 @@ test('authenticated video instructor can load setup dependencies while student a
   }finally{if(prior===undefined)delete process.env.SUPABASE_SERVICE_ROLE_KEY;else process.env.SUPABASE_SERVICE_ROLE_KEY=prior;}
 });
 
-test('reopened A and C require their own codes and allow their encrypted bundles', async () => {
-  for (const [course, name] of [['fm-report','BCC_FM_REPORT_STUDENT_CODE_HASH'], ['agentic-practice','BCC_AGENTIC_PRACTICE_CODE_HASH']]) {
+test('reopened A, B and C require their own codes and allow their encrypted bundles', async () => {
+  for (const [course, name] of [['fm-report','BCC_FM_REPORT_STUDENT_CODE_HASH'], ['first-report','BCC_FIRST_REPORT_STUDENT_CODE_HASH'], ['agentic-practice','BCC_AGENTIC_PRACTICE_CODE_HASH']]) {
     const prior = process.env[name];
     const code = 'sample-' + course.replaceAll('-', '');
     process.env[name] = createHash('sha256').update(code.replace('-', '').toUpperCase()).digest('hex');
