@@ -23,6 +23,11 @@
     #kakao-review-list,.email-gallery .schedule-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:14px;margin-top:20px}
     #kakao-review-list blockquote{margin:0;padding:20px;border:1px solid var(--line);border-radius:14px;background:var(--surface);white-space:pre-line;overflow-wrap:anywhere}
     .email-gallery .photo{aspect-ratio:auto;align-self:start}.email-gallery .photo img{height:auto;object-fit:contain}
+    .review-nav{display:flex;align-items:center;justify-content:center;gap:20px;padding:6px;background:#181818}
+    .review-nav[hidden]{display:none}
+    .review-nav button{width:46px;height:44px;border:1px solid #777;border-radius:10px;background:#282828;color:white;font-size:24px;cursor:pointer}
+    .review-nav output{min-width:6ch;text-align:center;font-variant-numeric:tabular-nums}
+    #lightboxImage{max-height:calc(90dvh - 58px);object-fit:contain}
   </style>
 <script defer src="/assets/bcc-analytics.js?v=20261107b"></script>
 </head>
@@ -44,7 +49,13 @@
       <div id="kakao-review-list"></div>
     </section>
   </main>
-  <dialog id="lightbox"><button class="close" type="button" aria-label="닫기">×</button><img id="lightboxImage" alt="확대된 강의 후기"></dialog>
+  <dialog id="lightbox"><button class="close" type="button" aria-label="닫기">×</button><img id="lightboxImage" alt="확대된 강의 후기">
+    <div class="review-nav" hidden>
+      <button type="button" aria-label="이전 후기" data-step="-1">←</button>
+      <output aria-label="현재 후기"></output>
+      <button type="button" aria-label="다음 후기" data-step="1">→</button>
+    </div>
+  </dialog>
   <footer>© 2026 BCC 비즈니스커리어컨설팅. All rights reserved.</footer>
   <script src="reviews-selection.js"></script>
   <script>
@@ -79,7 +90,34 @@
     }
     function escapeHtml(value) { const node = document.createElement('div'); node.textContent = value; return node.innerHTML; }
     centers.addEventListener('click', event => { const card = event.target.closest('.center-card'); if (card) showCenter(card.dataset.center); });
-    document.querySelector('main').addEventListener('click', event => { const photo = event.target.closest('.photo'); if (!photo) return; lightboxImage.src = photo.dataset.src; lightbox.showModal(); });
+    const reviewNav = lightbox.querySelector('.review-nav');
+    let photos = [];
+    let position = 0;
+    function displayPhoto(step) {
+      position = (position + step + photos.length) % photos.length;
+      lightboxImage.src = photos[position].dataset.src;
+      lightboxImage.alt = photos[position].querySelector('img').alt + ' ' + (position + 1);
+      reviewNav.querySelector('output').value = (position + 1) + ' / ' + photos.length;
+    }
+    gallery.addEventListener('click', event => {
+      const photo = event.target.closest('.photo');
+      if (!photo) return;
+      photos = Array.from(photo.closest('.schedule-grid').querySelectorAll('.photo'));
+      position = photos.indexOf(photo);
+      reviewNav.hidden = photos.length < 2;
+      displayPhoto(0);
+      lightbox.showModal();
+    });
+    reviewNav.addEventListener('click', event => {
+      const button = event.target.closest('[data-step]');
+      if (button) displayPhoto(Number(button.dataset.step));
+    });
+    lightbox.addEventListener('keydown', event => {
+      if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+        event.preventDefault();
+        displayPhoto(event.key === 'ArrowLeft' ? -1 : 1);
+      }
+    });
     lightbox.querySelector('.close').addEventListener('click', () => lightbox.close());
     lightbox.addEventListener('click', event => { if (event.target === lightbox) lightbox.close(); });
     search.addEventListener('input', event => renderCenters(event.target.value));
