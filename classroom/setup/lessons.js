@@ -49,7 +49,7 @@ const lessons = {
     ],
     [
       "설치 파일 실행하기",
-      "<ol><li>Chrome 오른쪽 위 다운로드 아이콘을 눌러 방금 받은 Claude 설치 파일을 찾으세요.</li><li>방금 claude.ai에서 받은 설치 파일을 열고 Windows에 표시되는 설치 절차를 마치세요.</li></ol><p class=\"check\"><b>완료 확인</b><br>Windows 시작 메뉴에서 Claude를 검색하면 앱이 나옵니다.</p>",
+      "<ol><li>Chrome 오른쪽 위 다운로드 아이콘을 눌러 방금 받은 Claude 설치 파일을 찾으세요.</li><li>공식 페이지에서 방금 받은 설치 파일을 여세요.</li><li>이 앱이 디바이스를 변경하도록 허용할지 묻는 창이 뜨면 <b>확인된 게시자</b>를 보세요. <b>Anthropic, PBC</b>라고 표시되면 <b>예</b>를 눌러 설치를 계속하세요. 게시자가 다르거나 확인할 수 없으면 <b>아니요</b>를 누르고 강사에게 화면을 보여 주세요.</li></ol><p class=\"check\"><b>완료 확인</b><br>Windows 시작 메뉴에서 Claude를 검색하면 앱이 나옵니다.</p>",
       "<aside><h2>Windows 설치 안내</h2><p>파일을 찾기 어려우면 파일 탐색기의 다운로드 폴더를 확인하세요. 회사 PC에서 설치가 차단되면 화면에 표시된 메시지를 담당자에게 보여 주세요.</p><a class=\"action\" href=\"https://code.claude.com/docs/ko/desktop-quickstart\" target=\"_blank\" rel=\"noopener\">공식 설치 안내 열기 ↗</a></aside>"
     ],
     [
