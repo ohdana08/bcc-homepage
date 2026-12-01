@@ -81,7 +81,7 @@ test('authenticated video instructor can load setup dependencies while student a
 });
 
 test('open courses require their own codes and allow their encrypted bundles', async () => {
-  for (const [course, name] of [['homepage-prompt','BCC_HOMEPAGE_PROMPT_CODE_HASH'], ['fm-report','BCC_FM_REPORT_STUDENT_CODE_HASH'], ['first-report','BCC_FIRST_REPORT_STUDENT_CODE_HASH'], ['agentic-practice','BCC_AGENTIC_PRACTICE_CODE_HASH']]) {
+  for (const [course, name] of [['instagram-dm','BCC_INSTAGRAM_DM_CODE_HASH'], ['homepage-prompt','BCC_HOMEPAGE_PROMPT_CODE_HASH'], ['fm-report','BCC_FM_REPORT_STUDENT_CODE_HASH'], ['first-report','BCC_FIRST_REPORT_STUDENT_CODE_HASH'], ['agentic-practice','BCC_AGENTIC_PRACTICE_CODE_HASH']]) {
     const prior = process.env[name];
     const code = 'sample-' + course.replaceAll('-', '');
     process.env[name] = createHash('sha256').update(code.replace('-', '').toUpperCase()).digest('hex');
