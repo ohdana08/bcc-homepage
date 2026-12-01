@@ -1,7 +1,14 @@
+import {STUDENT_ACCESS_CLOSED,CLASSROOM_CLOSED_MESSAGE} from './access-state.js';
 const frame = document.querySelector('#lesson');
 document.querySelectorAll('form.entry, form#entry').forEach(form => {
 const code = form.querySelector('input');
 const status = form.querySelector('[role=status]');
+if(STUDENT_ACCESS_CLOSED){
+  status.textContent=CLASSROOM_CLOSED_MESSAGE;
+  form.querySelectorAll('input,button').forEach(control=>{control.disabled=true;});
+  form.addEventListener('submit',event=>event.preventDefault());
+  return;
+}
 
 form.addEventListener('submit', async event => {
   event.preventDefault();
@@ -17,7 +24,7 @@ form.addEventListener('submit', async event => {
         method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({room})
       });
       if (!result.ok) {
-        status.textContent = result.status === 403 ? '수업 코드를 다시 확인해 주세요.' : '연결을 다시 확인해 주세요.';
+        status.textContent = result.status === 410 ? CLASSROOM_CLOSED_MESSAGE : result.status === 403 ? '수업 코드를 다시 확인해 주세요.' : '연결을 다시 확인해 주세요.';
         code.focus();
         return;
       }
@@ -37,6 +44,7 @@ form.addEventListener('submit', async event => {
       headers: {'Content-Type': 'application/json'},
       body: JSON.stringify({code: code.value, course: form.dataset.course})
     });
+    if(response.status===410){status.textContent=CLASSROOM_CLOSED_MESSAGE;return;}
     if (response.status === 403) {
       status.textContent = '수업 코드를 다시 확인해 주세요.';
       code.focus();

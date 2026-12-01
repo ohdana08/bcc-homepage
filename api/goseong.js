@@ -1,3 +1,4 @@
+import {STUDENT_ACCESS_CLOSED,CLASSROOM_CLOSED_MESSAGE} from '../classroom/access-state.js';
 import { readFile } from 'node:fs/promises';
 import { createDecipheriv, createHash } from 'node:crypto';
 import { supabaseAdmin } from '../lib/supabase.js';
@@ -58,8 +59,9 @@ async function roomRoster(db,store,ownerId){
 export default async function handler(req,res) {
   res.setHeader('Cache-Control','private, no-store');
   const action=req.query.action;
-  if(action==='status') return res.json({open:true});
+  if(action==='status') return res.json({open:!STUDENT_ACCESS_CLOSED,message:STUDENT_ACCESS_CLOSED?CLASSROOM_CLOSED_MESSAGE:undefined});
   if(req.method!=='POST') return res.status(405).end();
+  if(STUDENT_ACCESS_CLOSED && !['role','admin','view','advance'].includes(action))return res.status(410).json({error:'classroom_closed',message:CLASSROOM_CLOSED_MESSAGE});
   try {
     const bucket=roomBucket(req.body?.room);
     const progressFolder=bucket==='cardnews-room-a471e3ee9ca43b7f7088629a'?'progress-261130-live':'progress';

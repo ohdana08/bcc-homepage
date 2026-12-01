@@ -1,5 +1,7 @@
+import {STUDENT_ACCESS_CLOSED,CLASSROOM_CLOSED_MESSAGE} from './access-state.js';
 // The standalone SEO classroom uses a code-derived key and packages its screenshots with the lesson.
 export async function openSeoLesson(code, bundle) {
+  if(STUDENT_ACCESS_CLOSED)throw new Error(CLASSROOM_CLOSED_MESSAGE);
   const response = await fetch(bundle);
   if (!response.ok) throw new Error('수업 자료를 불러올 수 없습니다.');
   const sealed = new Uint8Array(await response.arrayBuffer());

@@ -1,5 +1,8 @@
+import {STUDENT_ACCESS_CLOSED,CLASSROOM_CLOSED_MESSAGE} from './access-state.js';
+if(STUDENT_ACCESS_CLOSED){document.querySelector('[role=status]').textContent=CLASSROOM_CLOSED_MESSAGE;document.querySelectorAll('form input,form button').forEach(el=>{el.disabled=true;});}
 document.querySelector('form').onsubmit=async event=>{
  event.preventDefault();
+ if(STUDENT_ACCESS_CLOSED)return;
  const status=document.querySelector('[role=status]');
  try{
   const response=await fetch('/api/setup-entry',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:document.querySelector('input').value})});

@@ -1,6 +1,20 @@
-export const config={matcher:['/classroom/owner.html','/classroom/owner-login.html','/classroom/setup/:path*','/classroom/common-setup-v1.bin']};
+import {STUDENT_ACCESS_CLOSED,CLASSROOM_CLOSED_MESSAGE} from './classroom/access-state.js';
+export const config={matcher:['/classroom/:path*']};
 export default async function middleware(req){
  const url=new URL(req.url);
+ const studentAsset=/^\/classroom\/student-[^/]+\.bin$/.test(url.pathname);
+ const setup=url.pathname==='/classroom/setup'||url.pathname.startsWith('/classroom/setup/')||url.pathname==='/classroom/common-setup-v1.bin';
+ const instructorOnly=setup||url.pathname==='/classroom/reels-v5.bin';
+ if(instructorOnly){
+  const instructor=(req.headers.get('cookie')||'').match(/(?:^|;\s*)__Secure-bcc-instructor-setup=(\d{13})\.([a-f0-9]{64})(?:;|$)/);
+  if(instructor&&Number(instructor[1])>Date.now()&&process.env.SUPABASE_SERVICE_ROLE_KEY){
+   const enc=new TextEncoder();
+   const key=await crypto.subtle.importKey('raw',enc.encode(process.env.SUPABASE_SERVICE_ROLE_KEY),{name:'HMAC',hash:'SHA-256'},false,['verify']);
+   if(await crypto.subtle.verify('HMAC',key,Uint8Array.from(instructor[2].match(/../g),part=>parseInt(part,16)),enc.encode('instructor-setup:'+instructor[1])))return;
+  }
+ }
+ if(STUDENT_ACCESS_CLOSED && (studentAsset||instructorOnly))return new Response(CLASSROOM_CLOSED_MESSAGE,{status:410,headers:{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'private, no-store'}});
+ if(!setup && !url.pathname.includes('/owner'))return;
  if(url.pathname.includes('/owner'))return Response.redirect(new URL('/classroom/',url),302);
  const cookie=(req.headers.get('cookie')||'').match(/(?:^|;\s*)__Secure-bcc-setup=(\d{13})\.([a-f0-9]{64})(?:;|$)/);
  if(cookie&&Number(cookie[1])>Date.now()&&process.env.SUPABASE_SERVICE_ROLE_KEY){

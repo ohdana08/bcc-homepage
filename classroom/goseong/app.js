@@ -1,3 +1,4 @@
+import {STUDENT_ACCESS_CLOSED,CLASSROOM_CLOSED_MESSAGE} from '../access-state.js';
 import {createClient} from 'https://esm.sh/@supabase/supabase-js@2';
 const $=id=>document.getElementById(id);
 const status=text=>{$('status').textContent=text};
@@ -5,7 +6,7 @@ let room,db,attempt,cards=[],stopSync=()=>{};
 async function api(action,body={}){
  const {data:{session}}=await db.auth.getSession();
  const response=await fetch('/api/goseong?action='+action,{method:'POST',headers:{Authorization:'Bearer '+(session?.access_token||''),'Content-Type':'application/json'},body:JSON.stringify({...body,room})});
- if(!response.ok)throw Error(response.status===410?'첫 실습 날 제출한 작품이 없어 다시 이용할 수 없어요.':response.status===403?'이 계정에는 열람 권한이 없어요.':'처리하지 못했어요. 잠시 후 다시 시도해 주세요.');
+ if(!response.ok)throw Error(response.status===410?(STUDENT_ACCESS_CLOSED?CLASSROOM_CLOSED_MESSAGE:'첫 실습 날 제출한 작품이 없어 다시 이용할 수 없어요.'):response.status===403?'이 계정에는 열람 권한이 없어요.':'처리하지 못했어요. 잠시 후 다시 시도해 주세요.');
  return response.json();
 }
 function handle(fn){return async event=>{const button=event.currentTarget;button.disabled=true;try{await fn()}catch(e){status(e.message)}finally{button.disabled=false}}}
@@ -204,6 +205,7 @@ function showRoomGate(message){
  $('roomGate').hidden=false;status(message);
 }
 async function enterRoom(value){
+ if(STUDENT_ACCESS_CLOSED)throw Error(CLASSROOM_CLOSED_MESSAGE);
  $('roomGate').hidden=true;status('수업을 준비하고 있어요…');
  room=value.trim().toLowerCase();
  const response=await fetch('/api/goseong?action=join',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({room})});
@@ -219,7 +221,9 @@ $('roomGate').onsubmit=async event=>{
 };
 const entryRoom=sessionStorage.getItem('cardnews-entry-room');
 sessionStorage.removeItem('cardnews-entry-room');
-if(entryRoom){
+if(STUDENT_ACCESS_CLOSED){
+ $('roomGate').hidden=true;$('entry').hidden=true;status(CLASSROOM_CLOSED_MESSAGE);
+}else if(entryRoom){
  enterRoom(entryRoom).catch(e=>showRoomGate(e.message));
 }else if(new URLSearchParams(location.search).has('code') && sessionStorage.getItem('cardnews-room')){
  enterRoom(sessionStorage.getItem('cardnews-room')).catch(e=>showRoomGate(e.message));

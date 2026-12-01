@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createHash,scryptSync,createCipheriv,randomBytes} from 'node:crypto';
+import {createHash,createCipheriv,randomBytes} from 'node:crypto';
 import {readLesson} from '../classroom/read-lesson.js';
 import {classroomEntry} from '../lib/classroom-entry.js';
 import {classroomPreview} from '../lib/classroom-preview.js';
@@ -16,21 +16,16 @@ test('non-video lessons decrypt without importing separately protected video gui
     assert.deepEqual(requests,['./student-stock-report-lesson-v1.bin']);
   }finally{globalThis.fetch=original;}
 });
-test('stock classroom rejects absent/wrong/cross-course codes and derives only its key',()=>{
+test('closed stock classroom rejects even its previously valid code without returning a key',()=>{
   const saved=process.env.BCC_STOCK_REPORT_STUDENT_CODE_HASH;
   process.env.BCC_STOCK_REPORT_STUDENT_CODE_HASH=createHash('sha256').update('TESTSTOCK99').digest('hex');
   try {
-    for(const code of [undefined,'','WRONG','OTHERCOURSE99']){
+    for(const code of [undefined,'','WRONG','OTHERCOURSE99','test-stock99']){
       const res=response();classroomEntry({method:'POST',body:{course:'stock-report',code}},res);
-      assert.equal(res.code,403);assert.equal(res.body,undefined);
+      assert.equal(res.code,410);assert.equal(res.body.error,'classroom_closed');assert.equal(res.body.key,undefined);
+      assert.match(res.headers['Cache-Control'],/no-store/);
     }
-    const res=response();classroomEntry({method:'POST',body:{course:'stock-report',code:'test-stock99'}},res);
-    assert.equal(res.code,200);assert.equal(res.body.key,scryptSync('TESTSTOCK99','bcc-stock-report-student-v1',32).toString('hex'));
-    assert.notEqual(res.body.key,scryptSync('TESTSTOCK99','bcc-fm-report-student-v1',32).toString('hex'));
-    assert.match(res.headers['Cache-Control'],/no-store/);
     const get=response();classroomEntry({method:'GET'},get);assert.equal(get.code,405);
-    delete process.env.BCC_STOCK_REPORT_STUDENT_CODE_HASH;
-    const missing=response();classroomEntry({method:'POST',body:{course:'stock-report',code:'TESTSTOCK99'}},missing);assert.equal(missing.code,503);
   }finally{if(saved===undefined)delete process.env.BCC_STOCK_REPORT_STUDENT_CODE_HASH;else process.env.BCC_STOCK_REPORT_STUDENT_CODE_HASH=saved;}
 });
 test('stock instructor access is separate from students and other courses',async()=>{

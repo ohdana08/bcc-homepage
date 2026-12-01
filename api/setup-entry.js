@@ -1,7 +1,9 @@
+import {STUDENT_ACCESS_CLOSED,CLASSROOM_CLOSED_MESSAGE} from '../classroom/access-state.js';
 import {createHash,createHmac,timingSafeEqual} from 'node:crypto';
 export default function handler(req,res){
  res.setHeader('Cache-Control','private, no-store');
  if(req.method!=='POST')return res.status(405).end();
+ if(STUDENT_ACCESS_CLOSED)return res.status(410).json({error:'classroom_closed',message:CLASSROOM_CLOSED_MESSAGE});
  const input=req.body?.code;
  if(typeof input!=='string'||!input.trim()||input.length>40)return res.status(403).end();
  const digest=createHash('sha256').update(input.toUpperCase().replace(/[\s-]/g,'')).digest();
