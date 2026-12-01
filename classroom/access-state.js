@@ -2,3 +2,7 @@
 // Reopening requires an explicit instructor request and deployment.
 export const STUDENT_ACCESS_CLOSED = true;
 export const CLASSROOM_CLOSED_MESSAGE = '수업이 종료되어 교육생 입장이 닫혔습니다.';
+
+export function studentEntryClosed(course) {
+  return STUDENT_ACCESS_CLOSED && !['fm-report', 'agentic-practice'].includes(course);
+}

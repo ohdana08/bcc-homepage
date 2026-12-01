@@ -1,9 +1,9 @@
-import {STUDENT_ACCESS_CLOSED,CLASSROOM_CLOSED_MESSAGE} from './access-state.js';
+import {studentEntryClosed,CLASSROOM_CLOSED_MESSAGE} from './access-state.js';
 const frame = document.querySelector('#lesson');
 document.querySelectorAll('form.entry, form#entry').forEach(form => {
 const code = form.querySelector('input');
 const status = form.querySelector('[role=status]');
-if(STUDENT_ACCESS_CLOSED){
+if(studentEntryClosed(form.dataset.course)){
   status.textContent=CLASSROOM_CLOSED_MESSAGE;
   form.querySelectorAll('input,button').forEach(control=>{control.disabled=true;});
   form.addEventListener('submit',event=>event.preventDefault());
