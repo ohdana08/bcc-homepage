@@ -184,7 +184,7 @@
     return supabase;
   }
 
-  const instructorCourses = ['shorts','shorts-editor','cardnews','fm-report','instagram-reels','seo','stock-report', 'instagram-dm-teacher'];
+  const instructorCourses = ['shorts','shorts-editor','cardnews','fm-report','instagram-reels','seo','stock-report', 'instagram-dm-teacher','card-publishing-teacher'];
   const returnCourse = new URLSearchParams(location.search).get('from');
   if (instructorCourses.includes(returnCourse)) sessionStorage.setItem('bcc-return-shorts',returnCourse);
   if (returnCourse === 'classroom') {
