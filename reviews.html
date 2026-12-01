@@ -27,7 +27,7 @@
     .review-nav[hidden]{display:none}
     .review-nav button{width:46px;height:44px;border:1px solid #777;border-radius:10px;background:#282828;color:white;font-size:24px;cursor:pointer}
     .review-nav output{min-width:6ch;text-align:center;font-variant-numeric:tabular-nums}
-    #lightboxImage{max-height:calc(90dvh - 58px);object-fit:contain}
+    #lightboxImage{max-height:calc(90dvh - 58px);touch-action:pan-y pinch-zoom;object-fit:contain}
   </style>
 <script defer src="/assets/bcc-analytics.js?v=20261107b"></script>
 </head>
@@ -108,6 +108,23 @@
       displayPhoto(0);
       lightbox.showModal();
     });
+    let swipeStart = null;
+    lightbox.addEventListener('touchstart', event => {
+      swipeStart = event.target === lightboxImage && event.touches.length === 1
+        ? event.touches[0] : null;
+    }, {passive: true});
+    lightbox.addEventListener('touchcancel', () => { swipeStart = null; });
+    lightbox.addEventListener('touchend', event => {
+      const start = swipeStart;
+      swipeStart = null;
+      if (!start || photos.length < 2 || event.touches.length) return;
+      const end = event.changedTouches[0];
+      const dx = end.clientX - start.clientX;
+      const dy = end.clientY - start.clientY;
+      if (end.identifier === start.identifier && Math.abs(dx) >= 45 && Math.abs(dx) > 1.5 * Math.abs(dy)) {
+        displayPhoto(dx < 0 ? 1 : -1);
+      }
+    }, {passive: true});
     reviewNav.addEventListener('click', event => {
       const button = event.target.closest('[data-step]');
       if (button) displayPhoto(Number(button.dataset.step));
