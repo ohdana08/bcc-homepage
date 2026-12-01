@@ -20,9 +20,9 @@
     footer{text-align:center;padding:28px;color:var(--dim);border-top:1px solid var(--line)}@media(max-width:640px){.hero{padding-top:58px}.nav-inner{padding:10px 16px}.nav .home-label{display:none}main{padding-inline:16px}.schedule-grid{grid-template-columns:repeat(2,1fr)}}
     #kakao-reviews{scroll-margin-top:90px}
     #kakao-review-stat{text-decoration:underline;text-underline-offset:4px}
-    #kakao-review-list,.email-review-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:14px;margin-top:20px}
+    #kakao-review-list,.email-gallery .schedule-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:14px;margin-top:20px}
     #kakao-review-list blockquote{margin:0;padding:20px;border:1px solid var(--line);border-radius:14px;background:var(--surface);white-space:pre-line;overflow-wrap:anywhere}
-    .email-review-list .photo{aspect-ratio:auto;align-self:start}.email-review-list .photo img{height:auto;object-fit:contain}
+    .email-gallery .photo{aspect-ratio:auto;align-self:start}.email-gallery .photo img{height:auto;object-fit:contain}
   </style>
 <script defer src="/assets/bcc-analytics.js?v=20261107b"></script>
 </head>
@@ -33,26 +33,12 @@
     <h1>오예림 강사의<br>교육생 후기</h1>
     <p>비즈니스커리어컨설팅(BCC) 오예림 강사가 진행한 교육의 참여자 후기를 모았습니다. 기관과 교육 과정을 선택해 확인하세요.</p>
     <a class="profile-link" href="/ai-instructor/">오예림 강사 소개와 이력 확인 →</a>
-    <div class="stats"><div class="stat"><strong id="centerCount">0</strong>개 센터</div><div class="stat"><strong id="imageCount">0</strong>장 후기 이미지</div><a class="stat" href="#kakao-reviews" hidden id="kakao-review-stat">카카오 채널 후기 <strong data-kakao-review-count></strong>건 ↓</a></div>
+    <div class="stats"><div class="stat"><strong id="centerCount">0</strong>개 후기 모음</div><div class="stat"><strong id="imageCount">0</strong>장 후기 이미지</div><a class="stat" href="#kakao-reviews" hidden id="kakao-review-stat">카카오 채널 후기 <strong data-kakao-review-count></strong>건 ↓</a></div>
   </header>
   <main>
     <div class="toolbar"><input class="search" id="search" type="search" placeholder="센터명 또는 강의명 검색" aria-label="후기 검색"></div>
-    <section class="centers" id="centers" aria-label="센터 목록"></section>
-    <section class="gallery" id="gallery"><div class="empty">센터를 선택하면 강의별 후기가 표시됩니다.</div></section>
-    <section class="gallery" id="goseong-reviews" aria-labelledby="goseong-title">
-      <div class="gallery-head"><h2 id="goseong-title">고성군 도시재생센터 · AI크리에이터양성과정</h2></div>
-      <h3>기획안 작성하기 · 이메일 후기 8건</h3>
-      <div class="email-review-list">
-        <button class="photo" type="button" data-src="assets/reviews-public-final/goseong-ai/review-01.png" aria-label="메일 후기 1 확대"><img src="assets/reviews-public-final/goseong-ai/review-01.png" alt="기획안 작성하기 수업 메일 후기 1" loading="lazy"></button>
-        <button class="photo" type="button" data-src="assets/reviews-public-final/goseong-ai/review-02.png" aria-label="메일 후기 2 확대"><img src="assets/reviews-public-final/goseong-ai/review-02.png" alt="기획안 작성하기 수업 메일 후기 2" loading="lazy"></button>
-        <button class="photo" type="button" data-src="assets/reviews-public-final/goseong-ai/review-03.png" aria-label="메일 후기 3 확대"><img src="assets/reviews-public-final/goseong-ai/review-03.png" alt="기획안 작성하기 수업 메일 후기 3" loading="lazy"></button>
-        <button class="photo" type="button" data-src="assets/reviews-public-final/goseong-ai/review-04.png" aria-label="메일 후기 4 확대"><img src="assets/reviews-public-final/goseong-ai/review-04.png" alt="기획안 작성하기 수업 메일 후기 4" loading="lazy"></button>
-        <button class="photo" type="button" data-src="assets/reviews-public-final/goseong-ai/review-05.png" aria-label="메일 후기 5 확대"><img src="assets/reviews-public-final/goseong-ai/review-05.png" alt="기획안 작성하기 수업 메일 후기 5" loading="lazy"></button>
-        <button class="photo" type="button" data-src="assets/reviews-public-final/goseong-ai/review-06.png" aria-label="메일 후기 6 확대"><img src="assets/reviews-public-final/goseong-ai/review-06.png" alt="기획안 작성하기 수업 메일 후기 6" loading="lazy"></button>
-        <button class="photo" type="button" data-src="assets/reviews-public-final/goseong-ai/review-07.png" aria-label="메일 후기 7 확대"><img src="assets/reviews-public-final/goseong-ai/review-07.png" alt="기획안 작성하기 수업 메일 후기 7" loading="lazy"></button>
-        <button class="photo" type="button" data-src="assets/reviews-public-final/goseong-ai/review-08.png" aria-label="메일 후기 8 확대"><img src="assets/reviews-public-final/goseong-ai/review-08.png" alt="기획안 작성하기 수업 메일 후기 8" loading="lazy"></button>
-      </div>
-    </section>
+    <section class="centers" id="centers" aria-label="후기 목록"></section>
+    <section class="gallery" id="gallery"><div class="empty">카드를 선택하면 강의별 후기가 표시됩니다.</div></section>
     <section class="gallery" id="kakao-reviews" aria-labelledby="kakao-title" hidden>
       <div class="gallery-head"><h2 id="kakao-title">카카오 채널 강의 후기</h2><span><strong data-kakao-review-count></strong>건</span></div>
       <div id="kakao-review-list"></div>
@@ -62,7 +48,14 @@
   <footer>© 2026 BCC 비즈니스커리어컨설팅. All rights reserved.</footer>
   <script src="reviews-selection.js"></script>
   <script>
-    const data = window.REVIEWS_DATA || [];
+    const courseTitle = 'AI콘텐츠크리에이터 기획안수업';
+    const emailImages = Array.from({length: 8}, (_, index) => ({
+      src: 'assets/reviews-public-final/goseong-ai/review-' + String(index + 1).padStart(2, '0') + '.png'
+    }));
+    const data = [
+      {center: courseTitle, imageCount: emailImages.length, schedules: [{title: '이메일 후기', images: emailImages}]},
+      ...(window.REVIEWS_DATA || [])
+    ];
     const centers = document.getElementById('centers');
     const gallery = document.getElementById('gallery');
     const search = document.getElementById('search');
@@ -80,6 +73,7 @@
     function showCenter(name) {
       const item = data.find(row => row.center === name); if (!item) return;
       document.querySelectorAll('.center-card').forEach(card => card.classList.toggle('active', card.dataset.center === name));
+      gallery.classList.toggle('email-gallery', name === courseTitle);
       gallery.innerHTML = `<div class="gallery-head"><h2>${escapeHtml(item.center)}</h2><span>${item.imageCount}개 후기</span></div>` + item.schedules.map(schedule => `<article class="schedule"><h3>${escapeHtml(schedule.title)} <small>(${schedule.images.length})</small></h3><div class="schedule-grid">${schedule.images.map(image => `<button class="photo" type="button" data-src="${image.src}" aria-label="${escapeHtml(item.center)} 후기 확대"><img src="${image.src}" alt="${escapeHtml(item.center)} ${escapeHtml(schedule.title)} 강의 후기" loading="lazy"></button>`).join('')}</div></article>`).join('');
       gallery.scrollIntoView({behavior:'smooth', block:'start'});
     }
@@ -90,6 +84,7 @@
     lightbox.addEventListener('click', event => { if (event.target === lightbox) lightbox.close(); });
     search.addEventListener('input', event => renderCenters(event.target.value));
     renderCenters();
+    if (['#ai-content-creator', '#goseong-reviews'].includes(location.hash)) showCenter(courseTitle);
   </script>
 </body>
 </html>
