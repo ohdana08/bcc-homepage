@@ -29,7 +29,7 @@
     {"@type": "Organization", "@id": "https://bccconsulting.kr/#organization", "name": "비즈니스커리어컨설팅", "alternateName": "BCC", "url": "https://bccconsulting.kr/", "logo": "https://bccconsulting.kr/logo.png", "founder": {"@id": "https://bccconsulting.kr/ai-instructor/#person"}, "areaServed": [{"@type": "AdministrativeArea", "name": "부산광역시"}, {"@type": "AdministrativeArea", "name": "경상남도"}]},
     {"@type": "Person", "@id": "https://bccconsulting.kr/ai-instructor/#person", "name": "오예림", "url": "https://bccconsulting.kr/ai-instructor/", "jobTitle": "비즈니스커리어컨설팅 대표 · AI·창업교육 강사", "worksFor": {"@id": "https://bccconsulting.kr/#organization"}},
     {"@type": "WebSite", "@id": "https://bccconsulting.kr/#website", "url": "https://bccconsulting.kr/", "name": "비즈니스커리어컨설팅 BCC", "publisher": {"@id": "https://bccconsulting.kr/#organization"}, "inLanguage": "ko-KR"},
-    {"@type": "WebPage", "@id": "https://bccconsulting.kr/ai-automation-education/#page", "url": "https://bccconsulting.kr/ai-automation-education/", "name": "AI 업무자동화 교육 | 재직자가 내 업무용 AI 에이전트를 만드는 실습 | BCC", "description": "기업·공공기관 재직자를 위한 AI 업무자동화 교육. 반복 업무 하나를 골라 보고서·회의록·공문 초안을 자동화하는 내 업무용 AI 에이전트를 수업 안에서 만듭니다.", "isPartOf": {"@id": "https://bccconsulting.kr/#website"}, "mainEntity": {"@id": "https://bccconsulting.kr/ai-automation-education/#course"}, "dateModified": "2026-11-07", "inLanguage": "ko-KR"},
+    {"@type": "WebPage", "@id": "https://bccconsulting.kr/ai-automation-education/#page", "url": "https://bccconsulting.kr/ai-automation-education/", "name": "AI 업무자동화 교육 | 재직자가 내 업무용 AI 에이전트를 만드는 실습 | BCC", "description": "기업·공공기관 재직자를 위한 AI 업무자동화 교육. 반복 업무 하나를 골라 보고서·회의록·공문 초안을 자동화하는 내 업무용 AI 에이전트를 수업 안에서 만듭니다.", "isPartOf": {"@id": "https://bccconsulting.kr/#website"}, "mainEntity": {"@id": "https://bccconsulting.kr/ai-automation-education/#course"}, "dateModified": "2026-12-02", "inLanguage": "ko-KR"},
     {"@type": "Course", "@id": "https://bccconsulting.kr/ai-automation-education/#course", "name": "AI 업무자동화 교육", "description": "재직자가 반복 업무 하나를 골라 내 업무용 AI 에이전트로 만들고 보고서·회의록·공문 초안을 수업 안에서 완성하는 실습 과정.", "url": "https://bccconsulting.kr/ai-automation-education/", "provider": {"@id": "https://bccconsulting.kr/#organization"}, "instructor": {"@id": "https://bccconsulting.kr/ai-instructor/#person"}, "audience": {"@type": "Audience", "audienceType": "기업·공공기관 재직자"}, "inLanguage": "ko-KR", "hasCourseInstance": {"@type": "CourseInstance", "courseMode": "onsite", "location": {"@type": "Place", "address": {"@type": "PostalAddress", "addressRegion": "부산광역시", "addressCountry": "KR"}}}},
     {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "BCC", "item": "https://bccconsulting.kr/"}, {"@type": "ListItem", "position": 2, "name": "AI 업무자동화 교육", "item": "https://bccconsulting.kr/ai-automation-education/"}]}
   ]
@@ -136,10 +136,13 @@
   <div class="inner it-featured-grid">
     <div class="it-featured-media"><video muted autoplay loop playsinline preload="metadata" poster="/assets/demo/project-instruction.jpg"><source src="/assets/demo/project-instruction.mp4" type="video/mp4"></video></div>
     <div class="it-featured-copy">
-      <p class="eyebrow">코딩 대신, 업무지시서</p>
+      <p class="eyebrow">AI 에이전트교육 · 업무 설명과 검증</p>
       <h2 id="how-title">질문에 답하면<br>AI에게 맡길 설명서가 나옵니다.</h2>
-      <p>수업에서 쓰는 방법 그대로입니다. 무슨 자료를 넣는지, 어떤 순서로 처리하는지, 결과를 어떤 형식으로 받을지, 뭘 확인해야 하는지를 적으면 그게 내 업무용 에이전트의 설명서가 됩니다. ChatGPT 프로젝트, Gemini Gem, Claude 프로젝트에 넣어 저장하면 매번 같은 방식으로 일합니다.</p>
+      <p>AI 에이전트교육에서는 입력 자료, 처리 순서, 결과 형식과 확인 기준을 업무지시서로 정리합니다. ChatGPT 프로젝트·Gemini Gem·Claude 프로젝트 등에 지시를 저장해 반복 사용하고, 나온 결과는 사람이 검토합니다.</p>
+      <p>아래 체험 도구는 만들고 싶은 프로그램을 여섯 질문으로 정리해 Codex·Claude Code 등에 전달하는 용도입니다. 오예림 강사가 이 도구로 금액 계산기를 제작·검증한 과정에서, 정상 계산뿐 아니라 잘못된 입력과 금액 누락도 확인했습니다.</p>
       <a href="/tools/project-instruction/" class="btn btn-primary" data-nav="ittools-automation">AI 업무지시서 미리 써보기 →</a>
+      <p><a class="link" href="/cases/ai-work-instruction-verification.html">강사의 제작·오류 수정·검증 기록 보기 →</a></p>
+      <p><a class="link" href="/projects.html#osmu-factory">실제 사용하는 콘텐츠 자동화 도구 보기 →</a></p>
     </div>
   </div>
 </section>
@@ -367,7 +370,7 @@
   </div>
   <div class="inner footer-bottom">
     <span>© 2026 BCC 비즈니스커리어컨설팅. All rights reserved.</span>
-    <span>최종 수정 <time datetime="2026-11-07">2026.11.07</time></span>
+    <span>최종 수정 <time datetime="2026-12-02">2026.12.02</time></span>
   </div>
 </footer>
 
