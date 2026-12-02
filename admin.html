@@ -2,6 +2,7 @@
 <html lang="ko">
 <head>
 <script src="/assets/browser-session.js"></script>
+<script>if(sessionStorage.getItem('bcc-a-oauth') && new URLSearchParams(location.search).has('code'))location.replace('/classroom/a-draft.html'+location.search)</script>
 <script src="/classroom/goseong/callback.js"></script>
 <script src="/assets/mentoring-callback.js"></script>
 <meta charset="UTF-8" />
