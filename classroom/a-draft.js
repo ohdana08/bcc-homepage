@@ -32,6 +32,11 @@ if(parent===window){
   if(generation!==epoch)return;
   if(error){status('계정 저장소 연결 실패');$('login').hidden=false;return}
   remote=data?.draft;version=data?.version||null;
+  if(!force){
+   active=true;
+   if(remote){latest=remote;send('restore',remote);status('내 계정의 진도를 불러왔어요.')}else schedule();
+   return;
+  }
   if(remote){$('restore').hidden=$('use').hidden=false;status('저장된 진도가 있어요.');if(latest&&remote.page===latest.page&&remote.furthest===latest.furthest&&Object.keys(remote.state||{}).every(k=>remote.state[k]===latest.state?.[k])){active=true;status('내 계정에 저장됨')}}
   else{$('use').hidden=false;status('현재 진도 저장을 누르면 이후 자동 저장됩니다.')}
  }

@@ -26,10 +26,10 @@ if(saved?.day!==koreaClassDate()) saved=null;
 const google=document.createElement('button');
 google.type='submit';
 google.formNoValidate=true;
-google.textContent='Google 계정으로 입장 기록 저장·이어가기';
+google.textContent='Google 계정으로 실습 저장·이어가기';
 form.append(google);
 const hint=document.createElement('small');
-hint.textContent='입장하면 이 브라우저에 오늘 수업이 저장됩니다. 다른 기기에서 이어가려면 Google 계정에 입장 기록을 저장하세요.';
+hint.textContent='입장하면 이 브라우저에 오늘 수업이 저장됩니다. 같은 Google 계정으로 열면 다른 컴퓨터에서도 저장한 실습을 이어갑니다.';
 form.append(hint);
 const start=form.querySelector('button[type=submit]');
 function showResume(){
@@ -69,7 +69,11 @@ form.addEventListener('submit', async event => {
     }
     let client,user;
     const useGoogle=event.submitter===google;
-    if(useGoogle){
+    if(!useGoogle && document.cookie.includes('bcc-session-key=')){
+      client=await account();
+      user=(await client.auth.getSession()).data.session?.user;
+    }
+    if(useGoogle || user){
       client=await account();
       if(callback && new URLSearchParams(location.search).has('code')){
         history.replaceState(null,'',location.pathname);
@@ -112,13 +116,18 @@ form.addEventListener('submit', async event => {
     saved={ticket,day};
     try {localStorage.setItem(recordName,JSON.stringify(saved));} catch {}
     showResume();
-    if(useGoogle){
+    if(useGoogle || user){
       if(!user){await signIn();return;}
       const result=await client.auth.updateUser({data:{[recordName]:saved}});
       if(result.error){status.textContent='계정에 저장하지 못했습니다. Google 저장 버튼을 다시 눌러 주세요.';return;}
     }
     const {readLesson} = await import('./read-lesson.js');
     const html = await readLesson(key, form.dataset.bundle);
+    if(user && course!=='fm-report'){
+      const {openAccountLesson}=await import('./account-lesson.js');
+      await openAccountLesson({client,user,course,html});
+      return;
+    }
     if (['youtube-plan', 'card-publishing', 'instagram-dm', 'homepage-prompt', 'agentic-practice', 'first-report', 'fm-report', 'instagram-reels', 'stock-report'].includes(form.dataset.course)) {
       const url = URL.createObjectURL(new Blob([html], {type: 'text/html;charset=utf-8'}));
       location.assign(url);
