@@ -122,7 +122,11 @@ form.addEventListener('submit', async event => {
       if(result.error){status.textContent='계정에 저장하지 못했습니다. Google 저장 버튼을 다시 눌러 주세요.';return;}
     }
     const {readLesson} = await import('./read-lesson.js');
-    const html = await readLesson(key, form.dataset.bundle);
+    let html = await readLesson(key, form.dataset.bundle);
+    if(['fm-report','first-report','agentic-practice'].includes(course)){
+      const {paceLesson}=await import('./abc-student.js');
+      try{html=await paceLesson(course,html)}catch(error){status.textContent=error.message;return}
+    }
     if(user && course!=='fm-report'){
       const {openAccountLesson}=await import('./account-lesson.js');
       await openAccountLesson({client,user,course,html});
