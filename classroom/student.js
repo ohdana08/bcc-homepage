@@ -68,6 +68,21 @@ form.addEventListener('submit', async event => {
       return;
     }
     let client,user;
+    const abc=['fm-report','first-report','agentic-practice'].includes(course);
+    if(abc && !callback){
+      client=await account();
+      const session=(await client.auth.getSession()).data.session;
+      if(session){
+        const check=await fetch('/api/claude101-suite?fn=abc-pace',{method:'POST',cache:'no-store',headers:{Authorization:'Bearer '+session.access_token,'Content-Type':'application/json'},body:JSON.stringify({action:'preview',course})});
+        if(check.ok){
+          const {key}=await check.json();
+          const {readLesson}=await import('./read-lesson.js');
+          const html=await readLesson(key,form.dataset.bundle);
+          location.assign(URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'})));
+          return;
+        }
+      }
+    }
     const useGoogle=event.submitter===google;
     if(!useGoogle && document.cookie.includes('bcc-session-key=')){
       client=await account();
@@ -125,7 +140,7 @@ form.addEventListener('submit', async event => {
     let html = await readLesson(key, form.dataset.bundle);
     if(['fm-report','first-report','agentic-practice'].includes(course)){
       const {paceLesson}=await import('./abc-student.js');
-      try{html=await paceLesson(course,html)}catch(error){status.textContent=error.message;return}
+      try{html=await paceLesson(course,html)}catch(error){status.textContent=error.message+' 강사라면 강사 진행판에서 미리보기를 여세요.';const link=document.createElement('a');link.href='/classroom/abc-pace.html';link.textContent=' 강사 진행판';status.append(link);return}
     }
     if(user && course!=='fm-report'){
       const {openAccountLesson}=await import('./account-lesson.js');
