@@ -1,6 +1,6 @@
 const MAX_SIZE = 5 * 1024 * 1024;
 const MAX_TEXT = 12000;
-const LIMIT_MESSAGE = '한 파일에서 읽은 내용이 12,000자를 넘습니다. 필요한 부분만 남겨 다시 올려주세요.';
+const defaultLimitMessage = '한 파일에서 읽은 내용이 12,000자를 넘습니다. 필요한 부분만 남겨 다시 올려주세요.';
 const descendants = (node, name) => [...node.getElementsByTagNameNS('*', name)];
 const children = (node, name) => [...node.children].filter(n => n.localName === name);
 
@@ -62,7 +62,7 @@ async function unzip(buffer, format) {
     worker.postMessage({ buffer, format }, [buffer]);
   });
 }
-async function extractPdf(buffer) {
+async function extractPdf(buffer,maxText,limitMessage) {
   const pdfjs = await import('./vendor/pdf.min.mjs');
   pdfjs.GlobalWorkerOptions.workerSrc = '/tools/document-mate/vendor/pdf.worker.min.mjs';
   const task = pdfjs.getDocument({ data: new Uint8Array(buffer), isEvalSupported:false, useSystemFonts:true, cMapUrl:'/tools/document-mate/vendor/cmaps/', cMapPacked:true, standardFontDataUrl:'/tools/document-mate/vendor/standard_fonts/', wasmUrl:'/tools/document-mate/vendor/wasm/' });
@@ -82,11 +82,11 @@ async function extractPdf(buffer) {
           const y = item.transform?.[5];
           if (lastY !== null && Math.abs(y-lastY)>3) lines += '\n';
           lines += item.str + (item.hasEOL ? '\n' : ' '); lastY = y;
-          if(size+lines.length>MAX_TEXT)throw new Error(LIMIT_MESSAGE);
+          if(size+lines.length>maxText)throw new Error(limitMessage);
         }
       }} finally { await reader.cancel().catch(()=>{}); }
       lines = lines.trim(); if (!lines) emptyPages.push(i);
-      size += lines.length; if (size > MAX_TEXT) throw new Error(LIMIT_MESSAGE);
+      size += lines.length; if (size > maxText) throw new Error(limitMessage);
       pages.push(`[${i}쪽]\n${lines || '[이 페이지에서 읽을 수 있는 텍스트 없음]'}`); page.cleanup();
     }
     if (emptyPages.length === doc.numPages) throw new Error('글자를 읽을 수 없는 스캔 PDF입니다. OCR로 변환하거나 내용을 직접 붙여 넣어주세요.');
@@ -98,16 +98,17 @@ async function extractPdf(buffer) {
     throw error;
   } finally { clearTimeout(timeout); await task.destroy(); }
 }
-export async function readDocument(file) {
+export async function readDocument(file,maxText=MAX_TEXT) {
+  const limitMessage=maxText===MAX_TEXT?defaultLimitMessage: maxText.toLocaleString()+'자를 넘는 파일입니다.';
   if (file.size > MAX_SIZE) throw new Error('파일은 각각 5MB까지 추가할 수 있습니다.');
   if (!file.size) throw new Error('내용이 없는 파일입니다.');
   const ext = file.name.toLowerCase().split('.').pop();
   if (!['pdf','docx','hwpx','txt','md'].includes(ext)) throw new Error('지원 형식은 PDF, DOCX, HWPX, TXT, MD입니다. HWP·이미지는 변환 후 추가해 주세요.');
   let result;
-  if (ext === 'pdf') result = await extractPdf(await file.arrayBuffer());
+  if (ext === 'pdf') result = await extractPdf(await file.arrayBuffer(),maxText,limitMessage);
   else if (['docx','hwpx'].includes(ext)) result = {text:extractXmlDocument(await unzip(await file.arrayBuffer(), ext),ext),warnings:[`${ext.toUpperCase()}의 문단·항목·표 텍스트를 읽었습니다. 원본 서식·이미지·머리말·각주는 재현하지 않으니 추출 내용을 확인해 주세요.`]};
   else result = {text:new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer()),warnings:[]};
   if (!result.text.trim()) throw new Error('읽을 수 있는 본문이 없습니다. 텍스트를 직접 입력해 주세요.');
-  if (result.text.length>MAX_TEXT) throw new Error(LIMIT_MESSAGE);
+  if (result.text.length>maxText) throw new Error(limitMessage);
   return result;
 }
