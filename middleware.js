@@ -31,7 +31,7 @@ export default async function middleware(req){
   if(signature && /^[a-f0-9]{64}$/.test(signature) && process.env.SUPABASE_SERVICE_ROLE_KEY){
    const enc=new TextEncoder();
    const key=await crypto.subtle.importKey('raw',enc.encode(process.env.SUPABASE_SERVICE_ROLE_KEY),{name:'HMAC',hash:'SHA-256'},false,['verify']);
-   if(await crypto.subtle.verify('HMAC',key,Uint8Array.from(signature.match(/../g),p=>parseInt(p,16)),enc.encode((abcCourses.includes(course)?'google-lesson:':'student-lesson:')+course+':'+koreaClassDate())))return;
+   if(await crypto.subtle.verify('HMAC',key,Uint8Array.from(signature.match(/../g),p=>parseInt(p,16)),enc.encode(((course==='creative-promo'||abcCourses.includes(course))?'google-lesson:':'student-lesson:')+course+':'+koreaClassDate())))return;
   }
   return new Response(null,{status:403,headers:{'Cache-Control':'private, no-store'}});
  }

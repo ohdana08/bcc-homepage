@@ -37,7 +37,7 @@
       <a class="teacher" href="/classroom/teacher.html">강사 전용 실습실</a>
       <p>오예림 강사와 한 단계씩 따라 하는 실습 수업입니다.</p>
     </header>
-    <article class="classroom-course" id="creative-promo"><span class="classroom-status">5단계 실습</span><h2><a href="/classroom/creative-promo.html">역발상 홍보물 제작</a></h2><p>내 기획에서 엉뚱한 장면을 찾아 포스터 한 장으로 저장해요.</p><p>12월 3일 수업 · 교육생은 전용 코드로 입장합니다.</p><a class="preview-link" href="/classroom/creative-promo.html">교육생 입장 →</a> <a class="teacher" href="./creative-promo-teacher.html?from=teacher">강사 로그인하고 바로 입장 →</a></article>
+    <article class="classroom-course" id="creative-promo"><span class="classroom-status">5단계 실습</span><h2><a href="/classroom/creative-promo.html">역발상 홍보물 제작</a></h2><form data-promo-entry><label for="promo-code">수업 코드</label><div class="entry-row"><input id="promo-code" required maxlength="9" autocomplete="off" autocapitalize="characters" placeholder="강사가 안내한 코드"><button class="preview-link" type="submit" disabled>코드 확인 후 Google 로그인</button></div><p role="status" aria-live="polite"></p></form><a class="teacher" href="./creative-promo-teacher.html?from=teacher">강사 로그인하고 바로 입장 →</a></article>
     <article class="classroom-course">
       <h2>공통 도구 설치 안내</h2>
       <p>설치할 도구를 고른 뒤 내 컴퓨터에 맞는 설치 안내를 여세요.</p>
@@ -200,5 +200,5 @@
   </main>
   <iframe id="lesson" hidden title="교육생 실습 튜토리얼" sandbox="allow-scripts allow-downloads allow-popups allow-popups-to-escape-sandbox" referrerpolicy="no-referrer"></iframe>
   <script src="/assets/browser-session.js"></script><script type="module" src="./student.js"></script>
-<script type="module" src="/classroom/instructor-entry.js"></script></body>
+<script type="module" src="/classroom/instructor-entry.js"></script><script type="module" src="/classroom/creative-promo-entry.js"></script></body>
 </html>
