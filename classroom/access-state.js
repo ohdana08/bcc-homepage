@@ -6,6 +6,7 @@ export const CLASSROOM_CLOSED_MESSAGE = '수업이 종료되어 교육생 입장
 export const abcCourses=['fm-report','first-report','agentic-practice'];
 export const abcDay='20261202';
 export function studentEntryClosed(course) {
+  if(course==='creative-promo') return koreaClassDate()!=='20261203';
   if(abcCourses.includes(course)) return koreaClassDate()!==abcDay;
   return STUDENT_ACCESS_CLOSED && !['youtube-plan', 'card-publishing', 'instagram-dm', 'homepage-prompt', 'fm-report', 'first-report', 'agentic-practice'].includes(course);
 }
