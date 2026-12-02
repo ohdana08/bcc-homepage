@@ -6,3 +6,12 @@ export const CLASSROOM_CLOSED_MESSAGE = '수업이 종료되어 교육생 입장
 export function studentEntryClosed(course) {
   return STUDENT_ACCESS_CLOSED && !['youtube-plan', 'card-publishing', 'instagram-dm', 'homepage-prompt', 'fm-report', 'first-report', 'agentic-practice'].includes(course);
 }
+
+export function koreaClassDate(now = Date.now()) {
+  return new Date(now + 9 * 3600000).toISOString().slice(0,10).replaceAll('-', '');
+}
+export function matchesClassDate(code, now = Date.now()) {
+  if (typeof code !== 'string' || !/^(?:[0-9]{8}|[0-9]{6})[A-Z]$/i.test(code)) return false;
+  const day = code.slice(0,-1);
+  return day === koreaClassDate(now).slice(-day.length);
+}

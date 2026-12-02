@@ -1,3 +1,4 @@
+import {koreaClassDate,matchesClassDate} from '../classroom/access-state.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createHash,createHmac} from 'node:crypto';
@@ -83,7 +84,9 @@ test('authenticated video instructor can load setup dependencies while student a
 test('open courses require their own codes and allow their encrypted bundles', async () => {
   for (const [course, name] of [['instagram-dm','BCC_INSTAGRAM_DM_CODE_HASH'], ['homepage-prompt','BCC_HOMEPAGE_PROMPT_CODE_HASH'], ['fm-report','BCC_FM_REPORT_STUDENT_CODE_HASH'], ['first-report','BCC_FIRST_REPORT_STUDENT_CODE_HASH'], ['agentic-practice','BCC_AGENTIC_PRACTICE_CODE_HASH']]) {
     const prior = process.env[name];
-    const code = 'sample-' + course.replaceAll('-', '');
+    const code = koreaClassDate()+'A';
+    const secret = process.env.SUPABASE_SERVICE_ROLE_KEY;
+    process.env.SUPABASE_SERVICE_ROLE_KEY='test-only';
     process.env[name] = createHash('sha256').update(code.replace('-', '').toUpperCase()).digest('hex');
     try {
       const ok = response(), wrong = response();
@@ -91,9 +94,20 @@ test('open courses require their own codes and allow their encrypted bundles', a
       classroomEntry({method:'POST',body:{course,code:'other'}},wrong);
       assert.equal(ok.code,200);
       assert.equal(wrong.code,403);
-      assert.equal(await middleware(new Request('https://example.test/classroom/student-'+course+'-lesson-v1.bin')),undefined);
+      const url='https://example.test/classroom/student-'+course+'-lesson-v1.bin';
+      assert.equal((await middleware(new Request(url))).status,403);
+      assert.equal(await middleware(new Request(url,{headers:{cookie:ok.headers['Set-Cookie'].split(';')[0]}})),undefined);
     } finally {
+      if(secret===undefined) delete process.env.SUPABASE_SERVICE_ROLE_KEY; else process.env.SUPABASE_SERVICE_ROLE_KEY=secret;
       if (prior === undefined) delete process.env[name]; else process.env[name] = prior;
     }
   }
+});
+
+test('class code follows Korean midnight at both boundaries',()=>{
+ const check=t=>matchesClassDate('20261202A',Date.parse(t));
+ assert.equal(check('2026-12-01T14:59:59Z'),false);
+ assert.equal(check('2026-12-01T15:00:00Z'),true);
+ assert.equal(check('2026-12-02T14:59:59Z'),true);
+ assert.equal(check('2026-12-02T15:00:00Z'),false);
 });
