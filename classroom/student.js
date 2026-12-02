@@ -137,11 +137,7 @@ form.addEventListener('submit', async event => {
       if(result.error){status.textContent='계정에 저장하지 못했습니다. Google 저장 버튼을 다시 눌러 주세요.';return;}
     }
     const {readLesson} = await import('./read-lesson.js');
-    let html = await readLesson(key, form.dataset.bundle);
-    if(['fm-report','first-report','agentic-practice'].includes(course)){
-      const {paceLesson}=await import('./abc-student.js');
-      try{html=await paceLesson(course,html)}catch(error){status.textContent=error.message+' 강사라면 강사 진행판에서 미리보기를 여세요.';const link=document.createElement('a');link.href='/classroom/abc-pace.html';link.textContent=' 강사 진행판';status.append(link);return}
-    }
+    const html = await readLesson(key, form.dataset.bundle);
     if(user && course!=='fm-report'){
       const {openAccountLesson}=await import('./account-lesson.js');
       await openAccountLesson({client,user,course,html});
