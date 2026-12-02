@@ -1,4 +1,12 @@
-import {studentEntryClosed,CLASSROOM_CLOSED_MESSAGE} from './access-state.js';
+import {koreaClassDate,studentEntryClosed,CLASSROOM_CLOSED_MESSAGE} from './access-state.js';
+let authClient;
+function account(){
+  return authClient ??= (async()=>{
+    const config=await fetch('/api/config').then(r=>r.json());
+    const {createClient}=await import('https://esm.sh/@supabase/supabase-js@2');
+    return createClient(config.supabaseUrl,config.supabaseAnonKey,{auth:{flowType:'pkce',storage:window.bccBrowserSession,detectSessionInUrl:false}});
+  })();
+}
 const frame = document.querySelector('#lesson');
 document.querySelectorAll('form.entry, form#entry').forEach(form => {
 const code = form.querySelector('input');
@@ -10,6 +18,27 @@ if(studentEntryClosed(form.dataset.course)){
   return;
 }
 
+const course=form.dataset.course;
+const recordName='bcc_classroom_'+course.replaceAll('-','_');
+let saved;
+try { saved=JSON.parse(localStorage.getItem(recordName)); } catch {}
+if(saved?.day!==koreaClassDate()) saved=null;
+const google=document.createElement('button');
+google.type='submit';
+google.formNoValidate=true;
+google.textContent='Google 계정으로 입장 기록 저장·이어가기';
+form.append(google);
+const hint=document.createElement('small');
+hint.textContent='입장하면 이 브라우저에 오늘 수업이 저장됩니다. 다른 기기에서 이어가려면 Google 계정에 입장 기록을 저장하세요.';
+form.append(hint);
+const start=form.querySelector('button[type=submit]');
+function showResume(){
+  code.required=!saved;
+  if(saved) start.textContent='오늘 수업 다시 열기';
+}
+showResume();
+const callback=sessionStorage.getItem('bcc-classroom-return')===location.pathname &&
+  sessionStorage.getItem('bcc-classroom-course')===course && new URLSearchParams(location.search).get('code');
 form.addEventListener('submit', async event => {
   event.preventDefault();
   const button = event.submitter || form.querySelector('button');
@@ -38,21 +67,56 @@ form.addEventListener('submit', async event => {
       code.value = '';
       return;
     }
+    let client,user;
+    const useGoogle=event.submitter===google;
+    if(useGoogle){
+      client=await account();
+      if(callback && new URLSearchParams(location.search).has('code')){
+        history.replaceState(null,'',location.pathname);
+        sessionStorage.removeItem('bcc-classroom-return');
+        sessionStorage.removeItem('bcc-classroom-course');
+        const result=await client.auth.exchangeCodeForSession(callback);
+        if(result.error) throw result.error;
+      }
+      const session=(await client.auth.getSession()).data.session;
+      user=session?.user;
+      if(user && !code.value && !saved){
+        const remote=user.user_metadata?.[recordName];
+        if(remote?.day===koreaClassDate()) saved=remote;
+        if(!saved){status.textContent='이 계정의 오늘 입장 기록이 없습니다. 수업 코드를 입력하고 Google 저장 버튼을 눌러 주세요.';return;}
+      }
+    }
+    async function signIn(){
+      sessionStorage.setItem('bcc-classroom-return',course==='youtube-plan' ? '/classroom/youtube-plan.html' : '/classroom/');
+      sessionStorage.setItem('bcc-classroom-course',course);
+      const result=await client.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+'/admin.html',queryParams:{prompt:'select_account'}}});
+      if(result.error)throw result.error;
+    }
+    if(useGoogle && !user && !code.value && !saved){await signIn();return;}
     const response = await fetch('/api/claude101-suite?fn=classroom-entry', {
       method: 'POST',
       cache: 'no-store',
       headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({code: code.value, course: form.dataset.course})
+      body: JSON.stringify(code.value ? {code:code.value,course} : {ticket:saved?.ticket,course})
     });
     if(response.status===410){status.textContent=CLASSROOM_CLOSED_MESSAGE;return;}
     if (response.status === 403) {
+      saved=null; localStorage.removeItem(recordName); code.required=true; start.textContent='수업 열기';
       status.textContent = '수업 코드를 다시 확인해 주세요.';
       code.focus();
       code.select();
       return;
     }
     if (!response.ok) throw new Error();
-    const {key} = await response.json();
+    const {key,ticket,day} = await response.json();
+    saved={ticket,day};
+    try {localStorage.setItem(recordName,JSON.stringify(saved));} catch {}
+    showResume();
+    if(useGoogle){
+      if(!user){await signIn();return;}
+      const result=await client.auth.updateUser({data:{[recordName]:saved}});
+      if(result.error){status.textContent='계정에 저장하지 못했습니다. Google 저장 버튼을 다시 눌러 주세요.';return;}
+    }
     const {readLesson} = await import('./read-lesson.js');
     const html = await readLesson(key, form.dataset.bundle);
     if (['youtube-plan', 'card-publishing', 'instagram-dm', 'homepage-prompt', 'agentic-practice', 'first-report', 'fm-report', 'instagram-reels', 'stock-report'].includes(form.dataset.course)) {
@@ -69,6 +133,7 @@ form.addEventListener('submit', async event => {
     frame.focus();
   } catch (error) {
     if (form.dataset.course === 'seo' && error.name === 'OperationError') {
+      saved=null; localStorage.removeItem(recordName); code.required=true; start.textContent='수업 열기';
       status.textContent = '수업 코드를 다시 확인해 주세요.';
       code.focus();
       code.select();
@@ -80,4 +145,5 @@ form.addEventListener('submit', async event => {
     button.disabled = false;
   }
 });
+if(callback) form.requestSubmit(google);
 });

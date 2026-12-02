@@ -93,6 +93,13 @@ test('open courses require their own codes and allow their encrypted bundles', a
       classroomEntry({method:'POST',body:{course,code}},ok);
       classroomEntry({method:'POST',body:{course,code:'other'}},wrong);
       assert.equal(ok.code,200);
+      const again=response(),altered=response(),other=response();
+      classroomEntry({method:'POST',body:{course,ticket:ok.body.ticket}},again);
+      assert.equal(again.body.key,ok.body.key);
+      classroomEntry({method:'POST',body:{course,ticket:'X'+ok.body.ticket.slice(2)}},altered);
+      assert.equal(altered.code,403);
+      classroomEntry({method:'POST',body:{course:'youtube-plan',ticket:ok.body.ticket}},other);
+      assert.equal(other.code,403);
       assert.equal(wrong.code,403);
       const url='https://example.test/classroom/student-'+course+'-lesson-v1.bin';
       assert.equal((await middleware(new Request(url))).status,403);
