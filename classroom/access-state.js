@@ -3,7 +3,10 @@
 export const STUDENT_ACCESS_CLOSED = true;
 export const CLASSROOM_CLOSED_MESSAGE = '수업이 종료되어 교육생 입장이 닫혔습니다.';
 
+export const abcCourses=['fm-report','first-report','agentic-practice'];
+export const abcDay='20261202';
 export function studentEntryClosed(course) {
+  if(abcCourses.includes(course)) return koreaClassDate()!==abcDay;
   return STUDENT_ACCESS_CLOSED && !['youtube-plan', 'card-publishing', 'instagram-dm', 'homepage-prompt', 'fm-report', 'first-report', 'agentic-practice'].includes(course);
 }
 

@@ -1,4 +1,4 @@
-import {koreaClassDate,STUDENT_ACCESS_CLOSED,studentEntryClosed,CLASSROOM_CLOSED_MESSAGE} from './classroom/access-state.js';
+import {abcCourses,abcDay,koreaClassDate,STUDENT_ACCESS_CLOSED,studentEntryClosed,CLASSROOM_CLOSED_MESSAGE} from './classroom/access-state.js';
 export const config={matcher:['/classroom/:path*']};
 export default async function middleware(req){
  const url=new URL(req.url);
@@ -13,6 +13,17 @@ export default async function middleware(req){
    if(await crypto.subtle.verify('HMAC',key,Uint8Array.from(instructor[2].match(/../g),part=>parseInt(part,16)),enc.encode('instructor-setup:'+instructor[1])))return;
   }
  }
+ if(setup && url.pathname!=='/classroom/common-setup-v1.bin' && koreaClassDate()===abcDay){
+  for(const course of abcCourses){
+   const value=(req.headers.get('cookie')||'').split(/;\s*/).find(v=>v.startsWith('__Secure-bcc-lesson-'+course+'='))?.split('=')[1];
+   if(!/^[a-f0-9]{64}$/.test(value||'') || !process.env.SUPABASE_SERVICE_ROLE_KEY)continue;
+   const enc=new TextEncoder();
+   const key=await crypto.subtle.importKey('raw',enc.encode(process.env.SUPABASE_SERVICE_ROLE_KEY),{name:'HMAC',hash:'SHA-256'},false,['verify']);
+   if(await crypto.subtle.verify('HMAC',key,Uint8Array.from(value.match(/../g),v=>parseInt(v,16)),enc.encode('google-lesson:'+course+':'+abcDay)))return;
+  }
+  if(['/classroom/setup','/classroom/setup/','/classroom/setup/index.html'].includes(url.pathname))return Response.redirect(new URL('/classroom/setup-entry.html',url),302);
+  return new Response(null,{status:403});
+ }
  if(STUDENT_ACCESS_CLOSED && (instructorOnly || (studentAsset && studentEntryClosed(/^(.+)-lesson-v1$/.exec(studentAsset[1])?.[1]))))return new Response(CLASSROOM_CLOSED_MESSAGE,{status:410,headers:{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'private, no-store'}});
  if(studentAsset){
   const course=/^([a-z-]+)-lesson-v1$/.exec(studentAsset[1])?.[1];
@@ -20,7 +31,7 @@ export default async function middleware(req){
   if(signature && /^[a-f0-9]{64}$/.test(signature) && process.env.SUPABASE_SERVICE_ROLE_KEY){
    const enc=new TextEncoder();
    const key=await crypto.subtle.importKey('raw',enc.encode(process.env.SUPABASE_SERVICE_ROLE_KEY),{name:'HMAC',hash:'SHA-256'},false,['verify']);
-   if(await crypto.subtle.verify('HMAC',key,Uint8Array.from(signature.match(/../g),p=>parseInt(p,16)),enc.encode('student-lesson:'+course+':'+koreaClassDate())))return;
+   if(await crypto.subtle.verify('HMAC',key,Uint8Array.from(signature.match(/../g),p=>parseInt(p,16)),enc.encode((abcCourses.includes(course)?'google-lesson:':'student-lesson:')+course+':'+koreaClassDate())))return;
   }
   return new Response(null,{status:403,headers:{'Cache-Control':'private, no-store'}});
  }

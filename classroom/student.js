@@ -1,4 +1,4 @@
-import {koreaClassDate,studentEntryClosed,CLASSROOM_CLOSED_MESSAGE} from './access-state.js';
+import {abcCourses,koreaClassDate,studentEntryClosed,CLASSROOM_CLOSED_MESSAGE} from './access-state.js';
 let authClient;
 function account(){
   return authClient ??= (async()=>{
@@ -19,6 +19,7 @@ if(studentEntryClosed(form.dataset.course)){
 }
 
 const course=form.dataset.course;
+const abc=abcCourses.includes(course);
 const recordName='bcc_classroom_'+course.replaceAll('-','_');
 let saved;
 try { saved=JSON.parse(localStorage.getItem(recordName)); } catch {}
@@ -37,6 +38,7 @@ function showResume(){
   if(saved) start.textContent='오늘 수업 다시 열기';
 }
 showResume();
+if(abc){google.hidden=true;start.textContent=saved?'Google 계정으로 다시 입장':'코드 확인 후 Google로 입장';hint.textContent='오늘 수업은 Google 로그인 후 모든 단계를 열 수 있습니다.';}
 const callback=sessionStorage.getItem('bcc-classroom-return')===location.pathname &&
   sessionStorage.getItem('bcc-classroom-course')===course && new URLSearchParams(location.search).get('code');
 form.addEventListener('submit', async event => {
@@ -67,23 +69,8 @@ form.addEventListener('submit', async event => {
       code.value = '';
       return;
     }
-    let client,user;
-    const abc=['fm-report','first-report','agentic-practice'].includes(course);
-    if(abc && !callback){
-      client=await account();
-      const session=(await client.auth.getSession()).data.session;
-      if(session){
-        const check=await fetch('/api/claude101-suite?fn=abc-pace',{method:'POST',cache:'no-store',headers:{Authorization:'Bearer '+session.access_token,'Content-Type':'application/json'},body:JSON.stringify({action:'preview',course})});
-        if(check.ok){
-          const {key}=await check.json();
-          const {readLesson}=await import('./read-lesson.js');
-          const html=await readLesson(key,form.dataset.bundle);
-          location.assign(URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'})));
-          return;
-        }
-      }
-    }
-    const useGoogle=event.submitter===google;
+    let client,user,token;
+    const useGoogle=abc || event.submitter===google;
     if(!useGoogle && document.cookie.includes('bcc-session-key=')){
       client=await account();
       user=(await client.auth.getSession()).data.session?.user;
@@ -98,7 +85,7 @@ form.addEventListener('submit', async event => {
         if(result.error) throw result.error;
       }
       const session=(await client.auth.getSession()).data.session;
-      user=session?.user;
+      user=session?.user; token=session?.access_token;
       if(user && !code.value && !saved){
         const remote=user.user_metadata?.[recordName];
         if(remote?.day===koreaClassDate()) saved=remote;
@@ -115,7 +102,7 @@ form.addEventListener('submit', async event => {
     const response = await fetch('/api/claude101-suite?fn=classroom-entry', {
       method: 'POST',
       cache: 'no-store',
-      headers: {'Content-Type': 'application/json'},
+      headers: {'Content-Type': 'application/json',...(abc && token?{Authorization:'Bearer '+token}:{})},
       body: JSON.stringify(code.value ? {code:code.value,course} : {ticket:saved?.ticket,course})
     });
     if(response.status===410){status.textContent=CLASSROOM_CLOSED_MESSAGE;return;}
@@ -127,10 +114,15 @@ form.addEventListener('submit', async event => {
       return;
     }
     if (!response.ok) throw new Error();
-    const {key,ticket,day} = await response.json();
+    const {key,ticket,day,loginRequired} = await response.json();
     saved={ticket,day};
     try {localStorage.setItem(recordName,JSON.stringify(saved));} catch {}
     showResume();
+    if(loginRequired){await signIn();return;}
+    const guide=sessionStorage.getItem('bcc-abc-guide');
+    if(abc && /^#(antigravity|codex|claude)-(windows|mac)\/\d+$/.test(guide)){
+      sessionStorage.removeItem('bcc-abc-guide');location.replace('/classroom/setup/'+guide);return;
+    }
     if(useGoogle || user){
       if(!user){await signIn();return;}
       const result=await client.auth.updateUser({data:{[recordName]:saved}});
@@ -170,4 +162,7 @@ form.addEventListener('submit', async event => {
   }
 });
 if(callback) form.requestSubmit(google);
+else if(abc && sessionStorage.getItem('bcc-guide-code')?.slice(-1).toLowerCase()==='abc'[abcCourses.indexOf(course)]){
+  code.value=sessionStorage.getItem('bcc-guide-code');sessionStorage.removeItem('bcc-guide-code');form.scrollIntoView();form.requestSubmit(start);
+}
 });
