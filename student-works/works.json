@@ -1,5 +1,77 @@
 [
   {
+    "id": "goseong-festival",
+    "title": "성내지구 마을꿈터 페스타",
+    "category": "기획서·슬라이드",
+    "course": "고성군 도시재생센터 · 성내지구 교육생 기획안",
+    "description": "마을 공간을 중심으로 주민과 청년이 참여하는 축제를 기획했습니다.",
+    "images": [
+      {
+        "src": "/assets/results/goseong-festival.jpg",
+        "alt": "성내지구 마을꿈터 페스타 교육생 기획안 표지"
+      }
+    ],
+    "download": {
+      "src": "/assets/results/goseong-festival.pdf",
+      "label": "기획안 PDF 다운로드 (4쪽)"
+    },
+    "featured": false
+  },
+  {
+    "id": "goseong-alleys",
+    "title": "여기는 성내 골목 뽐뿌!",
+    "category": "기획서·슬라이드",
+    "course": "고성군 도시재생센터 · 성내지구 교육생 기획안",
+    "description": "골목과 가게의 변화, 주민들의 이야기를 여섯 장면으로 구성했습니다.",
+    "images": [
+      {
+        "src": "/assets/results/goseong-alleys.jpg",
+        "alt": "여기는 성내 골목 뽐뿌! 교육생 기획안 표지"
+      }
+    ],
+    "download": {
+      "src": "/assets/results/goseong-alleys.pdf",
+      "label": "기획안 PDF 다운로드 (4쪽)"
+    },
+    "featured": false
+  },
+  {
+    "id": "goseong-history",
+    "title": "고성왜성 역사탐방",
+    "category": "기획서·슬라이드",
+    "course": "고성군 도시재생센터 · 성내지구 교육생 기획안",
+    "description": "성내지구에서 고성왜성까지 이어지는 역사 탐방 콘텐츠를 기획했습니다.",
+    "images": [
+      {
+        "src": "/assets/results/goseong-history.jpg",
+        "alt": "고성왜성 역사탐방 교육생 기획안 표지"
+      }
+    ],
+    "download": {
+      "src": "/assets/results/goseong-history.pdf",
+      "label": "기획안 PDF 다운로드 (4쪽)"
+    },
+    "featured": false
+  },
+  {
+    "id": "goseong-market",
+    "title": "고성본전비빔우동",
+    "category": "기획서·슬라이드",
+    "course": "고성군 도시재생센터 · 성내지구 교육생 기획안",
+    "description": "옛 장날의 기억과 오늘의 지역 음식을 연결하는 이야기로 구성했습니다.",
+    "images": [
+      {
+        "src": "/assets/results/goseong-market.jpg",
+        "alt": "고성본전비빔우동 교육생 기획안 표지"
+      }
+    ],
+    "download": {
+      "src": "/assets/results/goseong-market.pdf",
+      "label": "기획안 PDF 다운로드 (4쪽)"
+    },
+    "featured": false
+  },
+  {
     "id": "hug-homepage",
     "title": "HUG 안심중개 홈페이지",
     "category": "홈페이지",
