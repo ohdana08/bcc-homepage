@@ -602,6 +602,7 @@
     message('');
     if (!edit) track('submit_attempt');
     let currentPayload = payload();
+    if (!edit && window.BCCLectureEntry) currentPayload.entry = window.BCCLectureEntry;
     let accepted = false;
     try {
       const identifiers = edit || identity();
