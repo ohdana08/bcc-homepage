@@ -55,7 +55,7 @@ const lessons = {
     [
       "Claude에 로그인하기",
       "<p>앱을 열고 Claude Code를 사용할 수 있는 구독 계정으로 로그인하세요.</p><p class=\"check\"><b>완료 확인</b><br>Claude 앱의 사이드바에서 Code를 선택할 수 있습니다.</p>",
-      "<a class=\"action\" href=\"https://code.claude.com/docs/ko/desktop-quickstart\" target=\"_blank\" rel=\"noopener\">Claude 공식 시작 안내 ↗</a>"
+      "<a class=\"action\" href=\"https://code.claude.com/docs/ko/desktop-quickstart\" target=\"_blank\" rel=\"noopener\">Claude 공식 시작 안내 ↗</a><figure><img loading=\"lazy\" style=\"width:100%;height:auto;display:block\" src=\"images/code.png\" alt=\"로그인 완료 화면 예시 · Mac 앱에서 빨간 테두리의 Code 탭을 확인하세요.\"><figcaption>로그인 완료 화면 예시 · Mac 앱에서 빨간 테두리의 Code 탭을 확인하세요.</figcaption></figure>"
     ],
     [
       "실습 폴더 만들기",
@@ -181,22 +181,22 @@ const lessons = {
     [
       "Claude 다운로드하기",
       "<p>공식 다운로드 페이지를 열어 macOS용 Claude를 받으세요.<a class=\"action\" href=\"https://claude.ai/download\" target=\"_blank\" rel=\"noopener\">Claude 다운로드 열기 ↗</a></p><p class=\"check\"><b>완료 확인</b><br>Claude 설치 파일이 다운로드됩니다.</p>",
-      ""
+      "<figure><img loading=\"lazy\" style=\"width:100%;height:auto;display:block\" src=\"images/download-mac.png\" alt=\"공식 다운로드 페이지에서 macOS용 다운로드를 누르세요.\"><figcaption>공식 다운로드 페이지에서 macOS용 다운로드를 누르세요.</figcaption></figure>"
     ],
     [
       "Claude 설치하기",
       "<p>다운로드한 디스크 이미지를 열고 Claude 아이콘을 응용 프로그램 폴더로 끌어 놓으세요.</p><p class=\"check\"><b>완료 확인</b><br>응용 프로그램 폴더에서 Claude을 열 수 있습니다.</p>",
-      ""
+      "<figure><img loading=\"lazy\" style=\"width:100%;height:auto;display:block\" src=\"images/mac-install.png\" alt=\"설치 디스크에서 왼쪽 Claude.app을 빨간 테두리의 Applications로 끌어 놓으세요.\"><figcaption>설치 디스크에서 왼쪽 Claude.app을 빨간 테두리의 Applications로 끌어 놓으세요.</figcaption></figure>"
     ],
     [
       "Claude에 로그인하기",
       "<p>앱을 열고 Claude Code를 사용할 수 있는 구독 계정으로 로그인하세요.</p><p class=\"check\"><b>완료 확인</b><br>Claude 앱의 사이드바에서 Code를 선택할 수 있습니다.</p>",
-      "<a class=\"action\" href=\"https://code.claude.com/docs/ko/desktop-quickstart\" target=\"_blank\" rel=\"noopener\">Claude 공식 시작 안내 ↗</a>"
+      "<a class=\"action\" href=\"https://code.claude.com/docs/ko/desktop-quickstart\" target=\"_blank\" rel=\"noopener\">Claude 공식 시작 안내 ↗</a><figure><img loading=\"lazy\" style=\"width:100%;height:auto;display:block\" src=\"images/code.png\" alt=\"로그인 완료 화면 예시 · Mac 앱에서 빨간 테두리의 Code 탭을 확인하세요.\"><figcaption>로그인 완료 화면 예시 · Mac 앱에서 빨간 테두리의 Code 탭을 확인하세요.</figcaption></figure>"
     ],
     [
       "실습 폴더 만들기",
       "<p>Finder에서 다운로드를 열고 <b>Shift + Command + N</b>을 누르세요. 새 폴더 이름을 <b>shorts-editor</b>으로 입력하고 Enter를 누르세요.</p><p class=\"check\"><b>완료 확인</b><br>다운로드 안에 shorts-editor 폴더가 보입니다.</p>",
-      ""
+      "<figure><img loading=\"lazy\" style=\"width:100%;height:auto;display:block\" src=\"images/mac-folder.png\" alt=\"Finder의 폴더 생성 결과 예시 · shorts-editor라는 이름이 보입니다.\"><figcaption>Finder의 폴더 생성 결과 예시 · shorts-editor라는 이름이 보입니다.</figcaption></figure>"
     ],
     [
       "Code 탭 누르기",

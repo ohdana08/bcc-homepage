@@ -25,9 +25,11 @@ const environmentChecks = [
   ['테스트 자동 실행 여부 확인하기', '코드를 만드는 프로젝트에서 사용하세요. 문서 작업이라면 여기서 마쳐도 됩니다.', '프로젝트에 등록된 테스트 명령과 Claude Code 훅 설정만 확인해 줘. 테스트가 있는지, 어떤 동작 뒤 자동으로 실행되도록 연결됐는지 따로 설명해 줘. 명령을 실행하거나 훅을 추가하지 마. 연결이 없으면 수동 확인이 필요한 항목을 알려 줘.', '테스트 명령이 있는지와 자동 실행 연결 여부를 따로 확인하면 완료예요.']
 ];
 for (const os of ['windows', 'mac']) {
-  lessons['environment-' + os] = environmentChecks.map(([title, instruction, prompt, done]) => [
-    title, '<p>' + instruction + '</p><p class="check">' + done + '</p>',
-    '<div class="prompt"><div class="head"><h2>Claude Code에 붙여넣기</h2><button class="cp" data-copy>복사</button></div><pre style="white-space:pre-wrap">' + prompt + '</pre><output role="status"></output></div>'
+  lessons['environment-' + os] = environmentChecks.map(([title, instruction, prompt, done], index) => [
+    title, '<p>' + instruction + '</p><p class="check">' + done + '</p>' +
+    '<figure><img src="images/action-' + (index+1) + '.png" alt="복사 버튼 위치"><figcaption>빨간 테두리의 복사 버튼을 누르세요.</figcaption></figure>',
+    '<div class="prompt"><div class="head"><h2>Claude Code에 붙여넣기</h2><button class="cp" data-copy>복사</button></div><pre style="white-space:pre-wrap">' + prompt + '</pre><output role="status"></output></div>' +
+    '<figure><img src="images/result-' + (index+1) + '.png" alt="실제 점검 결과 예시"><figcaption>연습 폴더에서 Claude Code로 점검한 응답을 텍스트로 열어 본 화면입니다. 내 폴더의 결과와 비교하세요.</figcaption></figure>'
   ]);
 }
 function show(){
