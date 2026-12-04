@@ -1,6 +1,6 @@
 (() => {
   const header = document.querySelector('.entry-header');
-  const hero = document.querySelector('.entry-hero');
+  const hero = document.querySelector('.entry-hero, .rn-hero');
   if (!header || !hero) return;
 
   function closeMenus(event) {
