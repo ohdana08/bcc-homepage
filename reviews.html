@@ -63,7 +63,9 @@
     const emailImages = Array.from({length: 8}, (_, index) => ({
       src: 'assets/reviews-public-final/goseong-ai/review-' + String(index + 1).padStart(2, '0') + '.png'
     }));
+    const newEmailImages = Array.from({length: 9}, (_, index) => ({src: 'assets/reviews-public-final/goseong-ai-dec03/email-' + String(index + 1).padStart(2, '0') + '.png'}));
     const data = [
+      {center: '고성군 도시재생지원센터 · AI 홍보 콘텐츠 제작', imageCount: newEmailImages.length, schedules: [{title: '2026.12.03 · 이메일 본문 이미지 (중복 제외)', images: newEmailImages}]},
       {center: courseTitle, imageCount: emailImages.length, schedules: [{title: '이메일 후기', images: emailImages}]},
       ...(window.REVIEWS_DATA || [])
     ];
@@ -84,7 +86,7 @@
     function showCenter(name) {
       const item = data.find(row => row.center === name); if (!item) return;
       document.querySelectorAll('.center-card').forEach(card => card.classList.toggle('active', card.dataset.center === name));
-      gallery.classList.toggle('email-gallery', name === courseTitle);
+      gallery.classList.toggle('email-gallery', name === courseTitle || name === '고성군 도시재생지원센터 · AI 홍보 콘텐츠 제작');
       gallery.innerHTML = `<div class="gallery-head"><h2>${escapeHtml(item.center)}</h2><span>${item.imageCount}개 후기</span></div>` + item.schedules.map(schedule => `<article class="schedule"><h3>${escapeHtml(schedule.title)} <small>(${schedule.images.length})</small></h3><div class="schedule-grid">${schedule.images.map(image => `<button class="photo" type="button" data-src="${image.src}" aria-label="${escapeHtml(item.center)} 후기 확대"><img src="${image.src}" alt="${escapeHtml(item.center)} ${escapeHtml(schedule.title)} 강의 후기" loading="lazy"></button>`).join('')}</div></article>`).join('');
       gallery.scrollIntoView({behavior:'smooth', block:'start'});
     }

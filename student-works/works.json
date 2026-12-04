@@ -1,5 +1,141 @@
 [
   {
+    "id": "goseong-health-cardnews",
+    "title": "건강어울림실 카드뉴스 7장",
+    "description": "주민에게 필요한 건강어울림실의 메시지를 일곱 장의 카드뉴스로 구성했습니다.",
+    "category": "홍보 콘텐츠",
+    "course": "고성군 도시재생지원센터 · AI 홍보 콘텐츠 제작 · 2026.12.03",
+    "images": [
+      {
+        "src": "/assets/results/goseong-health-cardnews-01.png",
+        "alt": "건강어울림실 카드뉴스 7장 1쪽"
+      },
+      {
+        "src": "/assets/results/goseong-health-cardnews-02.png",
+        "alt": "건강어울림실 카드뉴스 7장 2쪽"
+      },
+      {
+        "src": "/assets/results/goseong-health-cardnews-03.png",
+        "alt": "건강어울림실 카드뉴스 7장 3쪽"
+      },
+      {
+        "src": "/assets/results/goseong-health-cardnews-04.png",
+        "alt": "건강어울림실 카드뉴스 7장 4쪽"
+      },
+      {
+        "src": "/assets/results/goseong-health-cardnews-05.png",
+        "alt": "건강어울림실 카드뉴스 7장 5쪽"
+      },
+      {
+        "src": "/assets/results/goseong-health-cardnews-06.png",
+        "alt": "건강어울림실 카드뉴스 7장 6쪽"
+      },
+      {
+        "src": "/assets/results/goseong-health-cardnews-07.png",
+        "alt": "건강어울림실 카드뉴스 7장 7쪽"
+      }
+    ],
+    "featured": false
+  },
+  {
+    "id": "goseong-health-poster",
+    "title": "마을꿈터 건강어울림실 홍보 포스터",
+    "description": "수업에서 배운 역발상 기획을 활용해 건강어울림실을 소개했습니다.",
+    "category": "홍보 콘텐츠",
+    "course": "고성군 도시재생지원센터 · AI 홍보 콘텐츠 제작 · 2026.12.03",
+    "images": [
+      {
+        "src": "/assets/results/goseong-health-poster.png",
+        "alt": "마을꿈터 건강어울림실 홍보 포스터"
+      }
+    ],
+    "featured": false
+  },
+  {
+    "id": "goseong-ai-startup",
+    "title": "커피 대신 AI 창업 한마당",
+    "description": "고성군 도시재생지원센터를 소개하는 AI 홍보 콘텐츠입니다.",
+    "category": "홍보 콘텐츠",
+    "course": "고성군 도시재생지원센터 · AI 홍보 콘텐츠 제작 · 2026.12.03",
+    "images": [
+      {
+        "src": "/assets/results/goseong-ai-startup.png",
+        "alt": "커피 대신 AI 창업 한마당"
+      }
+    ],
+    "featured": false
+  },
+  {
+    "id": "goseong-zipper",
+    "title": "고성 골목을 여는 마을꿈터",
+    "description": "골목에 거대한 지퍼를 달아 마을꿈터를 펼쳐 보이는 발상을 표현했습니다.",
+    "category": "홍보 콘텐츠",
+    "course": "고성군 도시재생지원센터 · AI 홍보 콘텐츠 제작 · 2026.12.03",
+    "images": [
+      {
+        "src": "/assets/results/goseong-zipper.png",
+        "alt": "고성 골목을 여는 마을꿈터"
+      }
+    ],
+    "featured": false
+  },
+  {
+    "id": "goseong-gps",
+    "title": "성내지구 공룡 GPS 챌린지",
+    "description": "익숙한 골목을 공룡 모양의 GPS 챌린지로 새롭게 소개했습니다.",
+    "category": "홍보 콘텐츠",
+    "course": "고성군 도시재생지원센터 · AI 홍보 콘텐츠 제작 · 2026.12.03",
+    "images": [
+      {
+        "src": "/assets/results/goseong-gps.png",
+        "alt": "성내지구 공룡 GPS 챌린지"
+      }
+    ],
+    "featured": false
+  },
+  {
+    "id": "goseong-red-carpet",
+    "title": "고성 골목의 주인공들",
+    "description": "오래된 가게의 저울과 주전자를 영화제의 주인공처럼 표현했습니다.",
+    "category": "홍보 콘텐츠",
+    "course": "고성군 도시재생지원센터 · AI 홍보 콘텐츠 제작 · 2026.12.03",
+    "images": [
+      {
+        "src": "/assets/results/goseong-red-carpet.png",
+        "alt": "고성 골목의 주인공들"
+      }
+    ],
+    "featured": false
+  },
+  {
+    "id": "goseong-space",
+    "title": "우주보다 가까운 행복, 마을꿈터",
+    "description": "우주비행사와 할머니의 만남으로 마을꿈터를 소개했습니다.",
+    "category": "홍보 콘텐츠",
+    "course": "고성군 도시재생지원센터 · AI 홍보 콘텐츠 제작 · 2026.12.03",
+    "images": [
+      {
+        "src": "/assets/results/goseong-space.png",
+        "alt": "우주보다 가까운 행복, 마을꿈터"
+      }
+    ],
+    "featured": false
+  },
+  {
+    "id": "goseong-magic",
+    "title": "마법처럼 펼쳐지는 마을꿈터",
+    "description": "마법사와 마을꿈터를 연결해 지역 공간의 이야기를 담았습니다.",
+    "category": "홍보 콘텐츠",
+    "course": "고성군 도시재생지원센터 · AI 홍보 콘텐츠 제작 · 2026.12.03",
+    "images": [
+      {
+        "src": "/assets/results/goseong-magic.png",
+        "alt": "마법처럼 펼쳐지는 마을꿈터"
+      }
+    ],
+    "featured": false
+  },
+  {
     "id": "goseong-festival",
     "title": "성내지구 마을꿈터 페스타",
     "category": "기획서·슬라이드",
