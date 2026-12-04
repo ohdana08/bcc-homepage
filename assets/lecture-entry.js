@@ -1,5 +1,18 @@
-// Keep only coarse channel and public page labels. Never persist a URL or identifier.
+// Store category labels and validated public Naver post references only.
 (() => {
+  function naverPost(value) {
+    try {
+      const link = new URL(value);
+      if (!['blog.naver.com','m.blog.naver.com'].includes(link.hostname) || !['http:','https:'].includes(link.protocol)) return '';
+      const match = /^\/([a-z0-9_-]{2,50})\/(\d{1,20})\/?$/i.exec(link.pathname);
+      if (match) return match[1] + '/' + match[2];
+      if (!/^\/PostView\.naver$/i.test(link.pathname)) return '';
+      const id = link.searchParams.get('blogId'), number = link.searchParams.get('logNo');
+      return /^[a-z0-9_-]{2,50}$/i.test(id || '') && /^\d{1,20}$/.test(number || '') ? id + '/' + number : '';
+    } catch { return ''; }
+  }
+  window.BCCNaverPost = naverPost;
+  if (location.pathname.startsWith('/admin-')) return;
   const url = new URL(location.href);
   if (url.searchParams.get('mode') === 'edit' || /(?:^|[?&#])(key|receipt)=/i.test(url.search + url.hash)) return;
   const channels = ['네이버 검색', '네이버 블로그', '네이버 기타', '카카오톡', '구글 검색', '다음 검색', '기타 외부 사이트', '출처 확인 불가'];
@@ -21,12 +34,15 @@
   else if (from('google.com') || from('google.co.kr')) channel = 4;
   else if (from('search.daum.net')) channel = 5;
   else if (host && !internal) channel = 6;
-  let code = channel + '.' + landing;
+  const tagged = url.searchParams.get('bcc_post') || '';
+  const post = channel === 1 && /^[a-z0-9_-]{2,50}\/\d{1,20}$/i.test(tagged) ? tagged : (channel === 1 ? naverPost(document.referrer) : '');
+  let code = channel + '.' + landing + (post ? ':' + post : '');
   try {
-    const previous = sessionStorage.getItem(key) || (internal && document.cookie.split('; ').find(v => v.startsWith(key + '='))?.split('=')[1]);
-    if ((internal || !host) && channel === 7 && /^[0-7]\.[0-5]$/.test(previous || '')) code = previous;
+    const previous = sessionStorage.getItem(key) || ((internal || (!host && landing === 1)) && document.cookie.split('; ').find(v => v.startsWith(key + '='))?.split('=')[1]);
+    if ((internal || !host) && channel === 7 && /^[0-7]\.[0-5](?::[a-z0-9_-]{2,50}\/\d{1,20})?$/i.test(previous || '')) code = previous;
     sessionStorage.setItem(key, code);
     document.cookie = key + '=' + code + '; Path=/; Max-Age=1800; SameSite=Lax; Secure';
   } catch {}
   window.BCCLectureEntry = { channel: channels[Number(code[0])], landing: pages[Number(code[2])] };
+  if (code.startsWith('1.') && code.includes(':')) window.BCCLectureEntry.blogPost = code.split(':')[1];
 })();
