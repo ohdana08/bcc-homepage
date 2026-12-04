@@ -89,7 +89,7 @@ const lessons = {
     ],
     [
       "실습용 작업 공간 신뢰하기",
-      "<p>표시된 경로의 마지막이 <b>shorts-editor</b>인지 확인하고 <b>작업 공간 신뢰</b>를 누르세요.</p><p class=\"check\"><b>완료 확인</b><br>입력칸 아래 폴더 이름이 shorts-editor로 바뀝니다.</p>",
+      "<p>표시된 경로의 마지막이 <b>shorts-editor</b>인지 확인하고 <b>작업 공간 신뢰</b>를 누르세요.</p><p class=\"check\"><b>완료 확인</b><br>입력칸 아래 폴더 이름이 shorts-editor로 바뀝니다.</p><p>설치를 마쳤어요. 내 업무를 정리하려면 별도 도구를 여세요.</p><a class=\"action\" href=\"/tools/project-instruction/\" target=\"_blank\" rel=\"noopener\">AI 업무지시서 열기 ↗</a><p>선택 실습 · 프로젝트의 지시와 권한을 확인하고 싶을 때 여세요.</p><a class=\"action\" href=\"#environment-windows/1\">작업 환경 점검하기</a>",
       "<figure><img style=\"width:100%;display:block\" alt=\"이 폴더에 편집기 파일을 만들 수 있도록 허용합니다.\" src=\"images/trust.png\"><figcaption>Mac 화면 예시 · 이 폴더에 편집기 파일을 만들 수 있도록 허용합니다.</figcaption></figure>"
     ]
   ],
@@ -225,7 +225,7 @@ const lessons = {
     ],
     [
       "실습용 작업 공간 신뢰하기",
-      "<p>표시된 경로의 마지막이 <b>shorts-editor</b>인지 확인하고 <b>작업 공간 신뢰</b>를 누르세요.</p><p class=\"check\"><b>완료 확인</b><br>입력칸 아래 폴더 이름이 shorts-editor로 바뀝니다.</p>",
+      "<p>표시된 경로의 마지막이 <b>shorts-editor</b>인지 확인하고 <b>작업 공간 신뢰</b>를 누르세요.</p><p class=\"check\"><b>완료 확인</b><br>입력칸 아래 폴더 이름이 shorts-editor로 바뀝니다.</p><p>설치를 마쳤어요. 내 업무를 정리하려면 별도 도구를 여세요.</p><a class=\"action\" href=\"/tools/project-instruction/\" target=\"_blank\" rel=\"noopener\">AI 업무지시서 열기 ↗</a><p>선택 실습 · 프로젝트의 지시와 권한을 확인하고 싶을 때 여세요.</p><a class=\"action\" href=\"#environment-mac/1\">작업 환경 점검하기</a>",
       "<figure><img style=\"width:100%;display:block\" alt=\"이 폴더에 편집기 파일을 만들 수 있도록 허용합니다.\" src=\"images/trust.png\"><figcaption>이 폴더에 편집기 파일을 만들 수 있도록 허용합니다.</figcaption></figure>"
     ]
   ],

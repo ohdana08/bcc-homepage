@@ -193,6 +193,7 @@
           <button class="secondary-button" id="copy-button" type="button">내용 복사</button>
           <button class="secondary-button" id="review-after-result" type="button">이전 답변 수정</button>
         </div>
+        <p><strong>어떤 결과를 원하세요?</strong> 한 번 맡길 일은 업무지시서만 보내도 돼요. 팀원이 같은 화면에서 입력하고 결과를 받는 도구가 필요하면 아래 제작 시작 문장을 사용하세요. 내 기준과 수정 습관을 다음 작업에도 적용하려면 ‘이 업무를 Claude Code 스킬로 만들기’를 여세요.</p>
         <div class="build-handoff">
           <label for="build-start-prompt">AI에게 보낼 제작 시작 문장</label>
           <textarea id="build-start-prompt" rows="6" readonly spellcheck="false" aria-describedby="build-start-help"></textarea>
@@ -200,6 +201,7 @@
           <p id="build-start-status" class="handoff-status" role="status" aria-live="polite"></p>
           <p id="build-start-help">업무지시서를 전달한 뒤 이 문장도 보내주세요. AI가 읽은 문서와 만들 결과를 확인하면 제작을 시작할 수 있어요.</p>
         </div>
+        <details class="build-handoff" id="skill-practice"><summary><strong>이 업무를 Claude Code 스킬로 만들기</strong></summary><nav aria-label="스킬 실습 목차"><label>목차 <select id="skill-step"><option value="0">1. 업무지시서로 인터뷰 이어가기</option><option value="1">2. 내 기준을 스킬로 저장하기</option><option value="2">3. 첫 자료로 초안 만들기</option><option value="3">4. 내가 고친 결과를 스킬에 반영하기</option><option value="4">5. 다른 자료로 다시 확인하기</option></select></label></nav><section data-skill-page ><p>1 / 5</p><h3>업무지시서로 인터뷰 이어가기</h3><p>받은 AI_업무지시서.md를 PC의 업무 폴더에 넣고 Claude Code에서 그 폴더를 여세요. 파일을 옮기기 어렵다면 위의 ‘내용 복사’로 지시서를 첫 메시지에 붙여 넣으세요.</p><p data-prompt>AI_업무지시서.md(또는 내가 붙인 업무지시서)를 읽어 줘. 이미 적은 답은 그대로 사용해. 반복할 업무의 순서, 참고할 양식, 좋은 결과의 기준, 내가 자주 고치는 점 중 빠진 것만 한 번에 하나씩 물어봐. 답이 충분하면 추가 질문 없이 입력 자료·작업 순서·완료 기준을 요약해서 내 확인을 기다려.</p><button type="button" class="secondary-button" data-copy-skill>프롬프트 복사</button><p>내가 이미 답한 내용을 포함한 업무 요약이 나오면 확인하세요.</p></section><section data-skill-page hidden><p>2 / 5</p><h3>내 기준을 스킬로 저장하기</h3><p>요약을 확인한 뒤, 평소 쓰는 양식이나 잘된 예시가 있으면 같은 폴더에 넣으세요.</p><p data-prompt>확인한 업무 요약을 이 프로젝트의 .claude/skills/my-work/SKILL.md에 저장해 줘. 이름은 my-work로 하고, 언제 쓰는지와 필요한 자료, 작업 순서, 제출 전 검사 기준을 적어 줘. 내가 제공한 양식이나 예시가 있으면 참조해. 같은 이름의 스킬이 있으면 변경할 부분을 먼저 보여 주고 내 확인을 받아. 저장한 경로와 적용 기준을 보여 줘.</p><button type="button" class="secondary-button" data-copy-skill>프롬프트 복사</button><p>SKILL.md에 내가 정한 기준이 들어 있는지 읽어 보세요.</p></section><section data-skill-page hidden><p>3 / 5</p><h3>첫 자료로 초안 만들기</h3><p>업무에 쓰는 자료 한 건을 폴더에 넣고 아래 대괄호를 실제 파일 이름으로 바꾸세요.</p><p data-prompt>이 프로젝트의 my-work 스킬을 적용해서 [첫 자료 파일명]으로 결과물을 만들어 줘. 입력 원본은 보존하고 새 파일 이름에 초안을 표시해. 스킬의 기준으로 검사한 뒤 결과 파일 경로와 확인이 필요한 부분을 알려 줘.</p><button type="button" class="secondary-button" data-copy-skill>프롬프트 복사</button><p>초안을 열고 내가 평소 손보는 부분을 찾아보세요.</p></section><section data-skill-page hidden><p>4 / 5</p><h3>내가 고친 결과를 스킬에 반영하기</h3><p>초안의 사본을 만들어 직접 고친 뒤 저장하세요. 아래 두 파일명을 바꿔 보내세요.</p><p data-prompt>[초안 파일명]과 [내가 고친 파일명]을 비교해 줘. 이번 자료에만 해당하는 수정과 다음에도 적용할 규칙 후보를 나눠 보여 줘. 내가 고른 규칙만 기존 my-work의 SKILL.md에 반영하고 무엇이 바뀌었는지 알려 줘.</p><button type="button" class="secondary-button" data-copy-skill>프롬프트 복사</button><p>Claude가 제안하면 저장할 규칙을 골라 답하고, 바뀐 문장을 확인하세요.</p></section><section data-skill-page hidden><p>5 / 5</p><h3>다른 자료로 다시 확인하기</h3><p>내용이 다른 두 번째 자료를 넣고 새 대화를 여세요. 같은 프로젝트에서 아래 파일명만 바꿔 보내세요.</p><p data-prompt>업데이트된 my-work 스킬로 [두 번째 자료 파일명]만 사용해 새 결과 파일을 만들어 줘. 첫 자료의 이름이나 수치가 섞였는지 검사해. 지난번에 추가한 규칙마다 이번 결과의 어느 부분에 반영됐는지 보여 줘. 충족하지 못한 기준이 있으면 표시해.</p><button type="button" class="secondary-button" data-copy-skill>프롬프트 복사</button><p>두 번째 결과를 열어 내가 고친 기준이 첫 초안부터 반영됐는지 확인하면 완료예요.</p></section><p role="status" id="skill-status"></p><button type="button" class="secondary-button" id="skill-prev" disabled>이전</button> <button type="button" class="primary-button" id="skill-next">다음</button></details>
         <details class="handoff-help">
           <summary>파일 전달이나 제작 시작이 어렵다면</summary>
           <p>사용할 AI의 설치·로그인을 먼저 마쳐주세요. 새 작업용 폴더를 열고 받은 MD 파일을 넣은 뒤 파일 이름으로 읽어 달라고 하세요. 파일 첨부를 지원하는 화면에서는 직접 첨부해도 됩니다.</p>
@@ -299,5 +301,6 @@
 
   <footer><span>© 2026 BCC 비즈니스커리어컨설팅 · <a href="../../privacy.html#project-instruction">개인정보 안내</a></span><a href="/work-tools/">업무·교육 도구로 돌아가기</a></footer>
   <script type="module" src="./app.js"></script>
+<script src="skill-practice.js" defer></script>
 </body>
 </html>

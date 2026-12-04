@@ -386,3 +386,10 @@ button:disabled { cursor: not-allowed; opacity: .55; }
   .classroom-computer-note { border: 1px solid #777; background: white; }
   .classroom-invite, .classroom-computer-note { break-inside: avoid; }
 }
+
+#skill-practice summary { cursor: pointer; font-weight: 700; }
+#skill-practice nav { margin-top: 1rem; }
+#skill-step { max-width: 100%; }
+#skill-practice [data-prompt] { padding: 1rem; background: white; color: var(--ink); border-radius: 10px; }
+#skill-practice [data-copy-skill] { background: #ffe071; color: #221d12; }
+#skill-next { background: #e6dbff; color: #241738; }

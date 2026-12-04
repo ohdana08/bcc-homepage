@@ -19,6 +19,17 @@ Object.keys(guides['video-mac']).forEach((name, index) => {
   row.innerHTML = '<h2>'+name+'</h2><a href="#video-windows/'+step+'">Windows</a><a href="#video-mac/'+step+'">Mac</a>';
   choose.append(row);
 });
+const environmentChecks = [
+  ['프로젝트 지시 확인하기', '프로젝트 폴더를 연 Claude Code 대화에 아래 문장을 보내세요.', '현재 프로젝트의 CLAUDE.md와 그 파일에서 참조하는 업무 지침을 확인해 줘. 적용 범위와 내가 작업 전에 알아야 할 규칙을 요약해 줘. 파일이 없으면 없다고 알려 줘. 파일을 만들거나 고치지는 마.', '지침 파일의 위치와 적용 규칙 또는 지침이 없다는 답을 확인하세요.'],
+  ['파일 접근 범위 확인하기', '같은 대화에서 이 프로젝트의 파일 접근 설정을 점검하세요.', '비밀 파일이나 .env 내용은 열거나 출력하지 마. 확인 가능한 Claude Code 권한 설정에서 .env 파일 읽기 제한과 샌드박스 설정을 각각 살펴봐. 설정으로 확인한 사실과 이 환경에서 확인할 수 없는 부분을 구분해 줘. 권한이나 설정은 바꾸지 마.', '비밀 파일 읽기 제한과 샌드박스 상태가 각각 확인됐는지 살펴보세요.'],
+  ['테스트 자동 실행 여부 확인하기', '코드를 만드는 프로젝트에서 사용하세요. 문서 작업이라면 여기서 마쳐도 됩니다.', '프로젝트에 등록된 테스트 명령과 Claude Code 훅 설정만 확인해 줘. 테스트가 있는지, 어떤 동작 뒤 자동으로 실행되도록 연결됐는지 따로 설명해 줘. 명령을 실행하거나 훅을 추가하지 마. 연결이 없으면 수동 확인이 필요한 항목을 알려 줘.', '테스트 명령이 있는지와 자동 실행 연결 여부를 따로 확인하면 완료예요.']
+];
+for (const os of ['windows', 'mac']) {
+  lessons['environment-' + os] = environmentChecks.map(([title, instruction, prompt, done]) => [
+    title, '<p>' + instruction + '</p><p class="check">' + done + '</p>',
+    '<div class="prompt"><div class="head"><h2>Claude Code에 붙여넣기</h2><button class="cp" data-copy>복사</button></div><pre style="white-space:pre-wrap">' + prompt + '</pre><output role="status"></output></div>'
+  ]);
+}
 function show(){
   const [key,number] = location.hash.slice(1).split('/');
   const steps = lessons[key], active = Array.isArray(steps);
@@ -27,7 +38,7 @@ function show(){
   if(!active)return;
   const i=Math.max(1,Math.min(steps.length,Number.parseInt(number)||1));
   const [name,os]=key.split('-'),[title,body,image]=steps[i-1];
-  main.innerHTML='<section><span class="stage">'+tools[name]+' · '+(os==='mac'?'Mac':'Windows')+'</span><h1>'+title+'</h1>'+body+'</section><section>'+image+'</section>';
+  main.innerHTML='<section><span class="stage">'+(name==='environment'?'작업 환경 점검':tools[name])+' · '+(os==='mac'?'Mac':'Windows')+'</span><h1>'+title+'</h1>'+body+'</section><section>'+image+'</section>';
   get('.pos').textContent=i+' / '+steps.length;
   get('#prev').onclick=()=>location.hash=i===1?'':key+'/'+(i-1);
   get('#next').textContent=i===steps.length?'도구 선택으로':'다음 →';
