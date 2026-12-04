@@ -50,7 +50,7 @@ const lessons = {
     [
       "설치 파일 실행하기",
       "<ol><li>Chrome 오른쪽 위 다운로드 아이콘을 눌러 방금 받은 Claude 설치 파일을 찾으세요.</li><li>공식 페이지에서 방금 받은 설치 파일을 여세요.</li><li>이 앱이 디바이스를 변경하도록 허용할지 묻는 창이 뜨면 <b>확인된 게시자</b>를 보세요. <b>Anthropic, PBC</b>라고 표시되면 <b>예</b>를 눌러 설치를 계속하세요. 게시자가 다르거나 확인할 수 없으면 <b>아니요</b>를 누르고 강사에게 화면을 보여 주세요.</li></ol><p class=\"check\"><b>완료 확인</b><br>Windows 시작 메뉴에서 Claude를 검색하면 앱이 나옵니다.</p>",
-      "<aside><h2>Windows 설치 안내</h2><p>파일을 찾기 어려우면 파일 탐색기의 다운로드 폴더를 확인하세요. 회사 PC에서 설치가 차단되면 화면에 표시된 메시지를 담당자에게 보여 주세요.</p><a class=\"action\" href=\"https://code.claude.com/docs/ko/desktop-quickstart\" target=\"_blank\" rel=\"noopener\">공식 설치 안내 열기 ↗</a></aside>"
+      "<figure><img src=\"images/pdf-win-installed.png\" style=\"display:block;width:100%;max-width:360px\" alt=\"설치 완료 확인 · 시작 메뉴 검색 결과에서 Claude 앱을 확인하세요.\"><figcaption>설치 완료 확인 · 시작 메뉴 검색 결과에서 Claude 앱을 확인하세요.</figcaption></figure><aside><h2>Windows 설치 안내</h2><p>파일을 찾기 어려우면 파일 탐색기의 다운로드 폴더를 확인하세요. 회사 PC에서 설치가 차단되면 화면에 표시된 메시지를 담당자에게 보여 주세요.</p><a class=\"action\" href=\"https://code.claude.com/docs/ko/desktop-quickstart\" target=\"_blank\" rel=\"noopener\">공식 설치 안내 열기 ↗</a></aside>"
     ],
     [
       "Claude에 로그인하기",
@@ -191,7 +191,7 @@ const lessons = {
     [
       "Claude에 로그인하기",
       "<p>앱을 열고 Claude Code를 사용할 수 있는 구독 계정으로 로그인하세요.</p><p class=\"check\"><b>완료 확인</b><br>Claude 앱의 사이드바에서 Code를 선택할 수 있습니다.</p>",
-      "<a class=\"action\" href=\"https://code.claude.com/docs/ko/desktop-quickstart\" target=\"_blank\" rel=\"noopener\">Claude 공식 시작 안내 ↗</a><figure><img loading=\"lazy\" style=\"width:100%;height:auto;display:block\" src=\"images/code.png\" alt=\"로그인 완료 화면 예시 · Mac 앱에서 빨간 테두리의 Code 탭을 확인하세요.\"><figcaption>로그인 완료 화면 예시 · Mac 앱에서 빨간 테두리의 Code 탭을 확인하세요.</figcaption></figure>"
+      "<figure><img src=\"images/pdf-mac-launch.png\" style=\"display:block;width:100%;max-width:360px\" alt=\"앱 열기 · Dock에 Claude가 보이면 빨간 테두리의 아이콘을 누르세요.\"><figcaption>앱 열기 · Dock에 Claude가 보이면 빨간 테두리의 아이콘을 누르세요.</figcaption></figure><a class=\"action\" href=\"https://code.claude.com/docs/ko/desktop-quickstart\" target=\"_blank\" rel=\"noopener\">Claude 공식 시작 안내 ↗</a><figure><img loading=\"lazy\" style=\"width:100%;height:auto;display:block\" src=\"images/code.png\" alt=\"로그인 완료 화면 예시 · Mac 앱에서 빨간 테두리의 Code 탭을 확인하세요.\"><figcaption>로그인 완료 화면 예시 · Mac 앱에서 빨간 테두리의 Code 탭을 확인하세요.</figcaption></figure>"
     ],
     [
       "실습 폴더 만들기",
