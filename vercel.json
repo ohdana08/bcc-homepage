@@ -1,5 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "git": { "deploymentEnabled": { "review/lecture-ai-referrals-20261205": false } },
   "rewrites": [
     {
       "source": "/api/mentoring-admin",
