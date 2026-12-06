@@ -16,6 +16,7 @@
     .preview-link { display:inline-block; margin-top:1rem; padding:.65rem 1.2rem; border-radius:.5rem; background:#172923; color:white; text-decoration:none; font-weight:700; }
     .classroom-status { display: inline-block; background: #eaf3e8; color: #235039; padding: .2rem .65rem; border-radius: .35rem; font-size: .875rem; font-weight: 700; }
   .entry {margin-top:1.4rem}
+    [data-reels-entry] label {display:block;font-weight:700;margin:.8rem 0 .45rem}
     .entry label {display:block;font-weight:700;margin-bottom:.45rem}
     .entry-row {display:flex;flex-wrap:wrap;gap:.5rem}
     .entry-row input {min-width:0;padding:.7rem;border:1px solid #89938e;border-radius:.5rem;font:inherit}
@@ -37,6 +38,16 @@
       <a class="teacher" href="/classroom/teacher.html">강사 전용 실습실</a>
       <p>오예림 강사와 한 단계씩 따라 하는 실습 수업입니다.</p>
     </header>
+    <article class="classroom-course" id="reels-skills">
+      <span class="classroom-status">7단계 실습</span>
+      <h2><a href="./reels-skills.html">클로드 스킬로 릴스 만들기</a></h2>
+      <p>내 릴스의 첫 문장부터 대본과 촬영표까지 만들고, 직접 찍기 어려운 장면을 고쳐요.</p>
+      <form data-reels-entry data-course="reels-skills" data-bundle="./student-reels-skills-lesson-v1.bin">
+        <label for="code-reels-skills">수업 코드</label>
+        <div class="entry-row"><input id="code-reels-skills" name="course-code" type="text" required maxlength="9" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="강사가 안내한 코드"><button class="preview-link" type="submit">코드로 입장</button></div>
+        <p role="status" aria-live="polite"></p>
+      </form>
+    </article>
     <article class="classroom-course" id="creative-promo"><span class="classroom-status">5단계 실습</span><h2><a href="/classroom/creative-promo.html">역발상 홍보물 제작</a></h2><form data-promo-entry><label for="promo-code">수업 코드</label><div class="entry-row"><input id="promo-code" required maxlength="9" autocomplete="off" autocapitalize="characters" placeholder="강사가 안내한 코드"><button class="preview-link" type="submit" disabled>코드 확인 후 Google 로그인</button></div><p role="status" aria-live="polite"></p></form><a class="teacher" href="./creative-promo-teacher.html?from=teacher">강사 로그인하고 바로 입장 →</a></article>
     <article class="classroom-course">
       <h2>공통 도구 설치 안내</h2>
@@ -199,6 +210,6 @@
     </article>
   </main>
   <iframe id="lesson" hidden title="교육생 실습 튜토리얼" sandbox="allow-scripts allow-downloads allow-popups allow-popups-to-escape-sandbox" referrerpolicy="no-referrer"></iframe>
-  <script src="/assets/browser-session.js"></script><script type="module" src="./student.js"></script>
+  <script src="/assets/browser-session.js"></script><script type="module" src="./student.js"></script><script type="module" src="./reels-skills-entry.js"></script>
 <script type="module" src="/classroom/instructor-entry.js"></script><script type="module" src="/classroom/creative-promo-entry.js"></script></body>
 </html>

@@ -97,6 +97,7 @@
       <button class="logout" id="logoutBtn">로그아웃</button>
     </div>
     <a class="tool" href="/classroom/teacher.html"><span class="t">강사 전용 실습실</span><span class="arrow">›</span></a>
+    <a class="tool" href="/classroom/reels-skills-teacher.html"><span class="emoji">🎬</span><span><span class="t">클로드 스킬로 릴스 만들기</span><span class="d">릴스 기획·대본·촬영표 완성 · 전 7장</span></span><span class="arrow">›</span></a>
     <a class="tool" href="/classroom/game-agent.html"><span class="emoji">🎮</span><span><span class="t">게임 에이전트 만들기</span><span class="d">아이디어에서 첫 판 제작·수정·리믹스까지 · 전 5장</span></span><span class="arrow">›</span></a>
     <a class="tool" href="/classroom/stock-report.html"><span class="emoji">▤</span><span><span class="t">AI로 주식투자보고서 만들기</span><span class="d">오예림 강사 강의용 · 첫 장 미리보기</span></span><span class="arrow">›</span></a>
     <a class="tool" href="/classroom/shorts.html"><span class="emoji">▤</span><span><span class="t">숏츠 편집기 실습실</span><span class="d">Claude Code 설치부터 MP4 완성까지 · 강사 미리보기</span></span><span class="arrow">›</span></a>
@@ -186,7 +187,7 @@
     return supabase;
   }
 
-  const instructorCourses = ['shorts','shorts-editor','cardnews','fm-report','instagram-reels','seo','stock-report','game-agent', 'creative-promo-teacher','instagram-dm-teacher','card-publishing-teacher'];
+  const instructorCourses = ['shorts','shorts-editor','cardnews','fm-report','instagram-reels','seo','stock-report','game-agent','reels-skills-teacher', 'creative-promo-teacher','instagram-dm-teacher','card-publishing-teacher'];
   const returnCourse = new URLSearchParams(location.search).get('from');
   if (instructorCourses.includes(returnCourse)) sessionStorage.setItem('bcc-return-shorts',returnCourse);
   if (returnCourse === 'classroom') {

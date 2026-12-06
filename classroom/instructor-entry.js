@@ -16,7 +16,7 @@ async function showInstructorEntry() {
   const routes = {
     cardnews:'cardnews', shorts:'shorts', reels:'preview', seo:'seo',
     'fm-report':'fm-report', 'stock-report':'stock-report', 'instagram-reels':'instagram-reels',
-    'card-publishing':'card-publishing-teacher', 'instagram-dm':'instagram-dm-teacher'
+    'reels-skills':'reels-skills-teacher', 'card-publishing':'card-publishing-teacher', 'instagram-dm':'instagram-dm-teacher'
   };
   for (const form of document.querySelectorAll('form[data-course]')) {
     const route = routes[form.dataset.course];

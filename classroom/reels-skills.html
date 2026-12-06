@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>클로드 스킬로 릴스 만들기 | BCC 비즈니스커리어컨설팅</title>
+  <meta name="description" content="BCC 오예림 강사와 함께하는 단계별 실습 수업 안내">
+  <meta name="robots" content="noindex">
+  <link rel="stylesheet" href="/assets/home-2026.css">
+  <link rel="stylesheet" href="/assets/tool-categories.css">
+  <style>
+    .classroom-course { max-width: 48rem; border-top: 2px solid var(--ink); border-bottom: 1px solid var(--line); padding: 1.5rem 0; }
+    .classroom-course h2 { margin: .75rem 0 .5rem; font-size: clamp(1.3rem, 3vw, 2rem); }
+    .classroom-course p { color: var(--ink-2); line-height: 1.65; }
+    .classroom-course h2 a { color: inherit; text-decoration: none; }
+    .preview-link { display:inline-block; margin-top:1rem; padding:.65rem 1.2rem; border-radius:.5rem; background:#172923; color:white; text-decoration:none; font-weight:700; }
+    .classroom-status { display: inline-block; background: #eaf3e8; color: #235039; padding: .2rem .65rem; border-radius: .35rem; font-size: .875rem; font-weight: 700; }
+  .entry {margin-top:1.4rem}
+    [data-reels-entry] label {display:block;font-weight:700;margin:.8rem 0 .45rem}
+    .entry label {display:block;font-weight:700;margin-bottom:.45rem}
+    .entry-row {display:flex;flex-wrap:wrap;gap:.5rem}
+    .entry-row input {min-width:0;padding:.7rem;border:1px solid #89938e;border-radius:.5rem;font:inherit}
+    .entry-row .preview-link {margin:0;border:0;font:inherit;font-weight:700;cursor:pointer}
+    .teacher {display:inline-block;margin-top:1rem;color:inherit}
+    #lesson {position:fixed;inset:0;width:100%;height:100dvh;border:0;background:white;z-index:10}
+    .classroom-course + .classroom-course{border-top:0}.tool-options{display:flex;gap:.65rem;align-items:flex-start;flex-wrap:wrap}.tool-options details{border:1px solid var(--line);border-radius:.5rem;overflow:hidden}.tool-options summary{background:#172923;color:white;font-weight:700;padding:.65rem 1rem;cursor:pointer}.tool-options details div{display:grid;padding:.35rem .75rem}.tool-options a{padding:.45rem .25rem;text-decoration:underline}.tool-use{margin-inline-start:.4em;font-size:.9em;font-weight:400;color:#eff6f2}.tool-options details{max-width:100%}.tool-options .video-list{gap:.4rem;max-width:32rem}</style>
+</head>
+<body>
+  <header class="category-bar">
+    <div class="inner">
+      <a class="category-brand" href="/"><b>BCC</b> 비즈니스커리어컨설팅</a>
+      <a href="/classroom/goseong/">로그인</a> <a href="/">홈으로 <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+  <main class="inner category-page">
+    <article class="classroom-course" id="reels-skills">
+      <span class="classroom-status">7단계 실습</span>
+      <h1>클로드 스킬로 릴스 만들기</h1>
+      <p>내 릴스의 첫 문장부터 대본과 촬영표까지 만들고, 직접 찍기 어려운 장면을 고쳐요.</p>
+      <form data-reels-entry data-course="reels-skills" data-bundle="./student-reels-skills-lesson-v1.bin">
+        <label for="code-reels-skills">수업 코드</label>
+        <div class="entry-row"><input id="code-reels-skills" name="course-code" type="text" required maxlength="9" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="강사가 안내한 코드"><button class="preview-link" type="submit">코드로 입장</button></div>
+        <p role="status" aria-live="polite"></p>
+      </form>
+    </article>
+    <a class="teacher" href="./reels-skills-teacher.html?from=teacher">강사 로그인하고 입장 →</a>
+  </main>
+  <iframe id="lesson" hidden title="클로드 스킬로 릴스 만들기 · 교육생 실습" sandbox="allow-forms allow-scripts allow-downloads allow-popups allow-popups-to-escape-sandbox" referrerpolicy="no-referrer"></iframe>
+  <script type="module" src="./reels-skills-entry.js"></script>
+</body>
+</html>
