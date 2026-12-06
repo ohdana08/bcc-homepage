@@ -1,3 +1,53 @@
-<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>학생용 AI 제작지시서 만들기 | BCC</title>
-<style>*{box-sizing:border-box}body{background:#f8f8f2;color:#18201c;font:18px/1.55 system-ui,sans-serif;margin:0;word-break:keep-all}main{max-width:810px;margin:auto;padding:28px 24px 64px}a{color:inherit}h1{font-size:clamp(29px,5vw,48px);letter-spacing:-.05em;margin:36px 0 5px}section{background:white;border:1px solid #dadfd7;border-radius:16px;padding:clamp(18px,4vw,35px);margin-top:26px}label,h2{display:block;font-size:24px;font-weight:750;margin:10px 0}textarea{width:100%;font:inherit;border:1px solid #758078;border-radius:7px;padding:12px;min-height:100px}button{font:inherit;padding:10px 18px;border:1px solid #526258;border-radius:7px;background:white;cursor:pointer;margin:8px 5px 0 0}button.primary{background:#183f34;color:white}small{color:#426054}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit}#error{color:#8d271c}</style>
-<main><a href="/work-tools/">← 업무·교육 도구</a><h1>학생용 AI 제작지시서 만들기</h1><p>내가 만들고 싶은 작품을 한 질문씩 기획하세요. 마지막에 답을 확인하면 나만의 제작지시서를 받을 수 있어요.</p><section id="reference"><h2>참고할 게임·앱 링크</h2><label for="refUrl">어떤 작품을 살펴볼까요?</label><input id="refUrl" type="url" placeholder="https://" style="width:100%;font:inherit;padding:10px;box-sizing:border-box"><button id="analyze" class="primary">참고작 분석하기</button><button id="example">2048 예시 링크 넣기</button><p id="status" role="status"></p></section><section hidden id="findings"><h2>참고작 분석 결과</h2><pre id="facts"></pre><button id="begin" class="primary">이 결과를 보며 내 작품 기획하기</button></section><section id="form" hidden><small id="count"></small><label for="answer" id="question"></label><p id="hint"></p><textarea id="answer" maxlength="1800"></textarea><div id="error" role="alert"></div><button id="back">이전</button><button id="next" class="primary">다음 질문</button></section><section id="review" hidden><h2 tabindex="-1" id="reviewTitle">내 기획 확인하기</h2><pre id="preview"></pre><button id="edit">답변 수정</button><button id="save" class="primary">이 내용으로 제작지시서 받기 (.md)</button><p>받은 MD를 개발 에이전트의 프로젝트 폴더에 넣고 “이 제작지시서대로 실행 가능한 첫 버전을 만들어줘”라고 요청하세요.</p></section></main><script src="./planner.js?v=rea2"></script></html>
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>학생용 제작지시서 | BCC</title>
+  <link rel="stylesheet" href="./planner.css">
+</head>
+<body>
+<main>
+  <a class="return" href="/work-tools/">← 업무·교육 도구</a>
+  <header>
+    <h1>내 작품 제작지시서</h1>
+    <p>좋아하는 게임이나 앱에서 화면이 바뀌는 순간을 살펴보고, 내 작품의 첫 장면을 설계해 보세요.</p>
+  </header>
+  <section id="reference">
+    <form id="referenceForm">
+      <label for="refUrl">어떤 게임이나 앱을 참고할까요?</label>
+      <p id="linkHelp">브라우저에서 바로 플레이하거나 사용할 수 있는 공개 링크를 붙여 넣으세요.</p>
+      <input id="refUrl" type="url" inputmode="url" required placeholder="https://" aria-describedby="linkHelp" autocomplete="off">
+      <button id="analyze" class="primary">참고작 살펴보기</button>
+      <p id="status" role="status" aria-live="polite"></p>
+    </form>
+  </section>
+  <section hidden id="findings">
+    <h2 tabindex="-1" id="findingsTitle">해 보니 이렇게 바뀌었어요</h2>
+    <a id="source" target="_blank" rel="noopener noreferrer">참고작 열기 ↗</a>
+    <p id="referenceTitle"></p>
+    <fieldset id="choices"><legend>내 작품을 기획할 때 참고하고 싶은 장면을 골라 보세요.</legend></fieldset>
+    <details><summary>관찰 기록 보기</summary><p>REA가 공개 화면에서 행동 전후의 변화를 확인한 기록입니다.</p><pre id="facts"></pre></details>
+    <button id="begin" class="primary">이 장면을 보며 내 작품 기획하기</button>
+  </section>
+  <section id="form" hidden>
+    <small id="count"></small>
+    <label for="answer" id="question"></label>
+    <p id="hint"></p>
+    <textarea id="answer" maxlength="1800" aria-describedby="hint error"></textarea>
+    <div id="error" role="alert"></div>
+    <button id="back">이전 질문</button>
+    <button id="next" class="primary">다음 질문</button>
+  </section>
+  <section id="review" hidden>
+    <h2 tabindex="-1" id="reviewTitle">내 작품 기획 확인하기</h2>
+    <pre id="preview"></pre>
+    <button id="edit">답변 수정</button>
+    <button id="save" class="primary">제작지시서 받기 (.md)</button>
+    <p>받은 파일을 Codex 등 평소 쓰는 개발 도구의 프로젝트 폴더에 넣고 아래 문장을 보내세요.</p>
+    <blockquote>이 폴더의 제작지시서를 읽고 내 작품의 첫 버전을 만들어 줘. 브라우저에서 실행하는 방법도 알려줘.</blockquote>
+  </section>
+</main>
+<script src="./planner.js?v=3"></script>
+</body>
+</html>
