@@ -25,9 +25,12 @@ function renderHead(){
   if (bot.notice) { $('bot-notice').textContent = bot.notice; $('bot-notice').hidden = false; }
   const area = bot.group === 'job' ? ['취업도구','/employment-tools/']
     : bot.group === 'work' ? ['업무·교육 도구','/work-tools/'] : ['창업도구','/startup-tools/'];
+  const qs = new URLSearchParams(location.search);
+  const fromSchool = qs.get('from') === 'school';
+  const schoolTrack = /^[a-z]{2,20}$/.test(qs.get('track') || '') ? qs.get('track') : 'promo';
   for (const link of document.querySelectorAll('[data-category-return]')) {
-    link.href = area[1];
-    link.textContent = area[0] + ' 목록';
+    link.href = fromSchool ? `https://school.bccconsulting.kr/learn?track=${schoolTrack}#tracks` : area[1];
+    link.textContent = fromSchool ? '← AI아줌마학교로' : area[0] + ' 목록';
   }
   const defHow = usesGen() ? ['질문에 하나씩 답합니다.','입력한 내용으로 만든 결과물 초안을 바로 받습니다.','더 다듬고 싶으면 완성 프롬프트를 내 AI에 붙여넣습니다.'] : ['시작 질문 몇 개에 답합니다.','완성 프롬프트를 복사해 ChatGPT·Claude·Gemini에 붙여넣습니다.','AI가 원래 챗봇처럼 질문을 이어가며 결과물을 완성해 줍니다.'];
   $('how-list').innerHTML = (bot.how || defHow).map(t => `<li>${esc(t)}</li>`).join('');
