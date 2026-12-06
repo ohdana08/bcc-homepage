@@ -38,7 +38,7 @@ export default async function handler(req,res){
     const worker=await readFile(new URL('../lib/student-reference/observe.cjs',import.meta.url));
     sandbox=await Sandbox.create({
       source:{type:'snapshot',snapshotId},persistent:false,timeout:70_000,
-      networkPolicy:{allow:[url.hostname],subnets:{deny:privateSubnets}}
+      networkPolicy:{allow:[url.hostname],subnets:{deny:privateSubnets.filter(cidr=>!cidr.includes(':'))}}
     });
     await sandbox.writeFiles([{path:'/vercel/bcc-observe.cjs',content:worker}]);
     const cmd=await sandbox.runCommand({cmd:'node',args:['/vercel/bcc-observe.cjs',url.href],cwd:'/vercel',signal:AbortSignal.timeout(48_000)});
