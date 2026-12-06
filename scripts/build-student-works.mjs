@@ -52,7 +52,7 @@ const section = `<!-- STUDENT_WORKS:START -->
 </div></section>
 <!-- STUDENT_WORKS:END -->`;
 if (home.includes('<!-- STUDENT_WORKS:START -->')) home = home.replace(/<!-- STUDENT_WORKS:START -->[\s\S]*?<!-- STUDENT_WORKS:END -->/,section);
-else home = home.replace('<!-- 4. 후기 벽 -->',section+'\n\n<!-- 4. 후기 벽 -->');
+// 2026-12-05 리뉴얼: 홈 결과물은 06 구역이 맡는다. 표시가 없으면 홈에 다시 넣지 않는다.
 if (!home.includes('href="/assets/student-works.css')) home = home.replace('</head>','<link rel="stylesheet" href="/assets/student-works.css?v=20261117a">\n</head>');
 writeFileSync(homeUrl,home);
 console.log(`Generated ${works.length} works, ${works.filter(w=>w.featured).length} featured`);

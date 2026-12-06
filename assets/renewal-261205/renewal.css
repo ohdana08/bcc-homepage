@@ -19,6 +19,7 @@
 .rn-02{background:#fff;color:#111;text-align:center}
 .rn-03{background:#111;color:#fff;display:grid;grid-template-columns:1fr 1fr;gap:5vw;align-items:center}
 .rn-03 h2{color:#fff}.rn-03 .lead{color:#bbb}.rn-03 img{width:100%;height:auto;border-radius:18px;display:block}
+.rn-03 .rn-more{display:inline-block;margin-top:22px;color:#ffd84d;font-weight:700;text-decoration:none}
 .rn-04{background:#f7f6f0;color:#111}
 .rn-05{background:#e9ed12;color:#111}.rn-05 .k{color:#111}.rn-05 .lead{color:#333}.rn-05 mark{background:#111;color:#e9ed12}
 .rn-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:56px}

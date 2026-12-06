@@ -238,7 +238,7 @@
         "alt": "곰인형 제작 과정을 다섯 단계로 설명하는 이미지"
       }
     ],
-    "featured": true
+    "featured": false
   },
   {
     "id": "gtep-strategy",
@@ -383,7 +383,7 @@
     ],
     "record": "/tools/cafe-3d/b/",
     "recordLabel": "3D로 직접 돌려 보기",
-    "featured": false
+    "featured": true
   },
   {
     "id": "modu-round-two",
