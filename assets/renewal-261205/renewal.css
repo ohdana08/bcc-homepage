@@ -23,7 +23,9 @@
 .rn-04{background:#f7f6f0;color:#111}
 .rn-05{background:#e9ed12;color:#111}.rn-05 .k{color:#111}.rn-05 .lead{color:#333}.rn-05 mark{background:#111;color:#e9ed12}
 .rn-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:56px}
-.rn-cell{background:#fff;border-radius:16px;padding:24px 22px;min-height:170px}
+.rn-cell{background:#fff;border-radius:16px;padding:24px 22px;min-height:170px;display:flex;flex-direction:column;color:inherit;text-decoration:none;transition:transform .15s}
+.rn-cell:hover{transform:translateY(-3px)}.rn-cell em{margin-top:auto;padding-top:16px;font-style:normal;font-weight:800;font-size:14px;color:#111}.rn-05 .rn-cell em{color:#e9ed12}
+.rn-02-btns{margin-top:36px}.rn-btns .b{background:#111;color:#fff}
 .rn-cell small{display:block;font-size:13px;font-weight:800;color:#888;margin-bottom:12px}
 .rn-cell b{display:block;font-size:21px;letter-spacing:-.03em;margin-bottom:8px}.rn-cell span{color:#555;font-size:15px;line-height:1.5}
 .rn-05 .rn-cell{background:#111;color:#fff}.rn-05 .rn-cell small{color:#e9ed12}.rn-05 .rn-cell span{color:#bbb}
