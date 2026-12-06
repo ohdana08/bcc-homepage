@@ -52,6 +52,10 @@
     }
   ],
   "functions": {
+    "api/student-reference.js": {
+      "includeFiles": "lib/student-reference/observe.cjs",
+      "maxDuration": 90
+    },
     "api/claude101-suite.js": {
       "maxDuration": 60
     },
