@@ -48,3 +48,12 @@
 .rn .rn-doors-title{font-size:clamp(22px,2vw,28px);font-weight:900;letter-spacing:-.03em;margin:64px 0 18px;color:#111}
 .rn .rn-doors .entry-works{grid-template-columns:repeat(4,minmax(0,1fr))}
 @media(max-width:800px){.rn .rn-doors .entry-works{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* 2026-12-06 1안: 맨 아래 바로가기, 후기 옆 숫자 한 줄 */
+.rn-doors-end{background:#f7f6f0;padding:80px 6vw 100px}
+.rn-doors-end h2{font-size:clamp(22px,2vw,28px);font-weight:900;letter-spacing:-.03em;margin:0 0 18px;color:#111}
+.rn-doors-end .entry-works{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media(max-width:800px){.rn-doors-end .entry-works{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.rv-stats{display:flex;flex-wrap:wrap;gap:8px 22px;margin:14px 0 0;font-size:15px}
+.rv-stats a{color:#555;text-decoration:none}.rv-stats a:hover{text-decoration:underline}
+.rv-stats b{color:#111;font-weight:900;font-size:18px;margin-right:4px}
