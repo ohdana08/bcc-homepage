@@ -1,4 +1,4 @@
-import {koreaClassDate,matchesClassDate,cardnewsDay} from '../classroom/access-state.js';
+import {koreaClassDate,matchesClassDate,cardnewsOpen} from '../classroom/access-state.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createHash,createHmac} from 'node:crypto';
@@ -17,7 +17,7 @@ function closed(res){
   assert.match(res.headers['Cache-Control'],/no-store/);
 }
 test('closed code entry courses reject the requested code and normalized variants',()=>{
-  for(const course of ['reels','shorts','higgsfield','stock-report','instagram-reels',...(koreaClassDate()===cardnewsDay?[]:['cardnews'])]){
+  for(const course of ['reels','shorts','higgsfield','stock-report','instagram-reels',...(cardnewsOpen()?[]:['cardnews'])]){
     for(const code of ['20261201a','20261201A','2026-1201a']){
       const res=response();classroomEntry({method:'POST',body:{course,code}},res);closed(res);
     }
@@ -29,14 +29,17 @@ test('setup does not issue a session even for a matching configured code',()=>{
   try{const res=response();setupEntry({method:'POST',body:{code:'20261201a'}},res);closed(res);}
   finally{if(prior===undefined)delete process.env.BCC_STOCK_REPORT_STUDENT_CODE_HASH;else process.env.BCC_STOCK_REPORT_STUDENT_CODE_HASH=prior;}
 });
-test('cardnews rejects new and existing student sessions before accessing stored records',{skip:koreaClassDate()===cardnewsDay&&'cardnews open on its class day'},async()=>{
+test('cardnews rejects new and existing student sessions before accessing stored records',{skip:cardnewsOpen()&&'cardnews open on its class day'},async()=>{
   for(const action of ['join','lesson','progress','mine-list','mine','submit','consent','check']){
     const res=response();await goseong({method:'POST',query:{action},body:{room:'20261201a'},headers:{authorization:'Bearer synthetic'}},res);closed(res);
   }
   const res=response();await goseong({method:'GET',query:{action:'status'}},res);assert.equal(res.body.open,false);
 });
+test('cardnews window is 2026-12-07 10:00 to 23:59 KST',()=>{
+  for(const [t,v] of [['2026-12-07T09:59:59+09:00',false],['2026-12-07T10:00:00+09:00',true],['2026-12-07T23:59:59+09:00',true],['2026-12-08T00:00:00+09:00',false]])assert.equal(cardnewsOpen(Date.parse(t)),v,t);
+});
 test('cardnews room 20261207card opens only on its class day',async()=>{
-  const open=koreaClassDate()===cardnewsDay;
+  const open=cardnewsOpen();
   for(const room of ['20261207card','20261207CARD',' 20261207card ']){
     const res=response();await goseong({method:'POST',query:{action:'join'},body:{room},headers:{}},res);
     if(open)assert.deepEqual([res.code,res.body],[200,{ok:true}]);else closed(res);
