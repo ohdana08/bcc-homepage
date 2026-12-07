@@ -1,4 +1,4 @@
-import {koreaClassDate,matchesClassDate,cardnewsOpen} from '../classroom/access-state.js';
+import {koreaClassDate,matchesClassDate,cardnewsOpen,abcDay} from '../classroom/access-state.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createHash,createHmac} from 'node:crypto';
@@ -95,7 +95,7 @@ test('authenticated video instructor can load setup dependencies while student a
 });
 
 test('open courses require their own codes and allow their encrypted bundles', async () => {
-  for (const [course, name] of [['instagram-dm','BCC_INSTAGRAM_DM_CODE_HASH'], ['homepage-prompt','BCC_HOMEPAGE_PROMPT_CODE_HASH'], ['fm-report','BCC_FM_REPORT_STUDENT_CODE_HASH'], ['first-report','BCC_FIRST_REPORT_STUDENT_CODE_HASH'], ['agentic-practice','BCC_AGENTIC_PRACTICE_CODE_HASH']]) {
+  for (const [course, name] of [['instagram-dm','BCC_INSTAGRAM_DM_CODE_HASH'], ['homepage-prompt','BCC_HOMEPAGE_PROMPT_CODE_HASH']]) {
     const prior = process.env[name];
     const code = koreaClassDate()+'A';
     const secret = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -121,6 +121,35 @@ test('open courses require their own codes and allow their encrypted bundles', a
       if(secret===undefined) delete process.env.SUPABASE_SERVICE_ROLE_KEY; else process.env.SUPABASE_SERVICE_ROLE_KEY=secret;
       if (prior === undefined) delete process.env[name]; else process.env[name] = prior;
     }
+  }
+});
+
+test('ABC courses open only on their class day and then require Google sign-in', t => {
+  const names={'fm-report':'BCC_FM_REPORT_STUDENT_CODE_HASH','first-report':'BCC_FIRST_REPORT_STUDENT_CODE_HASH','agentic-practice':'BCC_AGENTIC_PRACTICE_CODE_HASH'};
+  const prior=Object.fromEntries(Object.values(names).concat('SUPABASE_SERVICE_ROLE_KEY').map(n=>[n,process.env[n]]));
+  process.env.SUPABASE_SERVICE_ROLE_KEY='test-only';
+  Object.entries(names).forEach(([course,n],i)=>{process.env[n]=createHash('sha256').update(abcDay+'ABC'[i]).digest('hex');});
+  t.mock.timers.enable({apis:['Date']});
+  try {
+    for(const [course,i] of Object.keys(names).map((c,i)=>[c,i])){
+      const code=abcDay+'ABC'[i];
+      t.mock.timers.setTime(Date.parse(abcDay.slice(0,4)+'-'+abcDay.slice(4,6)+'-'+abcDay.slice(6)+'T12:00:00+09:00'));
+      const open=response(), wrong=response();
+      classroomEntry({method:'POST',body:{course,code}},open);
+      classroomEntry({method:'POST',body:{course,code:abcDay+'Z'}},wrong);
+      assert.equal(open.code,200);
+      assert.equal(open.body.loginRequired,true);
+      assert.equal(open.body.key,undefined);
+      assert.equal(open.headers['Set-Cookie'],undefined);
+      assert.equal(wrong.code,403);
+      t.mock.timers.setTime(Date.parse('2026-12-07T12:00:00+09:00'));
+      const later=response();
+      classroomEntry({method:'POST',body:{course,code}},later);
+      closed(later);
+    }
+  } finally {
+    t.mock.timers.reset();
+    for(const [n,v] of Object.entries(prior)){if(v===undefined)delete process.env[n];else process.env[n]=v;}
   }
 });
 
