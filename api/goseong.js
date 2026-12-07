@@ -1,4 +1,4 @@
-import {STUDENT_ACCESS_CLOSED,CLASSROOM_CLOSED_MESSAGE} from '../classroom/access-state.js';
+import {studentEntryClosed,CLASSROOM_CLOSED_MESSAGE} from '../classroom/access-state.js';
 import { readFile } from 'node:fs/promises';
 import { createDecipheriv, createHash } from 'node:crypto';
 import { supabaseAdmin } from '../lib/supabase.js';
@@ -9,8 +9,10 @@ import {firstDayAccess} from '../lib/cardnews-first-use.js';
 
 function roomBucket(value) {
   const code = typeof value === 'string' ? value.trim().toLowerCase().replace(/^20(?=\d{6}[a-z]$)/, '') : '';
-  if (!/^\d{6}[a-z]$/.test(code)) return null;
+  if (!/^(?:\d{6}[a-z]|\d{8}[a-z]{2,8})$/.test(code)) return null;
   const hash = createHash('sha256').update(code).digest('hex');
+  // 2026-12-07 cardnews room opened at the instructor's request.
+  if (hash === 'fbefe2bea8eeb9462027ecf6106c951c01afbdc35b4efce25ce4f794bd83a8ff') return 'cardnews-room-' + hash.slice(0,24);
   // Keep existing attendance, progress and works when correcting the room code.
   if (hash === '4f2c1ed43407e9ea51acdff7672555f68d4cb3b3c07c51d36b2d90476b47e21b') return 'cardnews-room-a471e3ee9ca43b7f7088629a';
   const allowed = (process.env.CARDNEWS_ROOM_HASHES || '').split(',');
@@ -59,9 +61,10 @@ async function roomRoster(db,store,ownerId){
 export default async function handler(req,res) {
   res.setHeader('Cache-Control','private, no-store');
   const action=req.query.action;
-  if(action==='status') return res.json({open:!STUDENT_ACCESS_CLOSED,message:STUDENT_ACCESS_CLOSED?CLASSROOM_CLOSED_MESSAGE:undefined});
+  const closed=studentEntryClosed('cardnews');
+  if(action==='status') return res.json({open:!closed,message:closed?CLASSROOM_CLOSED_MESSAGE:undefined});
   if(req.method!=='POST') return res.status(405).end();
-  if(STUDENT_ACCESS_CLOSED && !['role','admin','view','advance'].includes(action))return res.status(410).json({error:'classroom_closed',message:CLASSROOM_CLOSED_MESSAGE});
+  if(closed && !['role','admin','view','advance'].includes(action))return res.status(410).json({error:'classroom_closed',message:CLASSROOM_CLOSED_MESSAGE});
   try {
     const bucket=roomBucket(req.body?.room);
     const progressFolder=bucket==='cardnews-room-a471e3ee9ca43b7f7088629a'?'progress-261130-live':'progress';

@@ -1,4 +1,5 @@
-import {STUDENT_ACCESS_CLOSED,CLASSROOM_CLOSED_MESSAGE} from '../access-state.js';
+import {studentEntryClosed,CLASSROOM_CLOSED_MESSAGE} from '../access-state.js';
+const STUDENT_ACCESS_CLOSED=studentEntryClosed('cardnews');
 import {createClient} from 'https://esm.sh/@supabase/supabase-js@2';
 const $=id=>document.getElementById(id);
 const status=text=>{$('status').textContent=text};
