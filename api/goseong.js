@@ -11,8 +11,8 @@ function roomBucket(value) {
   const code = typeof value === 'string' ? value.trim().toLowerCase().replace(/^20(?=\d{6}[a-z]$)/, '') : '';
   if (!/^(?:\d{6}[a-z]|\d{8}[a-z]{2,8})$/.test(code)) return null;
   const hash = createHash('sha256').update(code).digest('hex');
-  // 2026-12-07 cardnews room opened at the instructor's request.
-  if (hash === 'fbefe2bea8eeb9462027ecf6106c951c01afbdc35b4efce25ce4f794bd83a8ff') return 'cardnews-room-' + hash.slice(0,24);
+  // 2026-12-08 cardnews room (20261208card) opened at the instructor's request.
+  if (hash === '1ea908560ec1db8e6aa7b5c2649524af3be36335959fff5ba3926bcba23eded1') return 'cardnews-room-' + hash.slice(0,24);
   // Keep existing attendance, progress and works when correcting the room code.
   if (hash === '4f2c1ed43407e9ea51acdff7672555f68d4cb3b3c07c51d36b2d90476b47e21b') return 'cardnews-room-a471e3ee9ca43b7f7088629a';
   const allowed = (process.env.CARDNEWS_ROOM_HASHES || '').split(',');
