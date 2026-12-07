@@ -35,10 +35,10 @@ test('cardnews rejects new and existing student sessions before accessing stored
   }
   const res=response();await goseong({method:'GET',query:{action:'status'}},res);assert.equal(res.body.open,false);
 });
-test('cardnews window is 2026-12-07 10:00 to 23:59 KST',()=>{
-  for(const [t,v] of [['2026-12-07T09:59:59+09:00',false],['2026-12-07T10:00:00+09:00',true],['2026-12-07T23:59:59+09:00',true],['2026-12-08T00:00:00+09:00',false]])assert.equal(cardnewsOpen(Date.parse(t)),v,t);
+test('cardnews window is 2026-12-08 10:00 to 23:59 KST',()=>{
+  for(const [t,v] of [['2026-12-07T22:30:00+09:00',false],['2026-12-08T09:59:59+09:00',false],['2026-12-08T10:00:00+09:00',true],['2026-12-08T23:59:59+09:00',true],['2026-12-09T00:00:00+09:00',false]])assert.equal(cardnewsOpen(Date.parse(t)),v,t);
 });
-test('cardnews room 20261207card opens only on its class day',async()=>{
+test('cardnews room 20261207card opens only inside its window',async()=>{
   const open=cardnewsOpen();
   for(const room of ['20261207card','20261207CARD',' 20261207card ']){
     const res=response();await goseong({method:'POST',query:{action:'join'},body:{room},headers:{}},res);

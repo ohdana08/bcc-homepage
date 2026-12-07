@@ -5,9 +5,8 @@ export const CLASSROOM_CLOSED_MESSAGE = '수업이 종료되어 교육생 입장
 
 export const abcCourses=['fm-report','first-report','agentic-practice'];
 export const abcDay='20261202';
-export const cardnewsDay='20261207';
-// Cardnews room open 2026-12-07 10:00 to 23:59 KST at the instructor's request.
-export const cardnewsWindow=[Date.parse('2026-12-07T10:00:00+09:00'),Date.parse('2026-12-08T00:00:00+09:00')];
+// Cardnews room (code 20261207card) open 2026-12-08 10:00 to 23:59 KST at the instructor's request.
+export const cardnewsWindow=[Date.parse('2026-12-08T10:00:00+09:00'),Date.parse('2026-12-09T00:00:00+09:00')];
 export function cardnewsOpen(now=Date.now()){return now>=cardnewsWindow[0]&&now<cardnewsWindow[1];}
 export function studentEntryClosed(course) {
   if (course === 'reels-skills') return koreaClassDate() !== '20261207';
