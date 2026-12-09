@@ -391,7 +391,16 @@ let zooOn = false, simple = false, paused = false, pausedAt = 0, pauseShift = 0;
 const cam = {x: 0, z: 0, zoom: 1}, home = {x: 0, z: 0, zoom: 1};
 let tween = null, prevCam = null, hits = [], lastFrame = 0, slow = 0;
 const imgs = new Map();
-const cv = $('cv'), ctx = cv.getContext('2d');
+const cv = $('cv'), ctx = cv.getContext('2d'), cv3 = $('cv3');
+let g3 = null, use3d = false, g3tried = false;
+// 진짜 3D 장면(zoo3d.js)을 불러온다. WebGL이 안 되거나 실패하면 기존 2D 화면을 그대로 쓴다.
+async function ensure3d() {
+  if (g3tried) return;
+  g3tried = true;
+  try { g3 = (await import('./zoo3d.js')).createZoo3D(cv3); use3d = !simple; } catch { g3 = null; use3d = false; }
+  applyCanvas(); resize();
+}
+function applyCanvas() { cv.style.display = use3d ? 'none' : 'block'; cv3.style.display = use3d ? 'block' : 'none'; }
 const hash = id => { let h = 0; for (const c of id) h = (h * 31 + c.charCodeAt(0)) | 0; return (h >>> 0) / 4294967295; };
 
 // 등록 순서대로 앞줄부터 5마리씩, 한 줄 걸러 반 칸씩 어긋나게 놓아 서로 가리는 것을 줄인다.
@@ -434,7 +443,7 @@ function buildChips() {
 function openZoo() {
   for (const id of ['gate', 'home', 'register', 'listView']) $(id).classList.add('hidden');
   $('zoo').classList.add('show'); zooOn = true;
-  onAnimalsChanged(); resize(); resetCam(false);
+  onAnimalsChanged(); resize(); resetCam(false); ensure3d();
   requestAnimationFrame(frame);
 }
 function resetCam(animate) {
@@ -442,7 +451,8 @@ function resetCam(animate) {
 }
 function tweenTo(x, z, zoom, ms, done) { tween = {from: {...cam}, to: {x, z, zoom}, t0: performance.now(), ms, done}; }
 function resize() {
-  const dpr = simple ? 1 : Math.min(devicePixelRatio || 1, 2), r = cv.getBoundingClientRect();
+  const dpr = simple ? 1 : Math.min(devicePixelRatio || 1, 2), r = (use3d ? cv3 : cv).getBoundingClientRect();
+  if (use3d) { g3.resize(Math.max(1, Math.round(r.width)), Math.max(1, Math.round(r.height)), dpr); return; }
   cv.width = Math.max(1, Math.round(r.width * dpr)); cv.height = Math.max(1, Math.round(r.height * dpr));
 }
 addEventListener('resize', () => { if (zooOn) resize(); });
@@ -463,6 +473,10 @@ function frame(now) {
     const k = Math.min(1, (now - tween.t0) / tween.ms), e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
     for (const f of ['x', 'z', 'zoom']) cam[f] = tween.from[f] + (tween.to[f] - tween.from[f]) * e;
     if (k >= 1) { const d = tween.done; tween = null; if (d) d(); }
+  }
+  if (use3d) {
+    g3.render({animals, place, getImg: a => getImgs(a).char, cam, t: ((paused ? pausedAt : now) - pauseShift) / 1000, paused, pops: popAt, now: performance.now(), dt: Math.min(dt, 100) / 1000});
+    return;
   }
   draw(now);
 }
@@ -531,25 +545,28 @@ function drawScenery(W, H, horizon, t) {
 
 /* 조작 */
 let press = null;
-cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); press = {x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, moved: false}; });
-cv.addEventListener('pointermove', e => {
-  const r = cv.getBoundingClientRect();
-  if (!press) { cv.style.cursor = hitAt(e, r) ? 'pointer' : 'grab'; return; }
+for (const el of [cv, cv3]) {
+el.addEventListener('pointerdown', e => { el.setPointerCapture(e.pointerId); press = {x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, moved: false}; });
+el.addEventListener('pointermove', e => {
+  const r = el.getBoundingClientRect();
+  if (!press) { el.style.cursor = hitAt(e, r) ? 'pointer' : 'grab'; return; }
   const dx = e.clientX - press.x, dy = e.clientY - press.y;
-  if (Math.abs(e.clientX - press.sx) + Math.abs(e.clientY - press.sy) > 8) { press.moved = true; cv.classList.add('drag'); }
+  if (Math.abs(e.clientX - press.sx) + Math.abs(e.clientY - press.sy) > 8) { press.moved = true; el.classList.add('drag'); }
   if (press.moved) {
     tween = null;
-    cam.x -= dx / (r.height * 0.58 * cam.zoom); cam.z -= dy / (r.height * 0.3);
+    cam.x -= dx * (use3d ? 2.32 : 1.72) / (r.height * cam.zoom); cam.z -= dy / (r.height * 0.3);
     clampCam();
   }
   press.x = e.clientX; press.y = e.clientY;
 });
-cv.addEventListener('pointerup', e => {
-  const wasClick = press && !press.moved; press = null; cv.classList.remove('drag');
-  if (wasClick) { const id = hitAt(e, cv.getBoundingClientRect()); if (id) discover(id); }
+el.addEventListener('pointerup', e => {
+  const wasClick = press && !press.moved; press = null; el.classList.remove('drag');
+  if (wasClick) { const id = hitAt(e, el.getBoundingClientRect()); if (id) discover(id); }
 });
-cv.addEventListener('wheel', e => { e.preventDefault(); cam.zoom *= e.deltaY < 0 ? 1.1 : 0.9; clampCam(); }, {passive: false});
+el.addEventListener('wheel', e => { e.preventDefault(); cam.zoom *= e.deltaY < 0 ? 1.1 : 0.9; clampCam(); }, {passive: false});
+}
 function hitAt(e, r) {
+  if (use3d) return g3.pick(e.clientX, e.clientY, r);
   const k = cv.width / r.width, x = (e.clientX - r.left) * k, y = (e.clientY - r.top) * k;
   for (const h of hits) if (x >= h.x && x <= h.x + h.w && y >= h.y && y <= h.y + h.h) return h.id;
   return null;
@@ -569,7 +586,8 @@ $('zPause').onclick = () => {
   if (paused) pausedAt = performance.now(); else pauseShift += performance.now() - pausedAt;
 };
 function setSimple(on, auto) {
-  simple = on; $('zSimple').style.outline = on ? '3px solid #e08a00' : ''; resize();
+  simple = on; use3d = !on && !!g3; applyCanvas();
+  $('zSimple').style.outline = on ? '3px solid #e08a00' : ''; resize();
   if (auto) banner('동물원이 느려서 단순 모드로 바꿨어요. (🪶 버튼으로 끌 수 있어요)');
 }
 $('zSimple').onclick = () => { slow = 0; setSimple(!simple, false); };
@@ -579,7 +597,7 @@ $('zBack').onclick = () => { if (document.fullscreenElement) document.exitFullsc
 /* 화면 4: 동물 발견 */
 function discover(id) {
   const i = animals.findIndex(a => a.id === id); if (i < 0) return;
-  const a = animals[i], p = place(i);
+  const a = animals[i], p = (use3d && g3.where(a.id)) || place(i);
   track('zoo_discover', {motion: a.motion, used_original: a.usedOriginal ? 1 : 0});
   prevCam = {...cam};
   tweenTo(p.wx, Math.max(p.wz - 0.15, bounds().minZ), 1.5, 650, () => showDiscover(a));

@@ -70,8 +70,9 @@ input[type=text]{width:100%;padding:.8rem 1rem;border:2px solid #8aa69a;border-r
 #zoo{position:fixed;inset:0;z-index:5;background:#bfe6f7;display:none}
 #zoo.show{display:block}
 #stage{position:absolute;inset:0;overflow:hidden;background:#bfe6f7}
-#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
-#cv.drag{cursor:grabbing}
+#cv,#cv3{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+#cv3{display:none}
+#cv.drag,#cv3.drag{cursor:grabbing}
 .hud{position:absolute;display:flex;gap:.5rem;flex-wrap:wrap;z-index:3}
 .hud button{background:rgba(23,51,42,.86);padding:.65rem .95rem;font-size:1.15rem;border-radius:14px;min-width:52px}
 .hud.tl{top:.7rem;left:.7rem;max-width:calc(100% - 1.4rem)}
@@ -208,6 +209,7 @@ input[type=text]{width:100%;padding:.8rem 1rem;border:2px solid #8aa69a;border-r
 <!-- 화면 3·4: 공동 3D 거인 동물원 -->
 <section id="zoo" aria-label="공동 거인 동물원">
   <div id="stage">
+    <canvas id="cv3" aria-label="3D 동물원 화면. 동물을 눌러 발견해 보세요."></canvas>
     <canvas id="cv" aria-label="동물원 화면. 동물을 눌러 발견해 보세요."></canvas>
     <div class="empty" id="empty">아직 동물이 없어요.<br><span style="font-size:1rem;font-weight:600">멘토 선생님이 동물을 등록하면 여기에 나타나요.</span></div>
     <div class="hud tl">
