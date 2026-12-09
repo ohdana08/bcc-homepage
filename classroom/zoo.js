@@ -392,7 +392,7 @@ const cam = {x: 0, z: 0, zoom: 1}, home = {x: 0, z: 0, zoom: 1};
 let tween = null, prevCam = null, hits = [], lastFrame = 0, slow = 0;
 const imgs = new Map();
 const cv = $('cv'), ctx = cv.getContext('2d'), cv3 = $('cv3');
-let g3 = null, use3d = false, g3tried = false;
+let g3 = null, use3d = false, g3tried = false, corsBlocked = false, noneSince = 0;
 // 진짜 3D 장면(zoo3d.js)을 불러온다. WebGL이 안 되거나 실패하면 기존 2D 화면을 그대로 쓴다.
 async function ensure3d() {
   if (g3tried) return;
@@ -416,19 +416,25 @@ function clampCam() {
   const b = bounds();
   cam.x = Math.min(Math.max(cam.x, b.minX), b.maxX);
   cam.z = Math.min(Math.max(cam.z, b.minZ), b.maxZ);
-  cam.zoom = Math.min(Math.max(cam.zoom, 0.55), 2.4);
+  cam.zoom = Math.min(Math.max(cam.zoom, 0.4), 2.4);
 }
+const loaded = i => !!(i && i.complete && i.naturalWidth > 0);
+// 3D는 다른 주소(Supabase)의 이미지를 쓰려면 CORS 허가가 필요하다. 안 되면 허가 없이 다시 받아 2D 화면에서 쓴다.
 function getImgs(a) {
   const key = a.id + ':' + a.rev;
   let e = imgs.get(key);
+  if (e && e.failedAt && performance.now() - e.failedAt > 3000) { imgs.delete(key); e = null; } // 일시 오류는 3초 뒤 다시 시도
   if (!e) {
-    e = {char: new Image(), orig: new Image()};
-    e.char.onerror = () => imgs.delete(key); e.orig.onerror = () => imgs.delete(key);
+    e = {char: new Image(), orig: new Image(), plain: null, cors: true, failedAt: 0};
+    e.char.crossOrigin = 'anonymous';
+    e.char.onerror = () => { e.cors = false; if (!e.plain) { e.plain = new Image(); e.plain.onerror = () => { e.failedAt = performance.now(); }; e.plain.src = a.charUrl; } };
+    e.orig.onerror = () => { e.failedAt = performance.now(); };
     e.char.src = a.charUrl; e.orig.src = a.origUrl;
     imgs.set(key, e);
   }
   return e;
 }
+const charOf = e => loaded(e.char) ? e.char : loaded(e.plain) ? e.plain : null;
 function buildChips() {
   const box = $('chips'); box.innerHTML = '';
   for (const a of animals) {
@@ -475,7 +481,10 @@ function frame(now) {
     if (k >= 1) { const d = tween.done; tween = null; if (d) d(); }
   }
   if (use3d) {
-    g3.render({animals, place, getImg: a => getImgs(a).char, cam, t: ((paused ? pausedAt : now) - pauseShift) / 1000, paused, pops: popAt, now: performance.now(), dt: Math.min(dt, 100) / 1000});
+    const built = g3.render({animals, place, getImg: a => { const e = getImgs(a); if (e.cors === false) corsBlocked = true; return loaded(e.char) ? e.char : null; }, cam, t: ((paused ? pausedAt : now) - pauseShift) / 1000, paused, pops: popAt, now: performance.now(), dt: Math.min(dt, 100) / 1000});
+    if (corsBlocked) { corsBlocked = false; setSimple(true, 'cors'); return; }
+    // 동물이 있는데 6초가 지나도 3D에 하나도 못 그리면 2D로 바꾼다(그림이 안 보이는 일이 없게)
+    if (animals.length && built === 0) { if (!noneSince) noneSince = now; else if (now - noneSince > 6000 && animals.some(a => loaded(getImgs(a).char) || getImgs(a).cors === false)) { noneSince = 0; setSimple(true, 'empty'); } } else noneSince = 0;
     return;
   }
   draw(now);
@@ -494,8 +503,8 @@ function draw(now) {
   const list = animals.map((a, i) => ({a, ...place(i)})).sort((u, v) => v.wz - u.wz);
   hits = [];
   for (const o of list) {
-    const e = getImgs(o.a), img = e.char;
-    if (!img.complete || !img.naturalWidth) continue;
+    const img = charOf(getImgs(o.a));
+    if (!img) continue;
     const ph = hash(o.a.id) * 6.28, pr = project(o.wx, o.wz, W, H);
     if (pr.p <= 0.12) continue;
     let dx = 0, lift = 0, rot = 0;
@@ -576,6 +585,8 @@ $('zLeft').onclick = nudge(-0.6, 0, 1); $('zRight').onclick = nudge(0.6, 0, 1);
 $('zUp').onclick = nudge(0, 0.6, 1); $('zDown').onclick = nudge(0, -0.6, 1);
 $('zIn').onclick = nudge(0, 0, 1.2); $('zOut').onclick = nudge(0, 0, 1 / 1.2);
 $('zHome').onclick = () => resetCam(true);
+// 전체 보기: 뒤로 물러나 동물원 전체를 한눈에
+$('zAll').onclick = () => { const b = bounds(); tweenTo(0, Math.min(b.maxZ, 4.6), use3d ? 0.4 : 0.6, 700); };
 addEventListener('keydown', e => {
   if (!zooOn || $('disc').classList.contains('show')) return;
   const k = {ArrowLeft: 'zLeft', ArrowRight: 'zRight', ArrowUp: 'zUp', ArrowDown: 'zDown', '+': 'zIn', '=': 'zIn', '-': 'zOut'}[e.key];
@@ -588,7 +599,8 @@ $('zPause').onclick = () => {
 function setSimple(on, auto) {
   simple = on; use3d = !on && !!g3; applyCanvas();
   $('zSimple').style.outline = on ? '3px solid #e08a00' : ''; resize();
-  if (auto) banner('동물원이 느려서 단순 모드로 바꿨어요. (🪶 버튼으로 끌 수 있어요)');
+  if (auto === 'cors' || auto === 'empty') banner('3D 화면이 이 컴퓨터에서 동물을 못 그려서 간단한 화면으로 바꿨어요.');
+  else if (auto) banner('동물원이 느려서 단순 모드로 바꿨어요. (🪶 버튼으로 끌 수 있어요)');
 }
 $('zSimple').onclick = () => { slow = 0; setSimple(!simple, false); };
 $('zFull').onclick = () => { const el = $('zoo'); if (document.fullscreenElement) document.exitFullscreen(); else (el.requestFullscreen || el.webkitRequestFullscreen)?.call(el); };

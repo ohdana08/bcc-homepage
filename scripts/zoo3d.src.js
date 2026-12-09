@@ -270,6 +270,7 @@ export function createZoo3D(canvas) {
     camera.position.set(cx, 1.8 + dist * 0.14, cz);
     camera.lookAt(cx, 1.25, cz - 11);
     renderer.render(scene, camera);
+    return meshList.length;
   }
 
   const ray = new Raycaster(), ndc = new Vector2();
