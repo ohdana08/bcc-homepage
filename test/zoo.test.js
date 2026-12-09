@@ -1,8 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {handleZoo, roomOk, cleanName, parseImage, zooOpen} from '../lib/zoo-api.js';
+import {handleZoo, cleanName, parseImage, zooOpen} from '../lib/zoo-api.js';
 
-const ROOM = '20261210inhe';
 const PNG = Buffer.concat([Buffer.from([0x89,0x50,0x4e,0x47,0x0d,0x0a,0x1a,0x0a]), Buffer.from('synthetic')]);
 const JPG = Buffer.concat([Buffer.from([0xff,0xd8,0xff,0xe0]), Buffer.from('synthetic')]);
 const png = 'data:image/png;base64,' + PNG.toString('base64');
@@ -43,10 +42,9 @@ async function withClock(now, fn) {
   const real = Date.now; Date.now = () => now;
   try { return await fn(); } finally { Date.now = real; }
 }
-const base = () => ({room: ROOM, id: uuid(1), name: '번개사자', motion: 'run', orig: jpg, char: png});
+const base = () => ({id: uuid(1), name: '번개사자', motion: 'run', orig: jpg, char: png});
 
-test('room code and helpers', () => {
-  assert.ok(roomOk(ROOM) && roomOk(' 20261210INHE ') && !roomOk('20261210inh') && !roomOk('20261208card') && !roomOk(5));
+test('helpers', () => {
   assert.equal(cleanName('  <b>사자</b>  '), 'b사자/b');
   assert.equal(cleanName(''), null); assert.equal(cleanName('가'.repeat(21)), null);
   assert.ok(parseImage(png) && parseImage(jpg));
@@ -57,23 +55,21 @@ test('room code and helpers', () => {
 test('window is 2026-12-10 KST only', () => {
   for (const [t, v] of [['2026-12-09T23:59:59+09:00', false], ['2026-12-10T00:00:00+09:00', true], ['2026-12-10T23:59:59+09:00', true], ['2026-12-11T00:00:00+09:00', false]]) assert.equal(zooOpen(Date.parse(t)), v, t);
 });
-test('wrong room, no token, bad token, non-google are rejected', async () => {
+test('no token, bad token, non-google are rejected; no room code needed', async () => {
   const db = fakeDb({a: google(uuid(9), 'a@x.com'), p: {id: 'p', email: 'p@x.com', identities: [{provider: 'email'}]}});
-  assert.equal((await call('join', {room: 'nope'}, null, db)).code, 403);
-  assert.equal((await call('join', {room: ROOM}, null, db)).code, 200);
-  assert.equal((await call('list', {room: 'nope'}, 'a', db)).code, 403);
-  assert.equal((await call('list', {room: ROOM}, null, db)).code, 401);
-  assert.equal((await call('list', {room: ROOM}, 'zzz', db)).code, 401);
-  await withClock(OPEN, async () => assert.equal((await call('list', {room: ROOM}, 'p', db)).code, 403));
-  assert.equal((await call('list', {room: ROOM}, 'a', db, 'GET')).code, 405);
+  assert.equal((await call('join', {}, null, db)).code, 401);
+  assert.equal((await call('list', {}, null, db)).code, 401);
+  assert.equal((await call('list', {}, 'zzz', db)).code, 401);
+  await withClock(OPEN, async () => assert.equal((await call('list', {}, 'p', db)).code, 403));
+  assert.equal((await call('list', {}, 'a', db, 'GET')).code, 405);
 });
 test('closed outside the class day for mentors, open for instructor', async () => {
   const admin = google(uuid(8), 'ohdana08@gmail.com');
   const db = fakeDb({m: google(uuid(2), 'm@x.com'), i: admin}, [admin.id]);
   await withClock(Date.parse('2026-12-09T21:00:00+09:00'), async () => {
-    const r = await call('list', {room: ROOM}, 'm', db); assert.equal(r.code, 410);
-    assert.equal((await call('list', {room: ROOM}, 'i', db)).code, 200);
-    assert.deepEqual((await call('role', {room: ROOM}, 'i', db)).body, {admin: true, open: false});
+    const r = await call('list', {}, 'm', db); assert.equal(r.code, 410);
+    assert.equal((await call('list', {}, 'i', db)).code, 200);
+    assert.deepEqual((await call('role', {}, 'i', db)).body, {admin: true, open: false});
   });
 });
 test('register, double click, list, signed urls, no email leak', async () => {
@@ -81,7 +77,7 @@ test('register, double click, list, signed urls, no email leak', async () => {
   await withClock(OPEN, async () => {
     const first = await call('register', base(), 'm', db); assert.deepEqual(first.body, {ok: true, duplicate: false});
     const again = await call('register', base(), 'm', db); assert.deepEqual(again.body, {ok: true, duplicate: true});
-    const list = await call('list', {room: ROOM}, 'm', db);
+    const list = await call('list', {}, 'm', db);
     assert.equal(list.body.animals.length, 1);
     const a = list.body.animals[0];
     assert.deepEqual([a.name, a.motion, a.mine, a.usedOriginal], ['번개사자', 'run', true, false]);
@@ -97,7 +93,7 @@ test('validation: bad fields never create a record', async () => {
     for (const patch of [{name: ''}, {motion: 'swim'}, {orig: 'data:text/html;base64,AAAA'}, {char: undefined}, {id: 'not-a-uuid'}]) {
       const r = await call('register', {...base(), ...patch}, 'm', db); assert.equal(r.code, 400, JSON.stringify(patch));
     }
-    assert.equal((await call('list', {room: ROOM}, 'm', db)).body.animals.length, 0);
+    assert.equal((await call('list', {}, 'm', db)).body.animals.length, 0);
   });
 });
 test('permissions: owner edits, others and other rooms cannot; instructor can', async () => {
@@ -105,16 +101,16 @@ test('permissions: owner edits, others and other rooms cannot; instructor can', 
   const db = fakeDb({m1: google(uuid(2), 'a@x.com'), m2: google(uuid(3), 'b@x.com'), i: admin, fake: google(uuid(7), 'ohdana08@gmail.com')}, [admin.id]);
   await withClock(OPEN, async () => {
     await call('register', base(), 'm1', db);
-    assert.equal((await call('update', {room: ROOM, id: uuid(1), name: '해킹'}, 'm2', db)).code, 403);
-    assert.equal((await call('delete', {room: ROOM, id: uuid(1)}, 'm2', db)).code, 403);
+    assert.equal((await call('update', {id: uuid(1), name: '해킹'}, 'm2', db)).code, 403);
+    assert.equal((await call('delete', {id: uuid(1)}, 'm2', db)).code, 403);
     // 같은 이메일이어도 profiles.is_admin 이 아니면 강사가 아니다
-    assert.equal((await call('delete', {room: ROOM, id: uuid(1)}, 'fake', db)).code, 403);
-    assert.equal((await call('clear', {room: ROOM}, 'm1', db)).code, 403);
-    assert.equal((await call('update', {room: ROOM, id: uuid(1), name: '새이름', motion: 'fly'}, 'm1', db)).code, 200);
-    assert.equal((await call('list', {room: ROOM}, 'm2', db)).body.animals[0].name, '새이름');
-    assert.equal((await call('list', {room: ROOM}, 'm2', db)).body.animals[0].mine, false);
-    assert.equal((await call('update', {room: ROOM, id: uuid(1), name: '강사수정'}, 'i', db)).code, 200);
-    assert.equal((await call('update', {room: ROOM, id: uuid(99), name: 'x'}, 'i', db)).code, 404);
+    assert.equal((await call('delete', {id: uuid(1)}, 'fake', db)).code, 403);
+    assert.equal((await call('clear', {}, 'm1', db)).code, 403);
+    assert.equal((await call('update', {id: uuid(1), name: '새이름', motion: 'fly'}, 'm1', db)).code, 200);
+    assert.equal((await call('list', {}, 'm2', db)).body.animals[0].name, '새이름');
+    assert.equal((await call('list', {}, 'm2', db)).body.animals[0].mine, false);
+    assert.equal((await call('update', {id: uuid(1), name: '강사수정'}, 'i', db)).code, 200);
+    assert.equal((await call('update', {id: uuid(99), name: 'x'}, 'i', db)).code, 404);
   });
 });
 test('image replace uses a new revision and removes old files; delete and clear remove everything', async () => {
@@ -122,14 +118,14 @@ test('image replace uses a new revision and removes old files; delete and clear 
   const db = fakeDb({m: google(uuid(2), 'a@x.com'), i: admin}, [admin.id]);
   await withClock(OPEN, async () => {
     await call('register', {...base(), usedOriginal: true}, 'm', db);
-    assert.equal((await call('update', {room: ROOM, id: uuid(1), char: png, usedOriginal: false}, 'm', db)).code, 200);
-    const a = (await call('list', {room: ROOM}, 'm', db)).body.animals[0];
+    assert.equal((await call('update', {id: uuid(1), char: png, usedOriginal: false}, 'm', db)).code, 200);
+    const a = (await call('list', {}, 'm', db)).body.animals[0];
     assert.equal(a.rev, 2); assert.equal(a.usedOriginal, false); assert.match(a.charUrl, /-char-2\.png$/);
     assert.ok(!db.files.has(`animals/${uuid(1)}-char-1.png`) && db.files.has(`animals/${uuid(1)}-orig-2.jpg`));
-    assert.equal((await call('delete', {room: ROOM, id: uuid(1)}, 'm', db)).code, 200);
+    assert.equal((await call('delete', {id: uuid(1)}, 'm', db)).code, 200);
     assert.equal(db.files.size, 0);
     await call('register', base(), 'm', db); await call('register', {...base(), id: uuid(2)}, 'm', db);
-    assert.equal((await call('clear', {room: ROOM}, 'i', db)).body.removed, 2);
+    assert.equal((await call('clear', {}, 'i', db)).body.removed, 2);
     assert.equal(db.files.size, 0);
   });
 });
@@ -138,7 +134,7 @@ test('15 animals across 3 mentors: no loss and no duplicates', async () => {
   await withClock(OPEN, async () => {
     await Promise.all(Array.from({length: 15}, (_, i) => call('register', {...base(), id: uuid(100 + i), name: '동물' + i}, ['a', 'b', 'c'][i % 3], db)));
     await Promise.all(Array.from({length: 15}, (_, i) => call('register', {...base(), id: uuid(100 + i), name: '동물' + i}, ['a', 'b', 'c'][i % 3], db))); // 모두 재전송
-    const list = (await call('list', {room: ROOM}, 'a', db)).body.animals;
+    const list = (await call('list', {}, 'a', db)).body.animals;
     assert.equal(list.length, 15); assert.equal(new Set(list.map(x => x.id)).size, 15);
     assert.equal(list.filter(x => x.mine).length, 5);
   });

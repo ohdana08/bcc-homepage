@@ -9,7 +9,6 @@ const MOTIONS = {walk: ['🚶', '걷기'], run: ['🏃', '뛰기'], fly: ['🕊�
 const MAX_BYTES = 1_100_000;
 
 let db = null, session = null, isAdmin = false;
-let room = sessionStorage.getItem('zoo-room') || '';
 let animals = [], chatgptUrl = '';
 let entered = false;
 let known = null; // 이미 본 동물 id (새 동물 등장 효과용)
@@ -41,7 +40,7 @@ async function call(action, body = {}) {
   const headers = {'Content-Type': 'application/json'};
   if (session) headers.Authorization = 'Bearer ' + session.access_token;
   try {
-    const r = await fetch(API + action, {method: 'POST', headers, body: JSON.stringify({room, ...body}), cache: 'no-store'});
+    const r = await fetch(API + action, {method: 'POST', headers, body: JSON.stringify(body), cache: 'no-store'});
     let data = null; try { data = await r.json(); } catch {}
     return {ok: r.ok, status: r.status, data};
   } catch { return {ok: false, status: 0, data: null}; }
@@ -56,27 +55,23 @@ async function boot() {
     sessionStorage.removeItem('bcc-classroom-return');
     history.replaceState(null, '', location.pathname);
     const {error} = await db.auth.exchangeCodeForSession(code);
-    if (error) gateMsg('로그인을 다시 시도해 주세요.');
+    if (error) gateMsg('로그인을 다시 시도해 주세요.', true);
   }
   ({data: {session}} = await db.auth.getSession());
   await route();
 }
-function gateMsg(text, needCode, needLogin) {
+function gateMsg(text, needLogin) {
   show('gate');
   $('gateMsg').textContent = text;
-  $('codeForm').classList.toggle('hidden', !needCode);
   $('loginBtn').classList.toggle('hidden', !needLogin);
 }
 async function route() {
-  if (!room) return gateMsg('강사가 안내한 수업 코드를 입력해 주세요.', true, false);
-  const joined = await call('join');
-  if (!joined.ok) { room = ''; sessionStorage.removeItem('zoo-room'); return gateMsg('수업 코드가 맞지 않아요. 다시 확인해 주세요.', true, false); }
-  if (!session) return gateMsg('Google 계정으로 로그인해 주세요.', false, true);
+  if (!session) return gateMsg('Google 계정으로 로그인해 주세요.', true);
   const role = await call('role');
-  if (role.status === 401) { session = null; return gateMsg('로그인이 끝났어요. 다시 로그인해 주세요.', false, true); }
-  if (!role.ok) return gateMsg('Google 로그인 계정만 사용할 수 있어요.', false, true);
+  if (role.status === 401) { session = null; return gateMsg('로그인이 끝났어요. 다시 로그인해 주세요.', true); }
+  if (!role.ok) return gateMsg('Google 로그인 계정만 사용할 수 있어요.', true);
   isAdmin = role.data.admin === true;
-  if (!isAdmin && !role.data.open) return gateMsg('오늘 수업 시간이 아니에요. 수업 날짜에 다시 들어와 주세요.', false, false);
+  if (!isAdmin && !role.data.open) return gateMsg('오늘 수업 시간이 아니에요. 수업 날짜에 다시 들어와 주세요.', false);
   $('who').textContent = (session.user.email || '') + (isAdmin ? ' (강사)' : '');
   $('adminBox').classList.toggle('hidden', !isAdmin);
   await refresh(true);
@@ -84,16 +79,10 @@ async function route() {
   show('home');
   startPolling();
 }
-$('codeForm').addEventListener('submit', async e => {
-  e.preventDefault();
-  room = $('roomCode').value.trim();
-  sessionStorage.setItem('zoo-room', room);
-  await route();
-});
 $('loginBtn').addEventListener('click', async () => {
   sessionStorage.setItem('bcc-classroom-return', '/classroom/zoo.html');
   const {error} = await db.auth.signInWithOAuth({provider: 'google', options: {redirectTo: location.origin + '/admin.html', queryParams: {prompt: 'select_account'}}});
-  if (error) gateMsg('로그인을 시작하지 못했어요. 잠시 후 다시 눌러 주세요.', false, true);
+  if (error) gateMsg('로그인을 시작하지 못했어요. 잠시 후 다시 눌러 주세요.', true);
 });
 
 /* ---------- 공동 목록(폴링) ---------- */
@@ -107,8 +96,8 @@ async function refresh(first) {
   const r = await call('list');
   if (!r.ok) {
     failCount++;
-    if (r.status === 401) { session = null; clearInterval(pollTimer); return gateMsg('로그인이 끝났어요. 다시 로그인해 주세요.', false, true); }
-    if (r.status === 410) { clearInterval(pollTimer); return gateMsg('오늘 수업 시간이 아니에요.', false, false); }
+    if (r.status === 401) { session = null; clearInterval(pollTimer); return gateMsg('로그인이 끝났어요. 다시 로그인해 주세요.', true); }
+    if (r.status === 410) { clearInterval(pollTimer); return gateMsg('오늘 수업 시간이 아니에요.', false); }
     if (failCount >= 2) banner('연결이 불안정해요. 지금 화면은 그대로 두고 다시 연결하고 있어요…');
     return;
   }
@@ -613,4 +602,4 @@ $('dBack').onclick = () => {
   if (prevCam) { tweenTo(prevCam.x, prevCam.z, prevCam.zoom, 600); prevCam = null; }
 };
 
-boot().catch(() => gateMsg('화면을 불러오지 못했어요. 새로고침해 주세요.', false, false));
+boot().catch(() => gateMsg('화면을 불러오지 못했어요. 새로고침해 주세요.', false));
