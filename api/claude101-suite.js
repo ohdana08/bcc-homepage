@@ -22,7 +22,9 @@ import { classroomEntry } from '../lib/classroom-entry.js';
 import { classroomPreview } from '../lib/classroom-preview.js';
 
 import {abcPace} from '../lib/abc-pace.js';
+import { handleZoo } from '../lib/zoo-api.js';
 const HANDLERS = {
+  zoo: handleZoo,
   'abc-pace': abcPace,
   'classroom-preview': classroomPreview,
   'classroom-entry': classroomEntry,

@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>AI와 함께 만드는 상상 속 동물원 | BCC 수업 실습실</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font:18px/1.55 system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;color:#17332a;background:#f4f1e6}
+button,input{font:inherit}
+button{cursor:pointer;border:0;border-radius:14px;padding:.8rem 1.2rem;background:#1f6b4f;color:#fff;font-weight:800}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.alt{background:#fff;color:#1f6b4f;border:2px solid #1f6b4f}
+button.warn{background:#b42318}
+button.big{font-size:1.5rem;padding:1.3rem 1.6rem;border-radius:20px;min-height:84px}
+input[type=text]{width:100%;padding:.8rem 1rem;border:2px solid #8aa69a;border-radius:12px;background:#fff}
+.top{display:flex;align-items:center;gap:.8rem;flex-wrap:wrap;padding:.7rem 1.1rem;background:#17332a;color:#fff}
+.top h1{font-size:1.15rem;margin:0;flex:1}
+.top a,.top button{color:#fff;font-size:.95rem}
+.top button{background:#2c5a49;padding:.45rem .9rem}
+.page{max-width:980px;margin:0 auto;padding:1.2rem}
+.card{background:#fff;border-radius:20px;padding:1.3rem;box-shadow:0 2px 0 #d9d3bf;margin-bottom:1rem}
+.banner{display:none;padding:.6rem 1rem;background:#fff3cd;color:#664d03;font-weight:700;text-align:center}
+.banner.show{display:block}
+.row{display:flex;gap:.8rem;flex-wrap:wrap}
+.row>*{flex:1 1 260px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;margin:.8rem 0 0;padding:0;list-style:none;counter-reset:s}
+.steps li{background:#eef6f1;border-radius:14px;padding:.7rem .8rem;font-size:.95rem;counter-increment:s}
+.steps li::before{content:counter(s);display:inline-grid;place-items:center;width:1.6rem;height:1.6rem;margin-right:.45rem;border-radius:50%;background:#1f6b4f;color:#fff;font-weight:800}
+@media(max-width:640px){.steps{grid-template-columns:1fr}}
+.slot{border:3px dashed #8aa69a;border-radius:16px;padding:.8rem;text-align:center;background:#fafaf5}
+.slot h3{margin:.1rem 0 .5rem;font-size:1.05rem}
+.slot img{display:block;max-width:100%;max-height:260px;margin:.5rem auto;object-fit:contain;border-radius:10px}
+.slot img.alpha,.pair img.alpha{background:repeating-conic-gradient(#e6e6e6 0 25%,#fff 0 50%) 50%/20px 20px}
+.slot input[type=file]{display:none}
+.slot .btns{display:flex;gap:.5rem;justify-content:center;flex-wrap:wrap}
+.slot .btns button{padding:.55rem .9rem;font-size:.95rem}
+.motions{display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem}
+.motions label{display:block;text-align:center;border:3px solid #cfd8d2;border-radius:14px;padding:.6rem .2rem;cursor:pointer;background:#fff;font-weight:800}
+.motions input{display:none}
+.motions input:checked+span{color:#1f6b4f}
+.motions label:has(input:checked){border-color:#1f6b4f;background:#e4f3ea}
+.motions b{display:block;font-size:2rem;line-height:1.2}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}
+.pair figure{margin:0;text-align:center}
+.pair img{width:100%;height:240px;object-fit:contain;border-radius:12px;background:#f2f0e6}
+.pair figcaption{font-weight:800;margin-top:.3rem}
+.note{font-size:.95rem;color:#51675d}
+.err{color:#b42318;font-weight:700}
+.ok{color:#1f6b4f;font-weight:800}
+.warnbox{background:#fff3cd;border-radius:12px;padding:.7rem .9rem;margin-top:.6rem;font-size:.95rem;text-align:left}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:.9rem}
+.list .item{background:#fff;border-radius:16px;padding:.9rem;box-shadow:0 2px 0 #d9d3bf}
+.list .pair img{height:120px}
+.list h3{margin:.3rem 0}
+.list .btns{display:flex;gap:.5rem;margin-top:.5rem}
+.list .btns button{padding:.5rem .9rem;font-size:.95rem}
+/* 동물원 */
+#zoo{position:fixed;inset:0;z-index:5;background:#bfe6f7;display:none}
+#zoo.show{display:block}
+#stage{position:absolute;inset:0;overflow:hidden;background:#bfe6f7}
+#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+#cv.drag{cursor:grabbing}
+.hud{position:absolute;display:flex;gap:.5rem;flex-wrap:wrap;z-index:3}
+.hud button{background:rgba(23,51,42,.86);padding:.65rem .95rem;font-size:1.15rem;border-radius:14px;min-width:52px}
+.hud.tl{top:.7rem;left:.7rem;max-width:calc(100% - 1.4rem)}
+.hud.tr{top:.7rem;right:.7rem}
+.hud.dpad{right:.9rem;bottom:6.4rem;display:grid;grid-template-columns:repeat(3,56px);gap:.35rem}
+.hud.dpad button{padding:.5rem}
+.hud.dpad .u{grid-column:2}
+.hud.dpad .l{grid-column:1;grid-row:2}
+.hud.dpad .d{grid-column:2;grid-row:2}
+.hud.dpad .r{grid-column:3;grid-row:2}
+.hud.zm{left:.9rem;bottom:6.4rem}
+.count{background:#fff7d6;color:#17332a;border-radius:14px;padding:.55rem 1rem;font-weight:900;font-size:1.25rem}
+.empty{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);background:rgba(255,255,255,.92);border-radius:20px;padding:1.3rem 1.8rem;font-size:1.5rem;font-weight:800;text-align:center;z-index:2;max-width:86%;display:none}
+.chips{position:absolute;left:0;right:0;bottom:0;z-index:3;display:flex;gap:.5rem;overflow-x:auto;padding:.6rem .8rem;background:rgba(23,51,42,.82)}
+.chips button{flex:0 0 auto;display:flex;align-items:center;gap:.4rem;background:#fff;color:#17332a;padding:.3rem .7rem .3rem .3rem;border-radius:999px;font-size:1rem}
+.chips img{width:48px;height:48px;object-fit:contain;border-radius:50%;background:#eef6f1}
+.toast{position:fixed;left:50%;bottom:7.5rem;transform:translateX(-50%);background:#17332a;color:#fff;padding:.8rem 1.4rem;border-radius:999px;font-weight:800;z-index:30;display:none}
+#disc{position:absolute;inset:0;z-index:6;background:rgba(14,40,31,.7);display:none;align-items:center;justify-content:center;padding:1rem;overflow:auto}
+#disc.show{display:flex}
+#disc .panel{background:#fffdf3;border-radius:26px;padding:1.2rem 1.5rem 1.5rem;width:min(1000px,100%);text-align:center;position:relative;overflow:hidden}
+#disc h2{font-size:clamp(1.7rem,4vw,2.8rem);margin:.2rem 0}
+#disc .nm{font-size:clamp(1.4rem,3.4vw,2.2rem);font-weight:900;color:#1f6b4f;margin:0 0 .6rem}
+#disc .pair img{height:min(48vh,420px)}
+#disc .pair figcaption{font-size:1.2rem}
+.confetti{position:absolute;top:-2rem;font-size:1.8rem;animation:fall 2.6s linear forwards;pointer-events:none}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+#cropModal{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.75);display:none;align-items:center;justify-content:center;flex-direction:column;gap:.7rem;padding:1rem}
+#cropModal.show{display:flex}
+#cropCv{background:#fff;max-width:100%;touch-action:none;cursor:crosshair;border-radius:8px}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<div class="banner" id="banner" role="status"></div>
+<div class="top">
+  <h1>🦒 AI와 함께 만드는 상상 속 동물원</h1>
+  <a href="/classroom/">수업 실습실로</a>
+  <span id="who" class="note" style="color:#cfe3d9"></span>
+</div>
+
+<main class="page">
+  <!-- 입장: 코드와 Google 로그인 -->
+  <section id="gate" class="card hidden">
+    <h2 style="margin-top:0">멘토 선생님 입장</h2>
+    <p id="gateMsg" role="status">수업을 준비하고 있어요…</p>
+    <form id="codeForm" class="hidden">
+      <label for="roomCode"><b>수업 코드</b></label>
+      <div class="row" style="margin-top:.4rem"><input id="roomCode" type="text" maxlength="30" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="강사가 안내한 코드" required><button type="submit" style="flex:0 0 auto">코드 확인</button></div>
+    </form>
+    <button id="loginBtn" class="big hidden" type="button">Google로 로그인</button>
+    <p class="note">별도 회원가입이나 AI 계정은 필요 없어요. 아이들은 로그인하지 않아요.</p>
+  </section>
+
+  <!-- 화면 1: 입장 -->
+  <section id="home" class="hidden">
+    <div class="card">
+      <h2 style="margin:0 0 .3rem;font-size:1.8rem">AI와 함께 만드는 상상 속 동물원</h2>
+      <p style="margin:0">내가 만든 동물을 찾아라!</p>
+      <div class="row" style="margin-top:1rem">
+        <button class="big" id="goRegister" type="button">🖍️ 동물 등록하기</button>
+        <button class="big" id="goZoo" type="button" style="background:#e08a00">🦁 동물원 입장하기</button>
+      </div>
+      <p class="note" style="margin-top:.8rem">등록된 동물: <b id="homeCount">0</b>마리 · <a href="#" id="goList">등록 목록 보기</a></p>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">멘토 선생님 안내</h3>
+      <ol class="steps">
+        <li>아이가 A4에 세상에 없는 동물을 그려요. 이름과 움직임도 정해요.</li>
+        <li>그림만 촬영해 <span id="chatLink">공유 ChatGPT 프로젝트</span>에서 캐릭터를 만들어요.</li>
+        <li>여기서 원본 그림과 캐릭터 이미지를 함께 등록해요.</li>
+      </ol>
+      <p class="note">아이의 얼굴, 실명, 학교, 연락처는 촬영·입력하지 마세요. 동물 이름만 입력해요.</p>
+    </div>
+    <div class="card hidden" id="adminBox">
+      <h3 style="margin-top:0">강사 전용</h3>
+      <p class="note">수업이 끝나면 등록된 동물과 이미지를 모두 지울 수 있어요. 개별 수정·삭제는 등록 목록에서 해요.</p>
+      <button class="warn" id="clearBtn" type="button">수업 종료 후 전체 정리</button>
+    </div>
+  </section>
+
+  <!-- 화면 2: 멘토용 동물 등록 -->
+  <section id="register" class="hidden">
+    <div class="card">
+      <h2 style="margin:0 0 .5rem" id="regTitle">동물 등록하기</h2>
+      <div class="row">
+        <div class="slot" id="slotOrig">
+          <h3>① 아이가 그린 원본 그림</h3>
+          <img id="pvOrig" alt="" class="hidden">
+          <div class="btns"><button type="button" class="alt" data-pick="orig">사진 고르기·찍기</button><button type="button" class="alt hidden" data-crop="orig">자르기</button></div>
+          <input type="file" id="fileOrig" accept="image/*">
+        </div>
+        <div class="slot" id="slotChar">
+          <h3>② AI 캐릭터 이미지</h3>
+          <img id="pvChar" alt="" class="hidden alpha">
+          <div class="btns"><button type="button" class="alt" data-pick="char" id="pickChar">이미지 고르기</button><button type="button" class="alt hidden" data-crop="char">한 마리만 자르기</button></div>
+          <input type="file" id="fileChar" accept="image/png,image/webp,image/jpeg,image/*">
+          <div class="warnbox hidden" id="alphaWarn">
+            <b>배경이 투명하지 않아요.</b> 동물원에서 사각형 배경이 같이 보일 수 있어요.<br>
+            <label>흰 배경 지우기 강도 <input type="range" id="tol" min="10" max="90" value="40"></label>
+            <button type="button" class="alt" id="bgRemove" style="padding:.4rem .8rem">배경 지우기</button>
+            <button type="button" class="alt hidden" id="bgUndo" style="padding:.4rem .8rem">되돌리기</button>
+            <div class="note">그대로 써도 괜찮아요. 아이 그림의 색은 바꾸지 않고, 가장자리의 흰 배경만 지워요.</div>
+          </div>
+        </div>
+      </div>
+      <p style="margin:.8rem 0 0"><label><input type="checkbox" id="useOrig"> AI 이미지를 못 만들었어요. 원본 그림을 임시 캐릭터로 쓸게요. <span class="note">(나중에 AI 이미지로 바꿀 수 있어요)</span></label></p>
+      <p class="note">캐릭터 한 장에 여러 마리가 있으면 “한 마리만 자르기”로 한 마리씩 나눠 등록해요.</p>
+    </div>
+    <div class="card">
+      <label for="aname"><b>③ 동물 이름</b> <span class="note">(아이 이름 말고 동물 이름)</span></label>
+      <input id="aname" type="text" maxlength="20" autocomplete="off" placeholder="예: 번개사자" style="margin:.4rem 0 1rem">
+      <b>④ 움직임</b>
+      <div class="motions" style="margin-top:.4rem" id="motions"></div>
+    </div>
+    <div class="card" id="cmpCard">
+      <b>⑤ 같은 동물인지 아이와 함께 확인해요</b>
+      <div class="pair" style="margin-top:.6rem">
+        <figure><img id="cmpOrig" alt="원본 그림"><figcaption>원본 그림</figcaption></figure>
+        <figure><img id="cmpChar" alt="AI 캐릭터" class="alpha"><figcaption>AI 캐릭터</figcaption></figure>
+      </div>
+      <p><label><input type="checkbox" id="confirm"> 아이와 같은 동물인지 확인했어요.</label></p>
+      <div class="row" style="align-items:center">
+        <button class="big" id="sendBtn" type="button" disabled>🚀 동물원으로 보내기</button>
+        <button class="alt" id="regBack" type="button" style="flex:0 0 auto">← 처음으로</button>
+      </div>
+      <p id="sendMsg" role="status" aria-live="polite" style="min-height:1.6em"></p>
+    </div>
+  </section>
+
+  <!-- 등록 목록 -->
+  <section id="listView" class="hidden">
+    <div class="card"><div class="row" style="align-items:center"><h2 style="margin:0;flex:1">등록된 동물 <span id="listCount"></span></h2><button class="alt" id="listBack" type="button" style="flex:0 0 auto">← 처음으로</button></div>
+    <p class="note">내가 등록한 동물은 수정·삭제할 수 있어요. 강사는 모든 동물을 관리할 수 있어요.</p></div>
+    <div class="list" id="listBox"></div>
+  </section>
+</main>
+
+<!-- 화면 3·4: 공동 3D 거인 동물원 -->
+<section id="zoo" aria-label="공동 거인 동물원">
+  <div id="stage">
+    <canvas id="cv" aria-label="동물원 화면. 동물을 눌러 발견해 보세요."></canvas>
+    <div class="empty" id="empty">아직 동물이 없어요.<br><span style="font-size:1rem;font-weight:600">멘토 선생님이 동물을 등록하면 여기에 나타나요.</span></div>
+    <div class="hud tl">
+      <button id="zBack" type="button" title="나가기">← 나가기</button>
+      <span class="count" id="zCount">0/15마리</span>
+    </div>
+    <div class="hud tr">
+      <button id="zPause" type="button" title="움직임 멈추기">⏸</button>
+      <button id="zSimple" type="button" title="단순 모드">🪶</button>
+      <button id="zHome" type="button" title="기본 시점">🏠</button>
+      <button id="zFull" type="button" title="전체 화면">⛶</button>
+    </div>
+    <div class="hud zm"><button id="zIn" type="button" title="크게">＋</button><button id="zOut" type="button" title="작게">－</button></div>
+    <div class="hud dpad"><button class="u" id="zUp" type="button" title="앞으로">▲</button><button class="l" id="zLeft" type="button" title="왼쪽">◀</button><button class="d" id="zDown" type="button" title="뒤로">▼</button><button class="r" id="zRight" type="button" title="오른쪽">▶</button></div>
+    <div class="chips" id="chips" aria-label="동물 목록"></div>
+    <div id="disc" role="dialog" aria-modal="true">
+      <div class="panel">
+        <h2>🎉 동물을 발견했어요!</h2>
+        <p class="nm" id="dName"></p>
+        <div class="pair">
+          <figure><img id="dOrig" alt="원본 그림"><figcaption>아이가 그린 그림</figcaption></figure>
+          <figure><img id="dChar" alt="AI 캐릭터" class="alpha"><figcaption id="dCap">AI 캐릭터</figcaption></figure>
+        </div>
+        <p style="margin:.9rem 0 0"><button class="big" id="dBack" type="button">다른 동물 찾으러 가기</button></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div id="cropModal" role="dialog" aria-modal="true">
+  <p style="color:#fff;margin:0;font-weight:800">자를 동물을 사각형으로 끌어서 골라 주세요.</p>
+  <canvas id="cropCv"></canvas>
+  <div class="row" style="flex:0 0 auto"><button id="cropOk" type="button">이 영역 사용</button><button class="alt" id="cropCancel" type="button">취소</button></div>
+  <p id="cropMsg" class="err" style="margin:0"></p>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<script src="/assets/browser-session.js"></script>
+<script type="module" src="/classroom/zoo.js"></script>
+</body>
+</html>
