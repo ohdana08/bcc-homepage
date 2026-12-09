@@ -11,8 +11,15 @@ const MAX_BYTES = 1_100_000;
 let db = null, session = null, isAdmin = false;
 let room = sessionStorage.getItem('zoo-room') || '';
 let animals = [], chatgptUrl = '';
+let entered = false;
 let known = null; // 이미 본 동물 id (새 동물 등장 효과용)
 const popAt = new Map();
+
+/* ---------- 측정(GA4) ---------- */
+// 고정된 값(역할·움직임 종류·실패 사유)만 보낸다. 동물 이름, 이미지, 이메일, 수업 코드는 보내지 않는다.
+function track(name, params) {
+  try { if (typeof gtag === 'function') gtag('event', name, {role: isAdmin ? 'instructor' : 'mentor', ...params}); } catch {}
+}
 
 /* ---------- 공통 ---------- */
 function show(name) {
@@ -73,6 +80,7 @@ async function route() {
   $('who').textContent = (session.user.email || '') + (isAdmin ? ' (강사)' : '');
   $('adminBox').classList.toggle('hidden', !isAdmin);
   await refresh(true);
+  if (!entered) { entered = true; track('zoo_enter'); }
   show('home');
   startPolling();
 }
@@ -274,6 +282,7 @@ $('sendBtn').addEventListener('click', async () => {
   }
   reg.busy = false;
   if (r.ok) {
+    track('zoo_register_success', {motion: reg.motion, used_original: reg.useOrig ? 1 : 0, mode: reg.edit ? 'edit' : 'new'});
     reg.sent = true; validate();
     msg.className = 'ok';
     msg.innerHTML = '🎉 동물원에 도착했어요! ';
@@ -286,6 +295,7 @@ $('sendBtn').addEventListener('click', async () => {
     return;
   }
   validate();
+  track('zoo_register_fail', {reason: ({0: 'network', 400: 'invalid', 401: 'auth', 403: 'forbidden', 409: 'full', 410: 'closed'})[r.status] || 'server', mode: reg.edit ? 'edit' : 'new'});
   msg.className = 'err';
   msg.textContent = r.status === 0 ? '인터넷 연결이 불안정해요. 연결을 확인하고 다시 눌러 주세요. (같은 동물이 두 번 등록되지 않아요)'
     : r.status === 400 ? '그림이나 이름을 다시 확인해 주세요. (이미지는 사진·PNG·WebP, 이름은 20자까지)'
@@ -581,6 +591,7 @@ $('zBack').onclick = () => { if (document.fullscreenElement) document.exitFullsc
 function discover(id) {
   const i = animals.findIndex(a => a.id === id); if (i < 0) return;
   const a = animals[i], p = place(i);
+  track('zoo_discover', {motion: a.motion, used_original: a.usedOriginal ? 1 : 0});
   prevCam = {...cam};
   tweenTo(p.wx, Math.max(p.wz - 0.15, bounds().minZ), 1.5, 650, () => showDiscover(a));
 }
