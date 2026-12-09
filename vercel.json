@@ -1,6 +1,10 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "git": { "deploymentEnabled": { "review/lecture-ai-referrals-20261205": false } },
+  "redirects": [
+    { "source": "/zoo", "destination": "/classroom/zoo.html", "permanent": false },
+    { "source": "/zoo/", "destination": "/classroom/zoo.html", "permanent": false }
+  ],
   "rewrites": [
     {
       "source": "/api/mentoring-admin",
