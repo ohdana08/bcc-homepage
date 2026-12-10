@@ -5,12 +5,11 @@ export const CLASSROOM_CLOSED_MESSAGE = '수업이 종료되어 교육생 입장
 
 export const abcCourses=['fm-report','first-report','agentic-practice'];
 export const abcDay='20261202';
-// Cardnews room (code 20261208card) open 2026-12-08 10:00 to 2026-12-10 23:59 KST at the instructor's request (extended).
-export const cardnewsWindow=[Date.parse('2026-12-08T10:00:00+09:00'),Date.parse('2026-12-11T00:00:00+09:00')];
-export function cardnewsOpen(now=Date.now()){return now>=cardnewsWindow[0]&&now<cardnewsWindow[1];}
+// Cardnews room 20261208card stays open for re-practice (instructor request, 2026-12-10).
+// Other cardnews rooms are refused by api/goseong.js.
 export function studentEntryClosed(course) {
   if (course === 'reels-skills') return koreaClassDate() !== '20261207';
-  if(course==='cardnews') return !cardnewsOpen();
+  if(course==='cardnews') return false;
   if(course==='creative-promo') return koreaClassDate()!=='20261203';
   if(abcCourses.includes(course)) return koreaClassDate()!==abcDay;
   return STUDENT_ACCESS_CLOSED && !['youtube-plan', 'card-publishing', 'instagram-dm', 'homepage-prompt', 'fm-report', 'first-report', 'agentic-practice'].includes(course);

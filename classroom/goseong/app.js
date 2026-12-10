@@ -7,7 +7,7 @@ let room,db,attempt,cards=[],stopSync=()=>{};
 async function api(action,body={}){
  const {data:{session}}=await db.auth.getSession();
  const response=await fetch('/api/goseong?action='+action,{method:'POST',headers:{Authorization:'Bearer '+(session?.access_token||''),'Content-Type':'application/json'},body:JSON.stringify({...body,room})});
- if(!response.ok)throw Error(response.status===410?(STUDENT_ACCESS_CLOSED?CLASSROOM_CLOSED_MESSAGE:'첫 실습 날 제출한 작품이 없어 다시 이용할 수 없어요.'):response.status===403?'이 계정에는 열람 권한이 없어요.':'처리하지 못했어요. 잠시 후 다시 시도해 주세요.');
+ if(!response.ok)throw Error(response.status===410?CLASSROOM_CLOSED_MESSAGE:response.status===403?'이 계정에는 열람 권한이 없어요.':'처리하지 못했어요. 잠시 후 다시 시도해 주세요.');
  return response.json();
 }
 function handle(fn){return async event=>{const button=event.currentTarget;button.disabled=true;try{await fn()}catch(e){status(e.message)}finally{button.disabled=false}}}
@@ -171,7 +171,7 @@ async function startLesson(){
  stopSync=()=>{active=false;clearInterval(timer);document.removeEventListener('visibilitychange',sync)};
  attempt=crypto.randomUUID();cards=[];$('uploadStatus').textContent='';$('files').value='';previews();$('submit').disabled=true;
  if(!progress.sixth)$('works').replaceChildren();$('again').hidden=true;$('after').hidden=true;
- status('8장을 제출해 저장하면 수업이 끝난 뒤에도 계속 이용할 수 있어요.');
+ status('8장을 제출하면 내 작품함에 저장돼요. 제출하지 않아도 다시 들어와 실습할 수 있어요.');
  function showUpload(){
   nextInfo();$('nextClass').hidden=false;
   frame.hidden=true;$('upload').hidden=false;$('files').focus();
@@ -210,7 +210,7 @@ async function enterRoom(value){
  $('roomGate').hidden=true;status('수업을 준비하고 있어요…');
  room=value.trim().toLowerCase();
  const response=await fetch('/api/goseong?action=join',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({room})});
- if(!response.ok)throw Error(response.status===403?'수업 코드를 확인해 주세요.':'연결을 다시 확인해 주세요.');
+ if(!response.ok)throw Error(response.status===410?CLASSROOM_CLOSED_MESSAGE:response.status===403?'수업 코드를 확인해 주세요.':'연결을 다시 확인해 주세요.');
  sessionStorage.setItem('cardnews-room',room);
  await init();
  $('roomGate').hidden=true;

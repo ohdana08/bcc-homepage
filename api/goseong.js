@@ -1,18 +1,17 @@
-import {studentEntryClosed,CLASSROOM_CLOSED_MESSAGE} from '../classroom/access-state.js';
+import {CLASSROOM_CLOSED_MESSAGE} from '../classroom/access-state.js';
 import { readFile } from 'node:fs/promises';
 import { createDecipheriv, createHash } from 'node:crypto';
 import { supabaseAdmin } from '../lib/supabase.js';
 
 import {readProgress,advance} from '../lib/goseong-progress.js';
 
-import {firstDayAccess} from '../lib/cardnews-first-use.js';
-
+// 20261208card: no end date and no first-day submission requirement (instructor request, 2026-12-10).
+const openRoom = 'cardnews-room-1ea908560ec1db8e6aa7b5c2';
 function roomBucket(value) {
-  const code = typeof value === 'string' ? value.trim().toLowerCase().replace(/^20(?=\d{6}[a-z]$)/, '') : '';
+  const code = typeof value === 'string' ? value.trim().toLowerCase().replace(/^20(?=\d{6}[a-z]$)/, '').replace(/^261208card$/, '20261208card') : '';
   if (!/^(?:\d{6}[a-z]|\d{8}[a-z]{2,8})$/.test(code)) return null;
   const hash = createHash('sha256').update(code).digest('hex');
-  // 2026-12-08 cardnews room (20261208card) opened at the instructor's request.
-  if (hash === '1ea908560ec1db8e6aa7b5c2649524af3be36335959fff5ba3926bcba23eded1') return 'cardnews-room-' + hash.slice(0,24);
+  if ('cardnews-room-' + hash.slice(0,24) === openRoom) return openRoom;
   // Keep existing attendance, progress and works when correcting the room code.
   if (hash === '4f2c1ed43407e9ea51acdff7672555f68d4cb3b3c07c51d36b2d90476b47e21b') return 'cardnews-room-a471e3ee9ca43b7f7088629a';
   const allowed = (process.env.CARDNEWS_ROOM_HASHES || '').split(',');
@@ -61,14 +60,13 @@ async function roomRoster(db,store,ownerId){
 export default async function handler(req,res) {
   res.setHeader('Cache-Control','private, no-store');
   const action=req.query.action;
-  const closed=studentEntryClosed('cardnews');
-  if(action==='status') return res.json({open:!closed,message:closed?CLASSROOM_CLOSED_MESSAGE:undefined});
+  if(action==='status') return res.json({open:true});
   if(req.method!=='POST') return res.status(405).end();
-  if(closed && !['role','admin','view','advance'].includes(action))return res.status(410).json({error:'classroom_closed',message:CLASSROOM_CLOSED_MESSAGE});
   try {
     const bucket=roomBucket(req.body?.room);
     const progressFolder=bucket==='cardnews-room-a471e3ee9ca43b7f7088629a'?'progress-261130-live':'progress';
     if(!bucket)return res.status(403).end();
+    if(bucket!==openRoom && !['role','admin','view','advance'].includes(action))return res.status(410).json({error:'classroom_closed',message:CLASSROOM_CLOSED_MESSAGE});
     if(action==='join')return res.json({ok:true});
     const db=supabaseAdmin();
     const token=req.headers.authorization?.match(/^Bearer (.+)$/)?.[1];
@@ -124,14 +122,6 @@ export default async function handler(req,res) {
       const work=await store.download('works/'+key);
       if(work.error)throw work.error;
       return res.json({cards:(JSON.parse(await work.data.text())).cards});
-    }
-    if(!entries.length){
-      let instructor=false;
-      if(user.email_confirmed_at && user.email?.toLowerCase()==='ohdana08@gmail.com'){
-        const profile=await db.from('profiles').select('is_admin').eq('id',user.id).single();
-        instructor=profile.data?.is_admin===true;
-      }
-      if(!instructor && !await firstDayAccess(store,user.id,action==='lesson'))return res.status(410).end();
     }
     if(action==='lesson'){
       const bytes=await readFile(new URL('../classroom/goseong/lesson.bin',import.meta.url));

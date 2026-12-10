@@ -28,10 +28,10 @@ const google=document.createElement('button');
 google.type='submit';
 google.formNoValidate=true;
 google.textContent='Google 계정으로 실습 저장·이어가기';
-form.append(google);
+if(form.dataset.course!=='cardnews') form.append(google);
 const hint=document.createElement('small');
 hint.textContent='입장하면 이 브라우저에 오늘 수업이 저장됩니다. 같은 Google 계정으로 열면 다른 컴퓨터에서도 저장한 실습을 이어갑니다.';
-form.append(hint);
+if(form.dataset.course!=='cardnews') form.append(hint);
 const start=form.querySelector('button[type=submit]');
 function showResume(){
   code.required=!saved;
