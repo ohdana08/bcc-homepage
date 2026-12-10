@@ -1,6 +1,7 @@
 // 수업 실습실 「AI와 함께 만드는 상상 속 동물원」 화면 로직.
 // AI 호출 없음. 서버 저장은 /api/claude101-suite?fn=zoo (lib/zoo-api.js).
 import {createClient} from 'https://esm.sh/@supabase/supabase-js@2';
+import {slowAverage, SLOW_LIMIT} from './zoo-perf.js';
 
 const $ = id => document.getElementById(id);
 const API = '/api/claude101-suite?fn=zoo&action=';
@@ -473,7 +474,7 @@ function frame(now) {
   requestAnimationFrame(frame);
   const dt = now - lastFrame;
   if (simple && dt < 33) return;
-  if (!simple && lastFrame) { slow = slow * 0.95 + dt * 0.05; if (slow > 48 && now > 4000) setSimple(true, true); }
+  if (!simple && lastFrame) { slow = slowAverage(slow, dt); if (slow > SLOW_LIMIT && now > 4000) setSimple(true, true); }
   lastFrame = now;
   if (tween) {
     const k = Math.min(1, (now - tween.t0) / tween.ms), e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
