@@ -11,3 +11,54 @@
   .rn-cell { min-height: 135px; padding: 15px 12px; }
   .rn-cell b { font-size: 19px; }
 }
+
+.audience-cards .rn-cell {
+  --accent: #ff252b;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 24px;
+  gap: 0;
+  min-height: 225px;
+  border: 3px solid var(--accent);
+  border-radius: 18px;
+  background: #101012;
+  background: radial-gradient(ellipse at top right, color-mix(in srgb, var(--accent) 13%, transparent), transparent 70%), #101012;
+  color: white;
+}
+.audience-cards .rn-cell:nth-child(2) { --accent: #03c75a; }
+.audience-cards .rn-cell:nth-child(3) { --accent: #ed3984; }
+.audience-cards .rn-cell:nth-child(4) { --accent: #ff7915; }
+.audience-cards i {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  background: var(--accent);
+  font: 28px "Apple Color Emoji", sans-serif;
+  margin-bottom: 18px;
+}
+.audience-cards .rn-cell small {
+  position: absolute;
+  right: 14px;
+  top: 14px;
+  border-radius: 30px;
+  padding: 3px 10px;
+  color: white;
+  background: color-mix(in srgb, var(--accent) 53%, #130e10);
+  font: bold 13px Georgia, serif;
+}
+.audience-cards .rn-cell b { color: white; }
+.audience-cards .rn-cell span { color: #cecad0; margin: 8px 0 18px; }
+.audience-cards .rn-cell em {
+  margin-top: auto;
+  color: color-mix(in srgb, var(--accent) 78%, white);
+  font-style: normal;
+}
+@media (max-width: 480px) {
+  .audience-cards .rn-cell { padding: 14px 10px; }
+  .audience-cards i { width: 40px; height: 40px; font-size: 24px; }
+  .audience-cards .rn-cell small { right: 6px; padding-inline: 6px; }
+}
