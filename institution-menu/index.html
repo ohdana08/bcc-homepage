@@ -26,8 +26,13 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <script defer src="/assets/bcc-analytics.js?v=20261116a"></script>
 <script defer src="/assets/bcc-inquiry.js?v=20261116a"></script>
 <style>
-#rn-results .rn-row {flex-direction:row; overflow-x:auto; scroll-snap-type:x proximity}
-#rn-results .rn-card {flex:0 0 min(340px,80vw)}
+#rn-results .rn-row {display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:18px; overflow:visible; scroll-snap-type:none}
+#rn-results .rn-card {min-width:0; width:100%; background:#fff; border-radius:14px; overflow:hidden}
+#rn-results .rn-card img {width:100%; aspect-ratio:4/3; object-fit:cover; border-radius:0; box-shadow:none}
+#rn-results .rn-card div {padding:14px}
+#rn-results .rn-card h3 {font-size:clamp(16px,1.4vw,21px); overflow-wrap:anywhere}
+@media(max-width:1000px){#rn-results .rn-row{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:640px){#rn-results .rn-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
 </style>
 <style>.strip-track[data-wait-for-photos]{animation-play-state:paused}</style>
 </head><body><a class="entry-skip" href="#main">본문 바로가기</a>
@@ -253,14 +258,14 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <a class="rn-card" href="/portfolio/threads-videos/#work-14"><img src="/portfolio/threads-videos/scene-14-1.webp" alt="" width="680" height="510" loading="lazy"><div><h3>금빛 질감 연출</h3><em>보러 가기 →</em></div></a>
 <a class="rn-card" href="/portfolio/threads-videos/#work-15"><img src="/portfolio/threads-videos/scene-15-1.webp" alt="" width="680" height="510" loading="lazy"><div><h3>Veo 3로 만든 유리 과일</h3><em>보러 가기 →</em></div></a>
 <a class="rn-card" href="/portfolio/threads-videos/#work-16"><img src="/portfolio/threads-videos/scene-16-1.webp" alt="" width="680" height="510" loading="lazy"><div><h3>다이어트 PTSD</h3><em>보러 가기 →</em></div></a>
-<a class="rn-card" href="/projects.html#review-board"><div><h3>강의 후기 게시판</h3><em>보러 가기 →</em></div></a>
-<a class="rn-card" href="/projects.html#support-assistant"><div><h3>정부지원사업 도우미</h3><em>보러 가기 →</em></div></a>
-<a class="rn-card" href="/projects.html#education-design"><div><h3>AI 교육 설계</h3><em>보러 가기 →</em></div></a>
-<a class="rn-card" href="/projects.html#threads-automation"><div><h3>스레드 자동화</h3><em>보러 가기 →</em></div></a>
-<a class="rn-card" href="/projects.html#blog-automation"><div><h3>블로그 자동화</h3><em>보러 가기 →</em></div></a>
-<a class="rn-card" href="/projects.html#cardnews-automation"><div><h3>카드뉴스 자동화</h3><em>보러 가기 →</em></div></a>
-<a class="rn-card" href="/projects.html#stock-dashboard"><div><h3>KOSPI Top 10 투자판</h3><em>보러 가기 →</em></div></a>
-<a class="rn-card" href="/projects.html#menu-cost"><div><h3>영산대 조리학과 원가계산기</h3><em>보러 가기 →</em></div></a>
+<a class="rn-card" href="/projects.html#review-board"><img src="/assets/work-previews/review-board.webp" alt="" width="640" height="480" loading="lazy"><div><h3>강의 후기 게시판</h3><em>보러 가기 →</em></div></a>
+<a class="rn-card" href="/projects.html#support-assistant"><img src="/assets/work-previews/support-assistant.webp" alt="" width="640" height="480" loading="lazy"><div><h3>정부지원사업 도우미</h3><em>보러 가기 →</em></div></a>
+<a class="rn-card" href="/projects.html#education-design"><img src="/assets/work-previews/education-design.webp" alt="" width="640" height="480" loading="lazy"><div><h3>AI 교육 설계</h3><em>보러 가기 →</em></div></a>
+<a class="rn-card" href="/projects.html#threads-automation"><img src="/assets/work-previews/threads-automation.webp" alt="" width="640" height="480" loading="lazy"><div><h3>스레드 자동화</h3><em>보러 가기 →</em></div></a>
+<a class="rn-card" href="/projects.html#blog-automation"><img src="/assets/work-previews/blog-automation.webp" alt="" width="640" height="480" loading="lazy"><div><h3>블로그 자동화</h3><em>보러 가기 →</em></div></a>
+<a class="rn-card" href="/projects.html#cardnews-automation"><img src="/assets/work-previews/cardnews-automation.webp" alt="" width="640" height="480" loading="lazy"><div><h3>카드뉴스 자동화</h3><em>보러 가기 →</em></div></a>
+<a class="rn-card" href="/projects.html#stock-dashboard"><img src="/assets/work-previews/stock-dashboard.webp" alt="" width="640" height="480" loading="lazy"><div><h3>KOSPI Top 10 투자판</h3><em>보러 가기 →</em></div></a>
+<a class="rn-card" href="/projects.html#menu-cost"><img src="/assets/work-previews/menu-cost.webp" alt="" width="640" height="480" loading="lazy"><div><h3>영산대 조리학과 원가계산기</h3><em>보러 가기 →</em></div></a>
 <a class="rn-card" href="/assets/renewal-261205/result-1.jpg"><img src="/assets/renewal-261205/result-1.jpg" alt="" width="680" height="510" loading="lazy"><div><h3>고성 통일전망타워</h3><em>보러 가기 →</em></div></a>
 <a class="rn-card" href="/employment-tools/"><img src="/assets/renewal-261205/interview-talk.jpg" alt="" width="680" height="510" loading="lazy"><div><h3>면접톡</h3><em>보러 가기 →</em></div></a>
 <a class="rn-card" href="/startup-tools/"><img src="/assets/renewal-261205/startup-simulator.jpg" alt="" width="680" height="510" loading="lazy"><div><h3>창업 시뮬레이터</h3><em>보러 가기 →</em></div></a>
@@ -285,7 +290,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <a class="rn-card" href="/student-works/#changwon-restaurant-cardnews"><img src="/assets/results/changwon-restaurant-cardnews-01.jpg" alt="" width="680" height="510" loading="lazy"><div><h3>창원 음식점 소개 카드뉴스</h3><em>보러 가기 →</em></div></a>
 <a class="rn-card" href="/student-works/#fashion-catalog-copy"><img src="/assets/results/fashion-catalog-copy.png" alt="" width="680" height="510" loading="lazy"><div><h3>패션 카탈로그 문구 편집</h3><em>보러 가기 →</em></div></a>
 <a class="rn-card" href="/student-works/#octagon-cafe-3d"><img src="/assets/results/cafe-b-01.png" alt="" width="680" height="510" loading="lazy"><div><h3>도면에서 3D로 올린 팔각 온실 카페</h3><em>보러 가기 →</em></div></a>
-<a class="rn-card" href="/student-works/#modu-round-two"><div><h3>모두의창업 멘토링 2라운드 사업계획서</h3><em>보러 가기 →</em></div></a>
+<a class="rn-card" href="/student-works/#modu-round-two"><img src="/assets/work-previews/modu-round-two.webp" alt="" width="640" height="480" loading="lazy"><div><h3>모두의창업 멘토링 2라운드 사업계획서</h3><em>보러 가기 →</em></div></a>
 </div></section>
 <section class="courses" id="courses" aria-labelledby="courses-title">
   <div class="inner">
@@ -347,25 +352,6 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <div class="rn-btns" style="justify-content:center;padding:32px 0"><a class="b" href="/lecture-request/">우리 기관 교육 문의하기 →</a></div>
 </main>
 
-<script>
-const gallery = document.querySelector('#rn-results .rn-row');
-const motion = matchMedia('(prefers-reduced-motion: reduce)');
-let visible = false;
-let resumeAt = 0;
-new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; }).observe(gallery);
-for (const event of ['pointerdown', 'wheel', 'scroll']) {
-  gallery.addEventListener(event, () => { resumeAt = Date.now() + 3000; }, {passive:true});
-}
-setInterval(() => {
-  if (!visible || document.hidden || motion.matches || Date.now() < resumeAt ||
-      gallery.matches(':hover, :focus-within')) return;
-  const next = Array.from(gallery.children).find(card =>
-    card.getBoundingClientRect().left > gallery.getBoundingClientRect().left + 10);
-  const left = next ? gallery.scrollLeft + next.getBoundingClientRect().left - gallery.getBoundingClientRect().left - 2 : 0;
-  const atEnd = gallery.scrollLeft + gallery.clientWidth >= gallery.scrollWidth - 2;
-  gallery.scrollTo({left: atEnd ? 0 : left, behavior:'smooth'});
-}, 4000);
-</script>
 <script>
 const photoTrack = document.querySelector('[data-wait-for-photos]');
 const openingPhotos = photoTrack.querySelectorAll('img[loading="eager"]');
