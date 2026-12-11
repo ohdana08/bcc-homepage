@@ -24,6 +24,10 @@ export default async function middleware(req){
   if(['/classroom/setup','/classroom/setup/','/classroom/setup/index.html'].includes(url.pathname))return Response.redirect(new URL('/classroom/setup-entry.html',url),302);
   return new Response(null,{status:403});
  }
+ // Send visitors to the existing class status page while keeping lesson files protected.
+ if(STUDENT_ACCESS_CLOSED && ['/classroom/setup','/classroom/setup/','/classroom/setup/index.html'].includes(url.pathname)){
+  return new Response(null,{status:302,headers:{Location:new URL('/classroom/setup-entry.html',url).href,'Cache-Control':'private, no-store'}});
+ }
  if(STUDENT_ACCESS_CLOSED && (instructorOnly || (studentAsset && studentEntryClosed(/^(.+)-lesson-v1$/.exec(studentAsset[1])?.[1]))))return new Response(CLASSROOM_CLOSED_MESSAGE,{status:410,headers:{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'private, no-store'}});
  if(studentAsset){
   const course=/^([a-z-]+)-lesson-v1$/.exec(studentAsset[1])?.[1];
