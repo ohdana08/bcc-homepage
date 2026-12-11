@@ -62,3 +62,7 @@
   .audience-cards i { width: 40px; height: 40px; font-size: 24px; }
   .audience-cards .rn-cell small { right: 6px; padding-inline: 6px; }
 }
+
+@media (max-width: 700px) {
+  .personal-fields .rn-cell { min-height: 160px; }
+}

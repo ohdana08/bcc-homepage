@@ -23,7 +23,7 @@ function renderHead(){
   $('bot-tagline').textContent = bot.tagline || '';
   $('bot-meta').innerHTML = [`질문 ${bot.steps.length}개`, bot.audience, bot.time].filter(Boolean).map(t => `<span>${esc(t)}</span>`).join('');
   if (bot.notice) { $('bot-notice').textContent = bot.notice; $('bot-notice').hidden = false; }
-  const area = bot.group === 'job' ? ['취업도구','/employment-tools/']
+  const area = bot.group === 'job' ? ['취업도구','/personal-menu/#job']
     : bot.group === 'work' ? ['업무·교육 도구','/work-tools/'] : ['창업도구','/startup-tools/'];
   const qs = new URLSearchParams(location.search);
   const fromSchool = qs.get('from') === 'school';
