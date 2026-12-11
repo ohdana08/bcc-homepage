@@ -1,7 +1,7 @@
 (() => {
   const header = document.querySelector('.entry-header');
   const hero = document.querySelector('.entry-hero, .rn-hero');
-  if (!header || !hero) return;
+  if (!header) return;
 
   function closeMenus(event) {
     for (const menu of header.querySelectorAll('details[open]')) {
@@ -25,7 +25,7 @@
     }
   });
 
-  if ('IntersectionObserver' in window) {
+  if (hero && 'IntersectionObserver' in window) {
     const observer = new IntersectionObserver(([entry]) => {
       document.body.classList.toggle('viewing-entry-hero', entry.isIntersecting);
     });
