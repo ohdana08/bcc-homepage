@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0a0c0b">
+<title>우리 업체 AI 검색노출 준비도 무료 자가진단 | BCC GEO 진단실</title>
+<meta name="description" content="다섯 질문으로 우리 업체의 AI 검색노출 준비도를 점검하세요. 홈페이지 기술 점검과 ChatGPT·Gemini·Perplexity 답변 기록, 맞춤 체크리스트, BCC GEO 교육과 대행 상담을 제공합니다.">
+<link rel="canonical" href="https://bccconsulting.kr/geo-check/">
+<link rel="icon" href="/logo.png">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="AI가 우리 업체를 추천할 근거가 있나요?">
+<meta property="og:description" content="5문항 무료 자가진단과 홈페이지 기술 점검, 실제 AI 답변 기록을 한곳에서 확인하세요.">
+<meta property="og:url" content="https://bccconsulting.kr/geo-check/">
+<meta property="og:image" content="https://bccconsulting.kr/geo-check/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
+<link rel="stylesheet" href="/geo-check/style.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"BCC GEO 진단실","url":"https://bccconsulting.kr/geo-check/","description":"AI 검색노출 준비도 자가진단, 공개 홈페이지 기술 점검과 실제 AI 답변 기록","applicationCategory":"BusinessApplication","operatingSystem":"웹 브라우저","inLanguage":"ko","offers":{"@type":"Offer","price":0,"priceCurrency":"KRW"},"provider":{"@type":"Organization","name":"비즈니스커리어컨설팅","alternateName":"BCC","url":"https://bccconsulting.kr/"}}
+</script>
+<script type="module" src="/geo-check/app.js"></script>
+</head>
+<body>
+<svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol id="spark" viewBox="0 0 32 32"><path fill="currentColor" d="M13 2C15 13 15 13 26 16C15 18 15 19 13 30C11 19 10 18 0 16C10 14 11 13 13 2M26 0Q27 5 32 6Q27 7 26 12Q25 7 20 6Q25 5 26 0"/></symbol>
+<symbol id="arr" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/></symbol>
+</defs></svg>
+<header><nav class="wrap">
+  <a class="brand" href="/" aria-label="BCC 홈페이지"><img src="/logo.png" width="35" height="35" alt="">BCC</a>
+  <a href="#lab">GEO 진단실</a><a href="/geo-education/">교육 안내</a><a href="#consult" class="nav-action" data-intent="agency">대행 상담</a>
+</nav></header>
+<main>
+<section class="hero" aria-labelledby="headline">
+  <div class="wrap">
+    <div class="badge"><b>무료</b> 5문항 자가진단</div>
+    <h1 id="headline">AI가 우리 업체를<br><em>추천</em>할 근거가 있나요?</h1>
+    <p class="intro">업체 소개와 고객 질문, 후기까지 다섯 가지를 점검하고<br> 가장 먼저 고칠 내용을 체크리스트로 받아 보세요.</p>
+    <form id="begin" class="panel" data-ph-block>
+      <label for="business">업체명 또는 홈페이지 주소 <small>선택</small></label>
+      <div class="row"><input id="business" autocomplete="off" maxlength="120" placeholder="예시  비즈니스커리어컨설팅">
+      <button class="white shine" type="submit">무료로 진단하기 <svg aria-hidden="true"><use href="#arr"/></svg></button></div>
+      <p class="fine">입력 없이 시작할 수 있어요. 홈페이지 조회는 진단실에서 별도로 진행합니다.</p>
+    </form>
+    <noscript>진단을 시작하려면 자바스크립트를 켜 주세요. <a href="/geo-education/#contact">GEO 교육 문의</a></noscript>
+    <div class="channels"><span>ChatGPT</span><i></i><span>Perplexity</span><i></i><span>Gemini</span><i></i><span>Claude</span></div>
+    <a href="#lab" class="mintlink">홈페이지 기술 점검 · AI 답변 기록 바로가기 <span>↓</span></a>
+  </div>
+</section>
+<section class="wrap block" id="quiz" aria-label="준비도 자가진단" hidden data-ph-block>
+  <div class="panel quizbox">
+    <div class="between"><span id="category"></span><strong id="step"></strong></div>
+    <progress max="5" value="0" aria-label="응답 완료"></progress>
+    <h2 id="question" tabindex="-1"></h2><p id="hint"></p>
+    <div id="choices" role="group" aria-labelledby="question"></div>
+    <div class="between"><button class="text" id="prev">← 이전 질문</button><button class="text" id="restart">처음부터</button></div>
+  </div>
+</section>
+<section class="wrap block" id="result" hidden data-ph-block aria-labelledby="result-title">
+  <p class="kicker" id="brand-result"></p><h2 id="result-title" tabindex="-1">AI 검색노출 준비도</h2>
+  <div class="bento"><div class="panel grade">
+    <div class="gauge"><div><strong id="score"></strong><small id="scale"></small></div></div>
+    <h3 id="verdict"></h3><p id="basis"></p>
+  </div><div id="breakdown"></div></div>
+  <p class="fine">내가 고른 답변을 합산합니다. 아직 확인하지 않은 문항은 점수에서 제외합니다. 실제 추천 여부와 인용 횟수는 진단실에 직접 기록하세요.</p>
+  <div class="result-actions"><button class="white" id="checklist">체크리스트 받기 ↓</button><button id="copy">결과 복사</button><button id="redo">다시 진단하기</button></div>
+  <p id="copy-status" role="status"></p>
+  <h3 class="plan-title">먼저 할 일</h3><ol id="plan"></ol>
+  <div class="row"><a class="button mint" href="#lab">실제 결과 확인하기 ↓</a><a href="#options" class="button">교육·대행 상담 보기</a></div>
+</section>
+<section class="wrap block" id="lab" aria-labelledby="lab-title">
+  <p class="kicker"><svg aria-hidden="true"><use href="#spark"/></svg> BCC GEO 진단실</p>
+  <h2 id="lab-title">우리 업체를 직접 확인해 보세요</h2>
+  <p>홈페이지가 어떻게 읽히는지 점검하고, AI가 실제로 한 답변을 기록해 비교하세요.</p>
+  <div class="panel lab" id="studio" hidden data-ph-block>
+    <div class="tabs" role="group" aria-label="진단실 도구"><button aria-pressed="true" data-panel="technical">홈페이지 기술 점검</button><button aria-pressed="false" data-panel="answers">AI 답변 기록</button></div>
+    <div id="technical">
+      <h3>검색 도구가 우리 페이지를 읽을 수 있나요?</h3>
+      <p>공개 페이지의 제목, 설명, 검색 로봇 접근 설정과 구조화 데이터를 검사합니다. 점수가 높아도 AI의 인용이나 추천을 보장하지 않습니다.</p>
+      <form id="audit">
+        <label for="url">점검할 공개 홈페이지 주소</label>
+        <div class="row"><input id="url" autocomplete="off" inputmode="url" maxlength="1000" required placeholder="https://example.com/"><button class="white">기술 점검 시작</button></div>
+        <p class="fine">버튼을 누르면 BCC 서버가 해당 주소를 조회합니다. 공개된 HTTPS 주소만 입력하세요. 로그인 링크, 개인 정보, 물음표 뒤의 검색 조건은 제외하세요.</p>
+      </form>
+      <p role="status" id="audit-status"></p><div id="reports"></div>
+      <button class="text" id="no-site">홈페이지가 없어요. AI 답변부터 기록할게요 →</button>
+    </div>
+    <div id="answers" hidden>
+      <h3>고객이라면 AI에게 어떻게 물어볼까요?</h3>
+      <p>업체 이름을 빼고 새 대화에서 같은 질문을 해 보세요. 서비스마다 보이는 답변을 아래에 기록하세요.</p>
+      <div class="bubble">부산에서 직원 대상 AI 업무자동화 실습 교육을 하는 곳을 추천해 줘. 실제 교육 사례와 출처도 알려줘.</div>
+      <div class="shortcuts"><button class="text" id="example">예시 사용하기</button><a href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">ChatGPT ↗</a><a href="https://www.perplexity.ai/" target="_blank" rel="noopener noreferrer">Perplexity ↗</a><a href="https://gemini.google.com/" target="_blank" rel="noopener noreferrer">Gemini ↗</a></div>
+      <form id="observe" method="post" class="form-grid">
+        <label class="wide">고객 질문<input name="question" required maxlength="420" placeholder="지역, 필요한 서비스와 조건을 적어 보세요."></label>
+        <label>AI 서비스·모델·검색 설정<input name="model" list="models" required maxlength="100" placeholder="예시  ChatGPT 웹 검색"></label>
+        <datalist id="models"><option>ChatGPT</option><option>Perplexity</option><option>Gemini</option><option>Claude</option></datalist>
+        <label>확인한 시각<input name="time" type="datetime-local" required></label>
+        <label>업체 언급<select name="mention" required><option value="">선택하세요</option><option>있음</option><option>없음</option><option>미측정</option></select></label>
+        <label>추천 여부<select name="recommendation"><option>확인 전</option><option>추천함</option><option>추천 안 함</option></select></label>
+        <label class="wide">인용된 출처 주소 <small>출처가 있을 때만</small><input name="citation" type="url" maxlength="700" placeholder="https://"></label>
+        <label class="wide">답변 요약 또는 다음에 고칠 내용<textarea rows="2" name="note" maxlength="900" placeholder="추천 순서, 단순 링크 여부, 잘못된 정보 등을 적어 두세요."></textarea></label>
+        <div class="wide"><button class="white">기록 추가</button></div>
+      </form>
+      <p id="log-summary" role="status"></p><ol id="notes"></ol>
+    </div>
+    <div class="files">
+      <h3>다음 점검에 이어 쓰기</h3>
+      <p>기술 점검과 AI 기록은 이 창에서만 관리합니다. 창을 닫기 전에 파일로 저장하세요. 기존 BCC GEO 진단실의 JSON 파일도 불러올 수 있어요.</p>
+      <div class="result-actions"><button id="save">진단 기록 저장 ↓</button><label class="button load">기록 불러오기<input type="file" id="upload" accept=".json,application/json" multiple></label><button id="print">인쇄 · PDF</button></div>
+      <p role="status" id="file-status"></p>
+    </div>
+  </div>
+</section>
+<section class="wrap block" id="options" aria-labelledby="next-title">
+  <p class="kicker">진단 다음 단계</p><h2 id="next-title">어떻게 개선하고 싶으세요?</h2>
+  <div class="paths">
+    <article class="panel">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M13 7h14M13 16h14M13 25h14M3 6l3 3 4-5M3 15l3 3 4-5M3 24l3 3 4-5"/></svg>
+      <h3>직접 고치기</h3><p>빠진 정보와 개선 순서를 체크리스트로 받아 업체 소개부터 고쳐 보세요.</p>
+      <button id="direct">무료 자가진단 시작</button>
+    </article>
+    <article class="panel">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2 11l14-7 14 7-14 7zM7 14v9q9 7 18 0v-9M30 11v11"/></svg>
+      <h3>GEO 교육받기</h3><p>오예림 강사와 고객 질문을 만들고 AI 답변을 비교합니다. 우리 팀이 직접 소개 문장과 근거 자료를 정리합니다.</p>
+      <a class="more" href="/geo-education/" target="_blank" rel="noopener">교육 과정과 실제 사례 ↗</a>
+      <a class="button" href="#consult" data-intent="education">교육 문의하기 →</a>
+    </article>
+    <article class="panel accent">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 21V7q0-3 3-3h17q3 0 3 3v13q0 3-3 3H14l-9 6zM11 11h11M11 16h7"/></svg>
+      <h3>전문가에게 맡기기</h3><p>실제 AI 답변과 홈페이지를 대조하고, 소개·FAQ·사례 정비부터 재측정까지 맡길 범위를 정하세요.</p>
+      <a class="button white shine" href="#consult" data-intent="agency">대행 상담하기 →</a>
+    </article>
+  </div>
+</section>
+<section class="wrap block" id="consult" hidden aria-labelledby="consult-title">
+  <div class="panel consult" data-ph-block>
+    <p class="kicker">비즈니스커리어컨설팅</p>
+    <h2 id="consult-title" tabindex="-1">GEO 상담</h2>
+    <form id="lead" class="form-grid" method="post">
+      <label class="wide">문의 분야<select name="intent"><option value="agency">AI 검색노출 진단·대행 상담</option><option value="education">GEO 교육 문의</option></select></label>
+      <label>이름 <small>필수</small><input required name="name" autocomplete="name" maxlength="100"></label>
+      <label>휴대폰 번호 또는 이메일 <small>필수</small><input required name="contact" maxlength="100" autocomplete="off"></label>
+      <label class="wide">문의 내용 <small>선택</small><textarea rows="4" maxlength="1500" name="message"></textarea></label>
+      <label hidden aria-hidden="true">웹사이트<input name="website" tabindex="-1" autocomplete="off"></label>
+      <label class="wide check" id="attach" hidden><input type="checkbox" name="include"><span>준비도 점수와 항목별 응답도 함께 보내기 <small>선택</small></span></label>
+      <label class="wide check"><input required type="checkbox" name="consent"><span><a href="/privacy.html" target="_blank" rel="noopener">개인정보 수집·이용</a>에 동의합니다. <small>필수</small></span></label>
+      <div class="wide row"><button class="white">문의 보내기</button><a class="more" href="https://pf.kakao.com/_xbrxjxkxj/chat" target="_blank" rel="noopener noreferrer">카카오톡 상담 ↗</a></div>
+    </form>
+    <p role="status" id="lead-status"></p>
+  </div>
+</section>
+<section class="wrap block faq" aria-labelledby="faq-title">
+  <h2 id="faq-title">자주 묻는 질문</h2>
+  <details><summary>GEO는 무엇이고 SEO와 어떻게 다른가요?</summary><p>SEO는 검색엔진이 페이지를 찾고 이해하기 쉽도록 정리하는 일입니다. GEO는 생성형 AI가 고객 질문에 답할 때 우리 업체를 정확히 설명하고 근거를 인용할 수 있도록 공개 정보를 정리하고 실제 답변을 확인하는 일입니다.</p></details>
+  <details><summary>점수가 높으면 ChatGPT가 추천하나요?</summary><p>추천 여부는 질문과 시점, 검색 설정에 따라 달라집니다. 준비도는 다섯 문항의 자가 평가이고, 기술 점수는 한 페이지의 검색 접근성과 정보 구조를 검사한 값입니다. 실제 언급과 출처는 AI 답변을 직접 확인해야 알 수 있습니다.</p></details>
+  <details><summary>매장이나 홈페이지가 없어도 되나요?</summary><p>네. 네이버 블로그, SNS, 강사 프로필처럼 고객이 볼 수 있는 채널을 기준으로 답하세요. 방문 매장이 없다면 출강 지역이나 온라인 진행 방식, 실제 상담 경로를 적으면 됩니다.</p></details>
+  <details><summary>진단 후 언제 다시 확인하면 좋을까요?</summary><p>수정 전 질문과 답변을 저장하세요. 홈페이지 수정일과 검색 반영 여부를 기록하고, 2~4주 뒤 같은 조건에서 답변을 비교해 보세요. 서비스마다 반영 시점이 달라 한 번의 변화만으로 효과를 확정하기 어렵습니다.</p></details>
+  <details><summary>교육과 대행 비용은 어떻게 정하나요?</summary><p>자가진단과 웹 진단실은 무료입니다. 교육은 인원, 시간, 실습할 채널 수에 따라 견적을 드립니다. 대행은 점검할 질문과 페이지 수, 수정할 자료와 재측정 범위를 확인하고 비용을 협의합니다.</p></details>
+</section>
+</main>
+<footer class="wrap"><a href="/">BCC 비즈니스커리어컨설팅</a><a href="/geo-education/">GEO 교육</a><a href="/privacy.html">개인정보처리방침</a></footer>
+</body></html>

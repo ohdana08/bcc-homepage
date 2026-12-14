@@ -27,7 +27,7 @@
   if (/^\/admin/.test(path) || /^\/gyeol\//.test(path)) return;
 
   // 로그인·구매자 전용 영역: 페이지뷰만 보내고 세션 리플레이는 끈다.
-  var NO_REPLAY = false; // 회원·결제 페이지 제거(2026-11-12)로 녹화 제외 대상 없음
+  var NO_REPLAY = /^\/geo-check(?:\/|$)/.test(path); // Never replay customer audit data
 
   // QA state survives the dedicated intake loader's canonical URL cleanup.
   var inquiryTest = false;
@@ -79,7 +79,7 @@
     capture_pageleave: true,              // 체류시간·이탈 계산용
     respect_dnt: true,
     disable_session_recording: NO_REPLAY,
-    autocapture: INTAKE ? false : {
+    autocapture: (INTAKE || NO_REPLAY) ? false : {
       capture_copied_text: false,
       element_allowlist: ['a', 'button', 'form', 'input', 'select', 'textarea', 'label']
     },
