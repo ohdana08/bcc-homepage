@@ -66,7 +66,10 @@ export function updatedPages() {
   count('centerCount', groups.length);
   count('imageCount', paths.size);
   const instructor = replaceRequired(read('ai-instructor/index.html'), /<strong>\d+<\/strong><span>공개 후기 이미지\(장\)<\/span>/, '<strong>' + paths.size + '</strong><span>공개 후기 이미지(장)</span>');
-  return {'reviews.html': html, 'ai-instructor/index.html': instructor};
+  const automationPath = 'ai-automation-education/index.html';
+  let automation = replaceRequired(read(automationPath), /전체 과정 후기 이미지 \d+장 보기/, '전체 과정 후기 이미지 ' + paths.size + '장 보기');
+  automation = replaceRequired(automation, /data-count="\d+">\d+<\/span>장<\/strong><span>전체 과정 공개 후기 이미지/, 'data-count="' + paths.size + '">' + paths.size + '</span>장</strong><span>전체 과정 공개 후기 이미지');
+  return {'reviews.html': html, 'ai-instructor/index.html': instructor, [automationPath]: automation};
 }
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   for (const [name, result] of Object.entries(updatedPages())) {
