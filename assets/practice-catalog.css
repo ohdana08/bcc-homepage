@@ -1,5 +1,5 @@
 .catalog{padding:54px 6vw;background:#f7f6ef;scroll-margin-top:70px}.catalog h2{font-size:48px}.catalog h3{margin:34px 0 12px}.items{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px}.item{display:flex;flex-direction:column;padding:20px;background:white;color:#172822;border:1px solid #deddd4;border-radius:16px;text-decoration:none}.item strong{font-size:19px}.item p,.item small{margin:8px 0;color:#48534b}.item aside{margin:12px 0;font-size:13px}.item label{display:inline-flex;align-items:center;margin:2px}.item img{width:19px;height:19px}.item em{margin-top:auto;color:#176649;font-size:14px;font-style:normal;font-weight:bold}
-.catalog{scroll-margin-top:85px}.catalog .class-list article{display:flex;flex-direction:column;padding:20px;background:white;border:1px solid #deddd4;border-radius:16px}.class-list article h3{margin:8px 0;font-size:21px}.class-list .models span{display:inline-flex;align-items:center;gap:5px;margin-right:8px}.class-list .models img{width:22px;height:22px}.class-list .go,.class-list .extra{display:block;margin-top:10px;color:#185835}.class-list details{padding:8px}.class-list summary{cursor:pointer;font-weight:700}.class-list details a{display:inline-block;padding:6px}.class-list article.setup>h3{display:none}.catalog label{pointer-events:none}
+.catalog{scroll-margin-top:85px}.catalog label{pointer-events:none}
 
 
 .catalog .practice{--tone:#ff363e;position:relative;border:3px solid var(--tone);background:linear-gradient(145deg,#101012 45%,color-mix(in srgb,var(--tone) 11%,#101012));color:#fff;border-radius:18px;padding:54px 22px 22px;min-height:215px}
@@ -12,3 +12,147 @@
 .practice .logo-line{display:flex;align-items:start;gap:18px;flex-wrap:wrap}.logo-line figure{display:grid;justify-items:center;gap:5px;margin:0}.catalog .practice .logo-line img{width:38px;height:38px;object-fit:contain;background:transparent}.logo-line figcaption{color:white;font-size:13px}.mono-light{filter:brightness(0) invert(1)}.jump-code{display:inline-block;color:#17241e;font-weight:750}.practice form{scroll-margin-top:100px}.practice form label{color:white}.practice form input{background:white;color:#121212;border:2px solid var(--tone);min-height:44px}.practice form input::placeholder{color:#555}
 .catalog .practice{padding:20px}.exercise-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:12px}.catalog .exercise-head>strong,.catalog .exercise-head>h3{font-size:clamp(24px,2vw,31px);line-height:1.22;letter-spacing:-.045em;font-weight:800;margin:0;color:white;word-break:keep-all;overflow-wrap:anywhere}.exercise-ref{display:grid;justify-items:end;gap:6px;flex:none}.catalog .exercise-ref .active{position:static;margin:0}.catalog .exercise-ref aside,.catalog .exercise-ref .models{margin:0}.catalog .exercise-ref .logo-line{gap:5px;justify-content:flex-end}.catalog .exercise-ref .logo-line img{width:17px;height:17px}.exercise-ref .logo-line figure{gap:2px}.exercise-ref figcaption,.catalog .exercise-ref aside p{font-size:10px;line-height:1.25;color:#c7c1c5}.catalog .exercise-ref aside p{margin:0 0 4px;text-align:right}.exercise-ref .models:empty{display:none}
 .catalog .practice .go{font-weight:700;text-decoration:none}
+
+/* Classroom cards use the same dark surface as the other practice tools.
+   Keep a solid surface even when the browser cannot render color-mix(). */
+.class-list .practice {
+  background-color: #101012;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#classroom {
+  padding-block: clamp(26px, 3vw, 44px);
+  font-family: "Wanted Sans Variable", "Wanted Sans", var(--font);
+}
+#classroom > h2 {
+  margin-bottom: 22px;
+  font-size: clamp(32px, 3.5vw, 48px);
+}
+#classroom > h3 {
+  margin: 36px 0 16px;
+  font-size: clamp(20px, 1.8vw, 26px);
+}
+.class-list {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+.class-list .exercise-head > h3 {
+  font-size: clamp(22px, 1.8vw, 27px);
+  line-height: 1.3;
+  text-wrap: balance;
+}
+.class-list .exercise-ref figcaption { font-size: 12px; }
+.class-list .practice > small {
+  margin-bottom: 6px;
+  font-size: 14px;
+  font-weight: 650;
+}
+.class-list .practice:not(.setup) > p {
+  margin-bottom: auto;
+  padding-bottom: 18px;
+}
+.class-list .practice > a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 700;
+}
+.class-list .practice > .go {
+  border-top: 1px solid #ffffff38;
+  padding-top: 10px;
+}
+/* Align the titles, descriptions and entry links within each course row. */
+@supports (grid-template-rows: subgrid) {
+  .class-list .practice:not(.setup) {
+    display: grid;
+    grid-row: span 5;
+    grid-template-rows: subgrid;
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 0;
+  }
+  .class-list .go { grid-row: 5; }
+}
+.catalog .class-list .extra {
+  font-size: 14px;
+  color: #e4e1e6;
+}
+.class-list a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.class-list :is(a, summary) { scroll-margin-top: 96px; }
+.class-list :is(a, summary):focus-visible {
+  outline: 3px solid #e9ed12;
+  outline-offset: 3px;
+}
+
+/* One compact installation panel, with native keyboard-operated disclosures. */
+.class-list .setup {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  min-height: 0;
+  column-gap: 16px;
+}
+.setup .exercise-head { grid-column: 1 / -1; margin-bottom: 0; }
+.setup > a { grid-area: 2 / 2; font-size: 15px; }
+.setup .tool-options {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: start;
+  gap: 10px;
+  margin-top: 8px;
+}
+.class-list summary {
+  padding: 11px 14px;
+  min-height: 46px;
+  background: #ffffff0e;
+  border: 1px solid #ffffff42;
+  border-radius: 9px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.class-list details[open] > summary, .class-list summary:hover {
+  border-color: #ff888d;
+  background: #ffffff16;
+}
+.class-list details > div:not(.video-list) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 12px;
+}
+.class-list details a { display: inline-flex; align-items: center; min-height: 44px; padding-inline: 4px; font-size: 15px; }
+.class-list .video-list details { margin-top: 8px; }
+/* The final disclosure sits on the right. Expand its list to the entire panel. */
+@supports (width: 1cqi) {
+  .setup .tool-options { container-type: inline-size; }
+  .tool-options > details[open] > .video-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr));
+    column-gap: 10px;
+    width: 100cqi;
+    margin-inline-start: calc(100% - 100cqi);
+  }
+}
+.class-list .tool-use {
+  display: block;
+  margin-top: 4px;
+  color: #d8d5d9;
+  font-size: 14px;
+  font-weight: 400;
+}
+@media (max-width: 1060px) {
+  .class-list, .setup .tool-options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 720px) {
+  .class-list { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .class-list .practice { padding: 18px; }
+  .class-list .setup { display: flex; align-items: stretch; }
+  .setup .exercise-head { margin-bottom: 10px; }
+  .setup .tool-options { margin-block: 16px 4px; }
+  .setup > a { align-self: flex-start; }
+}
+@media (max-width: 540px) {
+  .setup .tool-options { grid-template-columns: minmax(0, 1fr); }
+}
