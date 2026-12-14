@@ -172,3 +172,29 @@ test('finance payments and voids bind case, expected revision and retry key with
   const r = await call(fixture(), { action: 'finance_void', case_id: CASE, expected_revision: 3, mutation_id: randomUUID(), payment_id: payment.id, reason: '입력 오류' }, { financeDb, reqHeaders: financeHeaders });
   assert.equal(r.statusCode, 200); assert.equal(received[2].p_action, 'void'); assert.equal(received[2].p_payload.reason, '입력 오류');
 });
+
+test('GEO reports and links require admin, only the ledger owner can add matched amounts',async()=>{
+  const id=randomUUID();
+  const db=fixture({rpcHandlers:{
+    geo_report:()=>({data:{groups:[],applications:[{id,case_id:CASE}]} }),
+    geo_link:p=>({data:{ok:p.p_admin===ADMIN_ID}})
+  }});
+  const body={action:'geo_report',from:'2026-12-01',until:'2026-12-14',finance:false};
+  const link={action:'geo_link',reference:id,expected:null,case_id:CASE};
+  const denied={reqHeaders:{authorization:'Bearer '+MEMBER_TOKEN}};
+  assert.equal((await call(db,body,denied)).statusCode,403);
+  assert.equal((await call(db,link,denied)).statusCode,403);
+  assert.equal((await call(db,link)).body.ok,true);
+  assert.equal((await call(db,{...link,amount:500})).statusCode,400);
+  assert.equal((await call(db,{...body,until:'2026-10-01'})).statusCode,400);
+  assert.equal((await call(db,body)).body.applications[0].amounts,undefined);
+  body.finance=true;
+  assert.equal((await call(db,body)).statusCode,401);
+  assert.equal((await call(db,body,{reqHeaders:financeHeaders,financeDb:financeFixture({owner:false})})).statusCode,403);
+  const financeDb=financeFixture({tables:{lecture_finance_links:[
+    {case_id:CASE,owner_id:OWNER,contract_amount:400,received_amount:280,notes:'never'},
+    {case_id:CASE,owner_id:randomUUID(),contract_amount:900,received_amount:700}
+  ]}});
+  const report=(await call(db,body,{reqHeaders:financeHeaders,financeDb})).body;
+  assert.deepEqual(report.applications[0].amounts,{contract:400,received:280});
+});

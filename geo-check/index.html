@@ -20,7 +20,7 @@
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"WebApplication","name":"BCC GEO 진단실","url":"https://bccconsulting.kr/geo-check/","description":"AI 검색노출 준비도 자가진단, 공개 홈페이지 기술 점검과 실제 AI 답변 기록","applicationCategory":"BusinessApplication","operatingSystem":"웹 브라우저","inLanguage":"ko","offers":{"@type":"Offer","price":0,"priceCurrency":"KRW"},"provider":{"@type":"Organization","name":"비즈니스커리어컨설팅","alternateName":"BCC","url":"https://bccconsulting.kr/"}}
 </script>
-<script type="module" src="/geo-check/app.js"></script>
+<script type="module" src="/geo-check/app.js?v=funnel1"></script>
 </head>
 <body>
 <svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
@@ -123,7 +123,7 @@
     <article class="panel">
       <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2 11l14-7 14 7-14 7zM7 14v9q9 7 18 0v-9M30 11v11"/></svg>
       <h3>GEO 교육받기</h3><p>오예림 강사와 고객 질문을 만들고 AI 답변을 비교합니다. 우리 팀이 직접 소개 문장과 근거 자료를 정리합니다.</p>
-      <a class="more" href="/geo-education/" target="_blank" rel="noopener">교육 과정과 실제 사례 ↗</a>
+      <a class="more" href="/geo-education/">교육 과정과 실제 사례 →</a>
       <a class="button" href="#consult" data-intent="education">교육 문의하기 →</a>
     </article>
     <article class="panel accent">
@@ -144,6 +144,7 @@
       <label class="wide">문의 내용 <small>선택</small><textarea rows="4" maxlength="1500" name="message"></textarea></label>
       <label hidden aria-hidden="true">웹사이트<input name="website" tabindex="-1" autocomplete="off"></label>
       <label class="wide check" id="attach" hidden><input type="checkbox" name="include"><span>준비도 점수와 항목별 응답도 함께 보내기 <small>선택</small></span></label>
+      <p class="wide fine">유입 경로와 진단 단계는 통계로 기록합니다. 신청 시 접수번호로 상담과 계약·입금 내역을 연결합니다. 이름과 연락처, 진단 답변은 방문 분석 도구에 보내지 않습니다.</p>
       <label class="wide check"><input required type="checkbox" name="consent"><span><a href="/privacy.html" target="_blank" rel="noopener">개인정보 수집·이용</a>에 동의합니다. <small>필수</small></span></label>
       <div class="wide row"><button class="white">문의 보내기</button><a class="more" href="https://pf.kakao.com/_xbrxjxkxj/chat" target="_blank" rel="noopener noreferrer">카카오톡 상담 ↗</a></div>
     </form>

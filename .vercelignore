@@ -41,3 +41,7 @@ test/lecture-desk*.test.js
 # Stock report classroom packaging and synthetic tests remain local.
 scripts/pack-stock-report.mjs
 test/classroom-stock-report.test.js
+
+# GEO operator schema and synthetic tests
+supabase/geo-funnel.sql
+test/geo-funnel.test.js

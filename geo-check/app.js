@@ -15,15 +15,7 @@ const download = (name, text, type) => {
   document.body.append(a); a.click(); a.remove();
   setTimeout(()=>URL.revokeObjectURL(a.href),30000);
 };
-const live = ['https://bccconsulting.kr','https://www.bccconsulting.kr'].includes(location.origin);
-const qa = new URLSearchParams(location.search).has('qa');
-if(live && !qa && !location.search){
-  const script=document.createElement('script');
-  script.src='/assets/bcc-analytics.js?v=geo261214';document.head.append(script);
-}
-function event(action){
-  if (!qa && live) window.gtag?.('event','geo_check_'+action,{page_type:'geo_check'});
-}
+import {preview,event,receipt} from './measure.js';
 if (matchMedia('(pointer:fine) and (prefers-reduced-motion:no-preference)').matches) {
   const hero=document.querySelector('.hero');
   hero.addEventListener('pointermove',e=>{
@@ -246,14 +238,17 @@ form.onsubmit=async e=>{
   const kind=fields.intent.value;
   const name=fields.namedItem('name').value.trim(),contact=fields.contact.value.trim();
   if(!name||!contact){notice('lead-status','이름과 연락처를 입력해 주세요.',true);return}
+  if(preview){notice('lead-status','미리보기에서는 문의를 전송하지 않습니다.');return}
+  const ticket=receipt(kind);
   const payload={name,contact,request_type:'general',consent:fields.consent.checked,website:fields.website.value,
-    message:['문의 분야 · '+topics[kind],fields.message.value.trim(),result&&fields.include.checked?summary():''].filter(Boolean).join('\n'),
-    source:'page=geo-check&intent='+kind};
+    message:['문의 분야 · '+topics[kind],ticket.reference?'GEO 접수번호 '+ticket.reference:'',fields.message.value.trim(),result&&fields.include.checked?summary():''].filter(Boolean).join('\n'),
+    source:ticket.source};
   btn.disabled=true;notice('lead-status','보내는 중입니다…');
   try{
     const response=await fetch('https://bcc-admin-eight.vercel.app/api/lead',{method:'POST',
       headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
     if(response.status!==201)throw Error(String(response.status));
+    ticket.accepted();
     form.reset();setTopic(kind);
     notice('lead-status','문의가 접수되었습니다. 남겨주신 연락처로 안내드리겠습니다.');event(kind+'_submitted');
   }catch(err){

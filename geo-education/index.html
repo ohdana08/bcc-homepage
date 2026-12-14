@@ -37,7 +37,7 @@
 }
 </script>
 <script defer src="/assets/education.js?v=20261107"></script>
-<script defer src="/assets/bcc-analytics.js?v=20261116a"></script>
+<script defer src="/assets/bcc-analytics.js?v=geo-funnel1"></script>
 <script defer src="/assets/bcc-inquiry.js?v=20261116a"></script>
 </head>
 <body class="has-hero">
@@ -256,7 +256,7 @@
     </div>
     <div class="lead-form-card">
       <h3>AI 검색노출(GEO) 교육 문의 남기기</h3>
-      <p class="lead-form-sub">연락처 남겨주시면 영업일 기준 하루 안에 답 드려요.</p>
+      <p class="lead-form-sub">연락처 남겨주시면 영업일 기준 하루 안에 답 드려요. 진단실에서 오신 경우 접수번호로 진단 경로와 상담·계약을 연결합니다.</p>
       <form id="bccLeadForm" novalidate>
         <div class="lf-row">
           <label for="lf-name">이름 <span class="lf-req">*</span></label>
@@ -349,32 +349,33 @@
   var form = document.getElementById('bccLeadForm');
   if (!form) return;
   var statusEl = document.getElementById('lf-status');
-  function collectSource() {
-    try {
-      var p = new URLSearchParams(window.location.search); var parts = [];
-      ['utm_source','utm_medium','utm_campaign','utm_content','utm_term'].forEach(function (k) { var v = p.get(k); if (v) parts.push(k + '=' + v); });
-      var src = parts.join('&');
-      if (!src) { var ref = document.referrer || ''; src = ref ? 'referrer=' + ref : 'direct'; }
-      return ('page=geo-education&' + src).slice(0, 200);
-    } catch (e) { return 'page=geo-education'; }
-  }
+  var traffic=import('/geo-check/measure.js').catch(function(){return null;});
   function inquiry(stage) { try { window.BCCInquiry?.simple(stage); } catch (e) {} }
   function setStatus(msg, kind) { if (!statusEl) return; statusEl.textContent = msg; statusEl.className = 'lf-status' + (kind ? ' lf-' + kind : ''); }
-  form.addEventListener('submit', function (e) {
+  form.addEventListener('submit', async function (e) {
     e.preventDefault();
     var btn = form.querySelector('.lf-submit');
     if (!form.name.value.trim() || !form.contact.value.trim()) { inquiry('validation_error'); setStatus('이름과 연락처를 입력해 주세요.', 'err'); return; }
     if (!form.consent.checked) { inquiry('validation_error'); setStatus('개인정보 수집·이용 동의가 필요합니다.', 'err'); return; }
+    if(btn.disabled)return;
+    btn.disabled=true;
+    var meter=await traffic;
+    if(!meter){btn.disabled=false;setStatus('문의 양식을 다시 불러와 주세요.','err');return;}
+    if(meter.preview || window.BCCInquiry?.isTest){
+      btn.disabled=false;setStatus('미리보기에서는 문의를 전송하지 않습니다.','');return;
+    }
+    var ticket=meter?.receipt('education');
     var payload = {
       name: form.name.value.trim(), contact: form.contact.value.trim(), request_type: form.request_type.value,
-      message: '문의 분야: AI 검색노출(GEO) 교육\n' + form.message.value.trim(),
-      source: collectSource(), consent: true, website: form.website.value
+      message: '문의 분야: AI 검색노출(GEO) 교육\n' + (ticket?.reference?'GEO 접수번호 '+ticket.reference+'\n':'') + form.message.value.trim(),
+      source: ticket?.source.replace('page=geo-check','page=geo-education') || 'page=geo-education', consent: true, website: form.website.value
     };
     inquiry('submit_attempt');
     btn.disabled = true; setStatus('보내는 중…', '');
     fetch(LEAD_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
     .then(function (res) {
       if (res.status === 201) {
+        ticket?.accepted();
         inquiry('submit_success');
         setStatus('문의가 접수되었습니다. 남겨주신 연락처로 안내드릴게요.', 'ok'); form.reset();
         try { if (typeof gtag === 'function') gtag('event', window.BCCInquiry?.isTest ? 'qa_lead_form_submitted' : 'lead_form_submitted', { request_type: payload.request_type, education_topic: 'geo' }); } catch (e) {}

@@ -37,6 +37,19 @@
     if (inquiryTest) sessionStorage.setItem('bcc-inquiry-test', '1');
   } catch (e) { /* Explicit URL test detection above still applies. */ }
 
+  // Carry only normalized campaign labels to a later GEO check in the same tab.
+  if (!NO_REPLAY && !INTAKE && !inquiryTest && !window.navigator?.globalPrivacyControl && window.navigator?.doNotTrack !== '1'
+      && /^https:\/\/(www\.)?bccconsulting\.kr$/.test(location.origin)
+      && (/[?&]utm_source=/.test(location.search) || (document.referrer && !document.referrer.startsWith(location.origin + '/')))) {
+    import('/geo-check/traffic.js').then(function (m) {
+      var here = new URL(location.href);
+      if (!m.testing(here)) m.entry(here,document.referrer,sessionStorage,Date.now(),undefined,true);
+    }).catch(function () {});
+  }
+  function refOrigin(value) {
+    try { return value ? new URL(value).origin + '/' : ''; } catch (e) { return ''; }
+  }
+
   /* ---------- GA4 ---------- */
   // The directory owns its GA setup, URL sanitization and QA event namespace.
   // All directory entry paths use that loader; PostHog stays shared.
@@ -51,7 +64,8 @@
       window.gtag = function () { window.dataLayer.push(arguments); };
     }
     window.gtag('js', new Date());
-    window.gtag('config', GA4_ID);
+    if (NO_REPLAY) window.gtag('config', GA4_ID, {page_referrer:refOrigin(document.referrer)});
+    else window.gtag('config', GA4_ID);
   }
 
   /* ---------- PostHog ---------- */
@@ -94,7 +108,8 @@
     sanitize_properties: function (props) {
       props.is_test = inquiryTest;
       if (props.$current_url) props.$current_url = scrubUrl(props.$current_url);
-      if (props.$referrer) props.$referrer = scrubUrl(props.$referrer);
+      if (props.$referrer) props.$referrer = NO_REPLAY ? refOrigin(props.$referrer) : scrubUrl(props.$referrer);
+      if (NO_REPLAY && props.$initial_referrer) props.$initial_referrer = refOrigin(props.$initial_referrer);
       if (props.$pathname && /\/(mypage|course-)/.test(props.$pathname)) props.$title = '[masked]';
       return props;
     }

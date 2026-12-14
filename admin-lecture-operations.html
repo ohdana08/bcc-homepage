@@ -6,7 +6,8 @@
   <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
   <title>강의 운영실 | BCC</title><link rel="icon" href="/logo.png">
   <link rel="stylesheet" href="/lecture-operations/style.css">
-  <script type="module" src="/lecture-operations/app.js"></script>
+  <script type="module" src="/lecture-operations/app.js?v=geo1"></script>
+  <link rel="stylesheet" href="/lecture-operations/geo.css">
 </head>
 <body>
 <nav aria-label="강의 통합 관리" style="padding:10px 20px;background:#163e32;color:white"><a href="/admin-lecture-desk.html" style="color:white;font-size:14px">← 강의 업무 한곳에서 · 문의·제안·자료 보기</a></nav>
@@ -22,6 +23,7 @@
         <button type="button" data-view="calendar"><span>▦</span> 확정 일정</button>
         <button type="button" data-view="settlements"><span>₩</span> 청구·입금</button>
       </nav>
+      <button type="button" id="geo-open" class="button wide" aria-haspopup="dialog">GEO 채널별 성과 ↗</button>
       <div class="sidebar-links"><p class="nav-label">기존 업무 바로가기</p><a href="/admin-lecture-requests.html">기관·문의 원문 ↗</a><a href="/admin-proposals.html">제안 운영실 ↗</a><a href="/admin-training-needs.html">교육생 수요조사 ↗</a><a href="https://bcc-admin-eight.vercel.app/finance" target="_blank" rel="noopener noreferrer">기존 강의 수입 장부 ↗</a></div>
       <p class="sidebar-note">문의부터 강의 준비와 입금까지<br>한 강의의 기록으로 이어집니다.</p>
     </aside>
@@ -38,6 +40,25 @@
       </div>
     </main>
   </div>
+  <dialog id="geo-report" aria-labelledby="geo-title">
+    <div class="dialog-head"><div><p class="eyebrow">GEO 진단실 · 유입일 기준</p><h2 id="geo-title">채널별 성과</h2></div><button class="icon-button" id="geo-close" aria-label="성과 창 닫기">×</button></div>
+    <form id="geo-dates" class="geo-controls">
+      <label>첫 방문일 시작<input type="date" name="since" required></label>
+      <label>종료<input type="date" name="until" required></label>
+      <label>집계 단위<select name="group"><option value="channel">채널</option><option value="campaign">채널·매체·캠페인·콘텐츠</option></select></label>
+      <button class="button primary">조회</button>
+      <button type="button" class="button" id="geo-finance">재무 로그인</button>
+    </form>
+    <details id="geo-links"><summary>채널별 진단 링크 복사</summary><div class="geo-controls">
+      <label>게시 채널<select id="geo-channel"></select></label>
+      <label>캠페인<input id="geo-campaign" maxlength="32" value="geo_check"></label>
+      <label>게시물 구분<input id="geo-content" maxlength="24" value="profile"></label>
+      <button type="button" class="button" id="geo-copy">링크 복사</button></div>
+      <p>영문 소문자로 시작하고 숫자, 밑줄, 하이픈만 추가하세요. 고객 정보는 넣지 마세요.</p>
+      <output id="geo-url"></output>
+    </details>
+    <p id="geo-notice" role="status"></p><div id="geo-body"></div>
+  </dialog>
   <dialog id="finance-login"><form id="finance-login-form"><div class="dialog-head"><div><p class="eyebrow">강의 수입 장부</p><h2>재무 소유자 로그인</h2></div><button type="button" id="close-finance" class="icon-button" aria-label="로그인 창 닫기">×</button></div><p>현재 사용 중인 장부를 연결합니다. 재무 소유자 계정으로 로그인하면 강의 수입만 조회할 수 있습니다.</p><label>이메일<input name="email" type="email" autocomplete="username" required></label><label>비밀번호<input name="password" type="password" autocomplete="current-password" required></label><p id="finance-login-error" class="error-text" role="alert"></p><button class="button primary wide" type="submit">장부 연결</button></form></dialog>
   <dialog id="void-dialog"><form id="void-form"><div class="dialog-head"><h2>입금·환급 기록 취소</h2><button type="button" id="close-void" class="icon-button" aria-label="기록 취소 창 닫기">×</button></div><p>취소한 기록은 합계에서 제외되며, 원본과 사유는 이력에 남습니다.</p><label>취소 사유<textarea name="reason" maxlength="500" required></textarea></label><button class="button primary wide" type="submit">사유를 남기고 기록 취소</button></form></dialog>
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>

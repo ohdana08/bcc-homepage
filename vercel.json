@@ -7,6 +7,10 @@
   ],
   "rewrites": [
     {
+      "source": "/api/geo-funnel",
+      "destination": "/api/claude101-suite?fn=geo-funnel"
+    },
+    {
       "source": "/api/mentoring-admin",
       "destination": "/api/claude101-suite?fn=mentoring-admin"
     },

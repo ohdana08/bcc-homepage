@@ -23,7 +23,9 @@ import { classroomPreview } from '../lib/classroom-preview.js';
 
 import {abcPace} from '../lib/abc-pace.js';
 import { handleZoo } from '../lib/zoo-api.js';
+import { handleGeoFunnel } from '../lib/geo-check/funnel.js';
 const HANDLERS = {
+  'geo-funnel': handleGeoFunnel,
   zoo: handleZoo,
   'abc-pace': abcPace,
   'classroom-preview': classroomPreview,

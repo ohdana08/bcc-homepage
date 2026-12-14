@@ -1,0 +1,81 @@
+import {attribution,entry,cleanPath,testing,recentCheck,leadSource,validTags,isId} from './traffic.js';
+
+const url=new URL(location.href);
+const education=/^\/geo-education(?:\/|$)/.test(url.pathname);
+const production=['https://bccconsulting.kr','https://www.bccconsulting.kr'].includes(url.origin);
+export const preview=!production || testing(url);
+const optedOut=navigator.globalPrivacyControl===true || navigator.doNotTrack==='1';
+let visit,store,finished=false;
+const finishKey='bcc-geo-completed-v1';
+const pendingKey='bcc-geo-receipts-v1';
+function pending(){
+  try {
+    const entries=JSON.parse(store.getItem(pendingKey));
+    return entries.filter(x=>x.at>Date.now()-86400000 && x.at<=Date.now() && validTags(x)
+      && isId(x.id) && isId(x.reference) && ['agency','education'].includes(x.intent)).slice(-5);
+  }catch{return []}
+}
+function remember(entries){try{store?.setItem(pendingKey,JSON.stringify(entries.slice(-5)))}catch{}}
+async function send(step,row){
+  const {id,channel,medium,campaign,content,reference,intent,afterCheck}=row;
+  for (const wait of [0,1000,4000]) {
+    if(wait)await new Promise(resolve=>setTimeout(resolve,wait));
+    try {
+      const r=await fetch('/api/geo-funnel',{method:'POST',credentials:'omit',keepalive:true,
+        referrerPolicy:'origin',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({id,channel,medium,campaign,content,step,reference,intent,afterCheck})});
+      if(r.ok){if(reference)remember(pending().filter(x=>x.reference!==reference));return}
+      if(r.status<500 && r.status!==429)return;
+    }catch{}
+  }
+}
+if(!preview && !optedOut){
+  try{store=sessionStorage}catch{}
+  try{
+    if(education){
+      entry(url,document.referrer,store,Date.now(),undefined,true);
+      visit=recentCheck(store);
+    }else{
+      visit=entry(url,document.referrer,store);
+      const path=cleanPath(url,visit);
+      if(location.pathname+location.search+location.hash!==path)history.replaceState(history.state,'',path);
+      window.dataLayer=window.dataLayer||[];
+      window.gtag=window.gtag||function(){window.dataLayer.push(arguments)};
+      const script=document.createElement('script');
+      script.src='/assets/bcc-analytics.js?v=geo-funnel1';
+      document.head.append(script);
+    }
+  }catch{/* Storage, analytics and history are optional. */}
+  if(visit){
+    try{finished=store?.getItem(finishKey)===visit.id}catch{}
+    if(!education)void send('visit',visit);
+    for(const row of pending())void send('submitted',row);
+  }
+}
+export function event(action){
+  if(!visit)return;
+  if(action==='finish'){
+    finished=true;
+    try{store?.setItem(finishKey,visit.id)}catch{}
+  }
+  if(['start','finish','audit'].includes(action))void send(action,visit);
+  try{window.gtag?.('event','geo_check_'+action,{page_type:'geo_check',geo_channel:visit.channel,
+    geo_medium:visit.medium,geo_campaign:visit.campaign,geo_content:visit.content})}catch{}
+}
+export function receipt(intent){
+  if(!visit){
+    const page=education?'geo-education':'geo-check';
+    const params=new URLSearchParams({page,intent});
+    if(education && !optedOut){
+      const tags=attribution(url,document.referrer);
+      for(const [k,v] of Object.entries(tags))if(v)params.set('utm_'+(k==='channel'?'source':k),v);
+    }
+    return {source:params.toString(),accepted(){}};
+  }
+  const reference=crypto.randomUUID();
+  return {source:leadSource(visit,reference,intent),reference,accepted(){
+    const row={...visit,reference,intent,afterCheck:finished,at:Date.now()};
+    remember([...pending(),row]);
+    void send('submitted',row);
+  }};
+}
