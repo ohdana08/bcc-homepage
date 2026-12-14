@@ -70,7 +70,7 @@ test('분석 이벤트에는 선택한 고정 분야만 포함하고 문의 원�
   assert.equal(local.events.length, 0);
 });
 
-const home = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const home = readFileSync(new URL('../education.html', import.meta.url), 'utf8');
 const leadSource = [...home.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)]
   .map(match => match[1]).find(script => script.includes('var LEAD_ENDPOINT'));
 function leadForm({ status = 201, message = '교육을 문의합니다.' } = {}) {
@@ -143,3 +143,21 @@ test('접수 제한 응답은 작성 내용을 보존하고 재시도할 수 있
   assert.equal(p.button.disabled, false);
   assert.match(p.statusEl.textContent, /잠시 후/);
 });
+
+for (const path of ['education.html','ai-automation-education/index.html']) {
+  test(path + ' keeps the AI visit under the source length limit without raw query or referrer', () => {
+    const html = readFileSync(new URL('../'+path,import.meta.url),'utf8');
+    const fn = html.match(/  function collectSource\(\) \{[\s\S]*?\n  \}/)[0];
+    const ai = {provider:'perplexity',evidence:'both',visit:'6f583421-a919-4478-a4db-4a0624139c64'};
+    const ctx = {URL,URLSearchParams,document:{referrer:'https://perplexity.ai/search/PRIVATE'},
+      window:{BCCAI:{get:()=>ai},location:{search:'?utm_source=perplexity.ai&utm_term=PRIVATE&utm_content=hello%26ai_provider%3Dclaude&utm_campaign='+'a'.repeat(64)}}};
+    const source = vm.runInNewContext(fn+';collectSource()',ctx);
+    assert.ok(source.length<=200);
+    assert.doesNotMatch(source,/PRIVATE|claude/);
+    const p = new URLSearchParams(source);
+    assert.equal(p.get('ai_visit'),ai.visit);
+    assert.equal(p.get('ai_provider'),ai.provider);
+    assert.equal(p.get('ai_evidence'),ai.evidence);
+    assert.equal(p.get('utm_source'),'perplexity.ai');
+  });
+}

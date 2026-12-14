@@ -222,3 +222,17 @@ test('lecture request: loopback HTTP round-trip uses the real handlers and never
   assert.match(mobileHtml, /src="\/lecture-request\/" width="390" height="844"/);
   assert.equal(mobileHtml.includes('https://'), false);
 });
+
+test('AI referral is independent of reported discovery and cannot be overwritten on edit', async () => {
+  const db = createLectureFixture();
+  const ai = {provider:'chatgpt', evidence:'both', visit:randomUUID()};
+  const {body,receipt} = await submitted(db, {payload:payload({ai:{...ai,raw:'ignored'}, discovery_source:'Gemini'})});
+  const saved = () => db.tables.lecture_requests[0].payload;
+  assert.deepEqual(saved().ai, ai);
+  assert.equal(saved().discovery_source, 'Gemini');
+  const updated = await call(db, {...body, action:'update', receipt, expected_revision:1,
+    payload:payload({ai:{provider:'claude', evidence:'utm'}, discovery_source:'지인·기관 추천'})});
+  assert.equal(updated.statusCode, 200);
+  assert.deepEqual(saved().ai, ai);
+  assert.equal(saved().discovery_source, '지인·기관 추천');
+});

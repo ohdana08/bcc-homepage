@@ -130,3 +130,14 @@ test('wrong name/phone guesses are throttled per ip', async () => {
   const r2 = res(); await handleToolLeads(req({ action: 'recall', name: 'x', phone: '01099998888' }, { 'x-forwarded-for': '5.6.7.8' }), r2, { db });
   assert.equal(r2.code, 404);
 });
+
+test('tool requests store only normalized AI evidence alongside the original campaign', async () => {
+  const db = fakeDb();
+  const source = {utm_source:'youtube', ai_provider:'claude', ai_evidence:'referrer', ai_visit:'6f583421-a919-4478-a4db-4a0624139c64'};
+  const r = res();
+  await handleToolLeads(req({...valid(),source}),r,{db,rateSecret:'s'});
+  assert.equal(r.code,200);
+  assert.deepEqual(db.rows[0].source,source);
+  assert.deepEqual(normalizeLead({...valid(),source:{...source,ai_evidence:'unknown'}}).source,{utm_source:'youtube'});
+  assert.equal(normalizeLead({...valid(),source:{...source,ai_visit:'private'}}).source.ai_visit,undefined);
+});

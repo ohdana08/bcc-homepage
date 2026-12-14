@@ -129,7 +129,7 @@
       '<div class="f"><label for="bccgPhone">휴대전화 번호 (필수)</label><input id="bccgPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="010-1234-5678" maxlength="13"></div>' +
       '<div class="f"><label for="bccgEmail">이메일 <em>(선택)</em></label><input id="bccgEmail" type="email" autocomplete="email" maxlength="254"></div>' +
       '<div class="hp" aria-hidden="true"><label for="bccgWeb">웹사이트</label><input id="bccgWeb" tabindex="-1" autocomplete="off"></div>' +
-      '<div class="nt"><b>개인정보 수집·이용 안내</b><br>수집 항목: 이름, 휴대전화 번호, 이메일(선택), 들어온 경로 표시. 이용 목적: 도구 이용자 확인, 이용 안내·문의 응대, 도구 개선 통계. 보유 기간: 신청일부터 1년(삭제 요청 시 바로 삭제). 동의를 거부할 수 있으며, 거부하면 도구를 이용할 수 없습니다.<br>신청 내용은 미국 Vercel 서버를 거쳐 처리되고 대한민국 서울의 Supabase DB에 저장됩니다. 도구에 입력하는 답은 서버로 보내지 않고 이 기기에만 저장됩니다. <a href="/privacy.html#tool-leads" target="_blank" rel="noopener">개인정보처리방침</a></div>' +
+      '<div class="nt"><b>개인정보 수집·이용 안내</b><br>수집 항목: 이름, 휴대전화 번호, 이메일(선택), 들어온 경로 표시(AI 서비스명·유입 근거·임의 방문번호 포함). 이용 목적: 도구 이용자 확인, 이용 안내·문의 응대, 도구 개선 통계. 보유 기간: 신청일부터 1년(삭제 요청 시 바로 삭제). 동의를 거부할 수 있으며, 거부하면 도구를 이용할 수 없습니다.<br>신청 내용은 미국 Vercel 서버를 거쳐 처리되고 대한민국 서울의 Supabase DB에 저장됩니다. 도구에 입력하는 답은 서버로 보내지 않고 이 기기에만 저장됩니다. <a href="/privacy.html#tool-leads" target="_blank" rel="noopener">개인정보처리방침</a></div>' +
       '<label class="ag"><input type="checkbox" id="bccgC1"> <span>[필수] 개인정보 수집·이용에 동의합니다.</span></label>' +
       '<label class="ag"><input type="checkbox" id="bccgC2"> <span>[필수] 신청 내용이 미국 Vercel 서버를 거쳐 처리되는 국외 처리에 동의합니다.</span></label>' +
       '<label class="ag"><input type="checkbox" id="bccgC3"> <span>[선택] BCC 강의·무료 도구 소식을 문자·이메일로 받겠습니다. 동의하지 않아도 도구를 쓸 수 있습니다.</span></label>' +
@@ -194,6 +194,15 @@
       if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { show('이메일 주소를 확인해 주세요.'); return; }
       if (!box.querySelector('#bccgC1').checked || !box.querySelector('#bccgC2').checked) { show('[필수] 동의 2개에 체크해 주세요.'); return; }
       var src = {}; try { src = JSON.parse(lsGet(TOUCH) || '{}') || {}; } catch (x) {}
+      // Freeze attribution at submission, including offline retries.
+      try {
+        var ai = window.BCCAI?.get();
+        if (ai) {
+          src.ai_provider = ai.provider;
+          src.ai_evidence = ai.evidence;
+          src.ai_visit = ai.visit;
+        }
+      } catch (e) {}
       btn.disabled = true; btn.textContent = '확인하는 중…';
       var payload = { action: 'submit', tool: tool, name: name, phone: ph, email: email, consent: true, overseas_consent: true,
           marketing_consent: box.querySelector('#bccgC3').checked, consent_version: CONSENT, website: box.querySelector('#bccgWeb').value, source: src };

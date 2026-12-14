@@ -21,6 +21,8 @@ function updateJourney() {
     const url = new URL('/embed', editorOrigin);
     url.searchParams.set('journey', panel);
     if (currentNotice) url.searchParams.set('noticeUrl', currentNotice);
+    const attribution = window.BCCAI?.get();
+    if (attribution) url.searchParams.set('bcc_ai',attribution.provider);
     editorFrame.src = url.href;
   } else {
     editorFrame.contentWindow.postMessage({type:'fit-panel', panel}, editorOrigin);

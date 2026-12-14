@@ -1,29 +1,29 @@
 #geo-open{margin-top:14px;background:var(--sage);color:var(--ink)}
-#geo-report{width:min(1160px,96vw);max-height:92dvh;overflow:auto;overscroll-behavior:contain}
-#geo-report .dialog-head{position:sticky;top:-26px;z-index:1;background:var(--paper);padding-top:8px}
-#geo-report .geo-controls{display:flex;align-items:end;gap:10px;flex-wrap:wrap}
-#geo-report label{margin:0;min-width:0;max-width:100%}
-#geo-report input,#geo-report select{min-width:0;max-width:100%;width:100%;font-size:13px}
-#geo-report details{margin:16px 0;padding:14px;border:1px solid var(--line);border-radius:10px}
-#geo-report summary{font-size:14px;font-weight:700;cursor:pointer}
-#geo-report details .geo-controls{margin-top:16px}
-#geo-report output,#geo-report code{word-break:break-all;user-select:all;font-size:13px}
-#geo-report .geo-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
-#geo-report table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:13px;font-variant-numeric:tabular-nums}
-#geo-report :is(th,td){padding:13px 10px;text-align:right;border-bottom:1px solid var(--line)}
-#geo-report tr>*:first-child{text-align:left;white-space:normal;min-width:105px;max-width:250px;overflow-wrap:anywhere}
-#geo-report thead,#geo-report tfoot{background:var(--sage);font-weight:700}
-#geo-report h3{margin:24px 0 8px}
-#geo-report .geo-row{padding:15px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
-#geo-report .geo-row p{margin:5px 0}
-#geo-report .geo-row b{font-size:14px}
-#geo-report .geo-row select{max-width:340px}
+:is(#geo-report,#ai-report){width:min(1160px,96vw);max-height:92dvh;overflow:auto;overscroll-behavior:contain}
+:is(#geo-report,#ai-report) .dialog-head{position:sticky;top:-26px;z-index:1;background:var(--paper);padding-top:8px}
+:is(#geo-report,#ai-report) .geo-controls{display:flex;align-items:end;gap:10px;flex-wrap:wrap}
+:is(#geo-report,#ai-report) label{margin:0;min-width:0;max-width:100%}
+:is(#geo-report,#ai-report) input,:is(#geo-report,#ai-report) select{min-width:0;max-width:100%;width:100%;font-size:13px}
+:is(#geo-report,#ai-report) details{margin:16px 0;padding:14px;border:1px solid var(--line);border-radius:10px}
+:is(#geo-report,#ai-report) summary{font-size:14px;font-weight:700;cursor:pointer}
+:is(#geo-report,#ai-report) details .geo-controls{margin-top:16px}
+:is(#geo-report,#ai-report) output,:is(#geo-report,#ai-report) code{word-break:break-all;user-select:all;font-size:13px}
+:is(#geo-report,#ai-report) .geo-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+:is(#geo-report,#ai-report) table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:13px;font-variant-numeric:tabular-nums}
+:is(#geo-report,#ai-report) :is(th,td){padding:13px 10px;text-align:right;border-bottom:1px solid var(--line)}
+:is(#geo-report,#ai-report) tr>*:first-child{text-align:left;white-space:normal;min-width:105px;max-width:250px;overflow-wrap:anywhere}
+:is(#geo-report,#ai-report) thead,:is(#geo-report,#ai-report) tfoot{background:var(--sage);font-weight:700}
+:is(#geo-report,#ai-report) h3{margin:24px 0 8px}
+:is(#geo-report,#ai-report) .geo-row{padding:15px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+:is(#geo-report,#ai-report) .geo-row p{margin:5px 0}
+:is(#geo-report,#ai-report) .geo-row b{font-size:14px}
+:is(#geo-report,#ai-report) .geo-row select{max-width:340px}
 #geo-notice{color:var(--error)}
-#geo-report small{display:block;font-size:11px;font-weight:400;margin-top:4px}
-@media(max-width:700px){#geo-report{padding:14px}#geo-report .dialog-head{top:-14px}#geo-report .geo-controls>label{flex:1 1 120px}#geo-report .geo-row label{flex-basis:100%}#geo-report .geo-row select{max-width:100%}}
-#geo-report .geo-help{display:none}
+:is(#geo-report,#ai-report) small{display:block;font-size:11px;font-weight:400;margin-top:4px}
+@media(max-width:700px){:is(#geo-report,#ai-report){padding:14px}:is(#geo-report,#ai-report) .dialog-head{top:-14px}:is(#geo-report,#ai-report) .geo-controls>label{flex:1 1 120px}:is(#geo-report,#ai-report) .geo-row label{flex-basis:100%}:is(#geo-report,#ai-report) .geo-row select{max-width:100%}}
+:is(#geo-report,#ai-report) .geo-help{display:none}
 @media(max-width:1000px){
-  #geo-report .geo-help{display:block;font-size:12px}
-  #geo-report tr>*:first-child{position:sticky;left:0;background:var(--sage);max-width:126px}
-  #geo-report tbody th:first-child{background:var(--paper)}
+  :is(#geo-report,#ai-report) .geo-help{display:block;font-size:12px}
+  :is(#geo-report,#ai-report) tr>*:first-child{position:sticky;left:0;background:var(--sage);max-width:126px}
+  :is(#geo-report,#ai-report) tbody th:first-child{background:var(--paper)}
 }

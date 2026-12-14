@@ -1,0 +1,58 @@
+// Remember a single recent source within this tab. Do not persist the referring URL.
+(() => {
+  const hosts = new Map(Object.entries({
+    'chatgpt.com':'chatgpt','chat.openai.com':'chatgpt','gemini.google.com':'gemini',
+    'perplexity.ai':'perplexity','www.perplexity.ai':'perplexity','claude.ai':'claude',
+    'copilot.microsoft.com':'copilot','grok.com':'grok','chat.deepseek.com':'deepseek'
+  }));
+  const providers = new Set(hosts.values());
+  const key='bcc-ai-v1', ttl=1800000, url=new URL(location.href), q=url.searchParams;
+  let row;
+  const get=()=>row && Date.now()>=row.at && Date.now()-row.at<ttl ?
+    {provider:row.provider,evidence:row.evidence,visit:row.visit}:null;
+  window.BCCAI={get};
+  try {
+    const reset=()=>{row=null;sessionStorage.removeItem(key)};
+    if(navigator.doNotTrack==='1'||navigator.globalPrivacyControl ||
+       /[?&#](?:qa|bcc_analytics_debug|debug_mode|gtm_debug)(?:[=&#]|$)/i.test(url.search+url.hash) ||
+       ['qa','bcc_analytics_debug','debug_mode','gtm_debug'].some(k=>q.has(k)) ||
+       ['bcc-inquiry-test','bcc-lecture-request-ga4-debug-v1'].some(k=>sessionStorage.getItem(k)==='1')) return reset();
+    if(q.get('mode')==='edit'||q.has('key')||q.has('receipt'))return;
+    let ref;
+    try{ref=new URL(document.referrer)}catch{}
+    const internal=ref?.origin===url.origin;
+    const byHost=ref?.protocol==='https:' && hosts.get(ref.hostname);
+    const src=(q.get('utm_source')||'').toLowerCase();
+    const byTag=hosts.get(src)||(providers.has(src)?src:null);
+    const navigation=(!ref||internal)&&['homepage','institution-menu','student_works'].includes(src);
+    if(q.getAll('utm_source').length>1 || (byHost && q.has('utm_source') && byHost!==byTag)
+        || (byTag && ref && !byHost && !internal) || (!byHost&&!byTag&&!navigation&&(q.has('utm_source')||ref&&!internal))) return reset();
+    try{row=JSON.parse(sessionStorage.getItem(key))}catch{}
+    if(!Number.isFinite(row?.at)||!get()||!providers.has(row.provider)||!['utm','agent','referrer','both'].includes(row.evidence)
+        || !/^[a-f0-9-]{36}$/.test(row.visit))reset();
+    const provider=byHost||byTag;
+    if(provider){
+      const agent=src==='chatgpt'&&q.get('utm_medium')==='referral'&&q.get('utm_campaign')==='bcc_business_agent';
+      const evidence=agent?'agent':byHost?(byTag?'both':'referrer'):'utm';
+      if(row?.provider!==provider || row.evidence!==evidence)
+        row={provider,evidence,visit:crypto.randomUUID(),at:Date.now()};
+    }
+    if(!row)return;
+    row.at=Date.now();
+    sessionStorage.setItem(key,JSON.stringify(row));
+    if(provider && ['https://bccconsulting.kr','https://www.bccconsulting.kr'].includes(url.origin)){
+      fetch('/api/geo-funnel',{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',keepalive:true,
+        headers:{'Content-Type':'application/json'},body:JSON.stringify({step:'ai_visit',...get()})}).catch(()=>{});
+    }
+    const carry=e=>{
+      const link=e.target.closest?.('a[href]');
+      if(!link)return;
+      const dest=new URL(link.href,location.href);
+      if(dest.origin!=='https://ddakfit.bccconsulting.kr')return;
+      if(get())dest.searchParams.set('bcc_ai',row.provider);
+      else dest.searchParams.delete('bcc_ai');
+      link.href=dest.href;
+    };
+    for(const event of ['click','auxclick','contextmenu'])document.addEventListener(event,carry,true);
+  }catch{/* Storage and measurement failures must never prevent submission. */}
+})();

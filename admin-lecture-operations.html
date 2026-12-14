@@ -23,6 +23,7 @@
         <button type="button" data-view="calendar"><span>▦</span> 확정 일정</button>
         <button type="button" data-view="settlements"><span>₩</span> 청구·입금</button>
       </nav>
+      <button class="button wide" id="ai-open" type="button">AI 유입·매출 ↗</button>
       <button type="button" id="geo-open" class="button wide" aria-haspopup="dialog">GEO 채널별 성과 ↗</button>
       <div class="sidebar-links"><p class="nav-label">기존 업무 바로가기</p><a href="/admin-lecture-requests.html">기관·문의 원문 ↗</a><a href="/admin-proposals.html">제안 운영실 ↗</a><a href="/admin-training-needs.html">교육생 수요조사 ↗</a><a href="https://bcc-admin-eight.vercel.app/finance" target="_blank" rel="noopener noreferrer">기존 강의 수입 장부 ↗</a></div>
       <p class="sidebar-note">문의부터 강의 준비와 입금까지<br>한 강의의 기록으로 이어집니다.</p>
@@ -40,6 +41,11 @@
       </div>
     </main>
   </div>
+  <dialog id="ai-report" aria-labelledby="ai-title">
+    <div class="dialog-head"><h2 id="ai-title">AI 유입·매출</h2><button id="ai-close" class="button">닫기</button></div>
+    <form class="geo-controls" id="ai-period"><label>시작일<input type="date" name="since" required></label><label>종료일<input type="date" name="until" required></label><button class="button primary">조회</button><button type="button" class="button" id="ai-finance">재무 로그인</button></form>
+    <div id="ai-body" aria-live="polite"></div>
+  </dialog>
   <dialog id="geo-report" aria-labelledby="geo-title">
     <div class="dialog-head"><div><p class="eyebrow">GEO 진단실 · 유입일 기준</p><h2 id="geo-title">채널별 성과</h2></div><button class="icon-button" id="geo-close" aria-label="성과 창 닫기">×</button></div>
     <form id="geo-dates" class="geo-controls">
