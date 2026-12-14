@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
+<script referrerpolicy="no-referrer" src="/assets/ai-entry.js"></script>
   <script defer src="/assets/lecture-entry.js"></script>
 <script>(function(){if(location.hostname==="ohdana08.github.io"){var p=location.pathname.replace("/bcc-homepage","")||"/";location.replace("https://bccconsulting.kr"+p+location.search+location.hash);}})();</script>
 <meta name="facebook-domain-verification" content="sxs1dtezvt18esr0tbg26cbx79puxi" />
@@ -45,6 +46,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <link rel="stylesheet" href="assets/home-2026.css?v=20261026">
 <script defer src="assets/education.js?v=20260915"></script>
 <script defer src="/assets/bcc-analytics.js?v=20261107b"></script>
+<script defer src="/assets/bcc-inquiry.js?v=20261215"></script>
 </head>
 <body class="has-hero">
 <nav class="nav">
@@ -234,7 +236,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
         </div>
         <label class="lf-consent">
           <input id="lf-consent" name="consent" type="checkbox" required />
-          <span><a href="privacy.html" target="_blank" rel="noopener">개인정보 수집·이용</a>에 동의합니다. <span class="lf-req">*</span></span>
+          <span><a href="privacy.html" target="_blank" rel="noopener">개인정보 수집·이용</a>에 동의합니다. 확인 가능한 유입 경로(AI 서비스명·유입 근거·임의 방문번호 포함)를 함께 저장합니다. <span class="lf-req">*</span></span>
         </label>
         <button type="submit" class="lf-submit">문의 보내기</button>
         <p id="lf-status" class="lf-status" role="status" aria-live="polite"></p>
@@ -308,38 +310,62 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   if (!form) return;
   var statusEl = document.getElementById('lf-status');
   function collectSource() {
+    var tags = new URLSearchParams({page: 'education'});
     try {
-      var p = new URLSearchParams(window.location.search); var parts = [];
-      ['utm_source','utm_medium','utm_campaign','utm_content','utm_term'].forEach(function (k) { var v = p.get(k); if (v) parts.push(k + '=' + v); });
-      var KEY = 'bcc_first_utm';
-      if (parts.length) { try { sessionStorage.setItem(KEY, parts.join('&')); } catch (e) {} }
-      var saved = ''; try { saved = sessionStorage.getItem(KEY) || ''; } catch (e) {}
-      var src = parts.join('&') || saved;
-      if (!src) { var ref = document.referrer || ''; src = ref ? 'referrer=' + ref : 'direct'; }
-      return src.slice(0, 200);
-    } catch (e) { return 'direct'; }
+      var ai = window.BCCAI?.get();
+      if (ai) {
+        tags.set('ai_provider', ai.provider);
+        tags.set('ai_evidence', ai.evidence);
+        if (ai.visit) tags.set('ai_visit', ai.visit);
+      }
+    } catch (e) {}
+    // Keep campaign labels separate from AI metadata. No raw referrer URL or search terms.
+    try {
+      var p = new URLSearchParams(window.location.search);
+      var campaign = new URLSearchParams();
+      var savedKey = 'bcc_first_utm';
+      if (!ai && !p.has('utm_source') && !p.has('utm_campaign') && !p.has('utm_medium') && !p.has('utm_content')) {
+        try { p = new URLSearchParams(sessionStorage.getItem(savedKey) || ''); } catch (e) {}
+      }
+      ['utm_source','utm_medium','utm_campaign','utm_content'].forEach(function (k) {
+        var v = p.get(k);
+        if (v && /^[a-z0-9_.-]{1,64}$/i.test(v) && !/(?:[0-9][_.-]*){7}/.test(v)) campaign.set(k, v);
+      });
+      if (campaign.size && !ai) {
+        try { sessionStorage.setItem(savedKey, campaign.toString()); } catch (e) {}
+      }
+      if (!ai && !campaign.size && document.referrer) tags.set('referrer', new URL(document.referrer).hostname);
+      campaign.forEach(function (v,k) {
+        tags.set(k,v);
+        if (tags.toString().length > 200) tags.delete(k);
+      });
+    } catch (e) {}
+    return tags.toString().slice(0, 200);
   }
+  function inquiry(stage) { try { window.BCCInquiry?.simple(stage); } catch (e) {} }
   function setStatus(msg, kind) { if (!statusEl) return; statusEl.textContent = msg; statusEl.className = 'lf-status' + (kind ? ' lf-' + kind : ''); }
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     var btn = form.querySelector('.lf-submit');
-    if (!form.name.value.trim() || !form.contact.value.trim()) { setStatus('이름과 연락처를 입력해 주세요.', 'err'); return; }
-    if (!form.consent.checked) { setStatus('개인정보 수집·이용 동의가 필요합니다.', 'err'); return; }
+    if (!form.name.value.trim() || !form.contact.value.trim()) { inquiry('validation_error'); setStatus('이름과 연락처를 입력해 주세요.', 'err'); return; }
+    if (!form.consent.checked) { inquiry('validation_error'); setStatus('개인정보 수집·이용 동의가 필요합니다.', 'err'); return; }
     var submittedTopic = form.education_interest.value || 'undecided';
     var payload = {
       name: form.name.value.trim(), contact: form.contact.value.trim(), request_type: form.request_type.value,
       message: (form.education_interest.value ? '문의 분야: ' + form.education_interest.selectedOptions[0].textContent + '\n' : '') + form.message.value.trim(),
       source: collectSource(), consent: true, website: form.website.value
     };
+    inquiry('submit_attempt');
     btn.disabled = true; setStatus('보내는 중…', '');
     fetch(LEAD_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
     .then(function (res) {
       if (res.status === 201) {
+        inquiry('submit_success');
         setStatus('문의가 접수되었습니다. 남겨주신 연락처로 안내드릴게요.', 'ok'); form.reset();
-        try { if (typeof gtag === 'function') gtag('event', 'lead_form_submitted', { request_type: payload.request_type, education_topic: submittedTopic }); } catch (e) {}
-      } else if (res.status === 429) { setStatus('요청이 너무 많습니다. 잠시 후 다시 시도해 주세요.', 'err'); }
-      else { return res.json().then(function (d) { setStatus(d && d.error ? d.error : '전송에 실패했습니다. 다시 시도해 주세요.', 'err'); }).catch(function () { setStatus('전송에 실패했습니다. 다시 시도해 주세요.', 'err'); }); }
-    }).catch(function () { setStatus('네트워크 오류로 전송하지 못했습니다.', 'err'); })
+        try { if (typeof gtag === 'function') gtag('event', window.BCCInquiry?.isTest ? 'qa_lead_form_submitted' : 'lead_form_submitted', { request_type: payload.request_type, education_topic: submittedTopic }); } catch (e) {}
+      } else if (res.status === 429) { inquiry('submit_error'); setStatus('요청이 너무 많습니다. 잠시 후 다시 시도해 주세요.', 'err'); }
+      else { inquiry('submit_error'); return res.json().then(function (d) { setStatus(d && d.error ? d.error : '전송에 실패했습니다. 다시 시도해 주세요.', 'err'); }).catch(function () { setStatus('전송에 실패했습니다. 다시 시도해 주세요.', 'err'); }); }
+    }).catch(function () { inquiry('submit_error'); setStatus('네트워크 오류로 전송하지 못했습니다.', 'err'); })
     .finally(function () { btn.disabled = false; });
   });
 })();

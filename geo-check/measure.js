@@ -62,6 +62,22 @@ export function event(action){
   try{window.gtag?.('event','geo_check_'+action,{page_type:'geo_check',geo_channel:visit.channel,
     geo_medium:visit.medium,geo_campaign:visit.campaign,geo_content:visit.content})}catch{}
 }
+function tag(source){
+  const ai=window.BCCAI?.get();
+  if(!ai)return source;
+  const tags=new URLSearchParams(source);
+  const kept=new URLSearchParams();
+  for(const key of ['page','intent','ref'])if(tags.has(key))kept.set(key,tags.get(key));
+  kept.set('ai_provider',ai.provider);
+  kept.set('ai_evidence',ai.evidence);
+  kept.set('ai_visit',ai.visit);
+  for(const [key,value] of tags){
+    if(kept.has(key))continue;
+    kept.set(key,value);
+    if(kept.toString().length>195)kept.delete(key);
+  }
+  return kept.toString();
+}
 export function receipt(intent){
   if(!visit){
     const page=education?'geo-education':'geo-check';
@@ -70,10 +86,10 @@ export function receipt(intent){
       const tags=attribution(url,document.referrer);
       for(const [k,v] of Object.entries(tags))if(v)params.set('utm_'+(k==='channel'?'source':k),v);
     }
-    return {source:params.toString(),accepted(){}};
+    return {source:tag(params.toString()),accepted(){}};
   }
   const reference=crypto.randomUUID();
-  return {source:leadSource(visit,reference,intent),reference,accepted(){
+  return {source:tag(leadSource(visit,reference,intent)),reference,accepted(){
     const row={...visit,reference,intent,afterCheck:finished,at:Date.now()};
     remember([...pending(),row]);
     void send('submitted',row);

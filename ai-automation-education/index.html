@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
+<script referrerpolicy="no-referrer" src="/assets/ai-entry.js"></script>
   <script defer src="/assets/lecture-entry.js"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -448,7 +449,7 @@
         </div>
         <label class="lf-consent">
           <input id="lf-consent" name="consent" type="checkbox" required />
-          <span><a href="/privacy.html" target="_blank" rel="noopener">개인정보 수집·이용</a>에 동의합니다. <span class="lf-req">*</span></span>
+          <span><a href="/privacy.html" target="_blank" rel="noopener">개인정보 수집·이용</a>에 동의합니다. 확인 가능한 유입 경로(AI 서비스명·유입 근거·임의 방문번호 포함)를 함께 저장합니다. <span class="lf-req">*</span></span>
         </label>
         <button type="submit" class="lf-submit">문의 보내기</button>
         <p id="lf-status" class="lf-status" role="status" aria-live="polite"></p>
@@ -521,13 +522,30 @@
   if (!form) return;
   var statusEl = document.getElementById('lf-status');
   function collectSource() {
+    var tags = new URLSearchParams({page: 'ai-automation-education'});
     try {
-      var p = new URLSearchParams(window.location.search); var parts = [];
-      ['utm_source','utm_medium','utm_campaign','utm_content','utm_term'].forEach(function (k) { var v = p.get(k); if (v) parts.push(k + '=' + v); });
-      var src = parts.join('&');
-      if (!src) { var ref = document.referrer || ''; src = ref ? 'referrer=' + ref : 'direct'; }
-      return ('page=ai-automation-education&' + src).slice(0, 200);
-    } catch (e) { return 'page=ai-automation-education'; }
+      var ai = window.BCCAI?.get();
+      if (ai) {
+        tags.set('ai_provider', ai.provider);
+        tags.set('ai_evidence', ai.evidence);
+        if (ai.visit) tags.set('ai_visit', ai.visit);
+      }
+    } catch (e) {}
+    // Keep campaign labels separate from AI metadata. No raw referrer URL or search terms.
+    try {
+      var p = new URLSearchParams(window.location.search);
+      var campaign = new URLSearchParams();
+      ['utm_source','utm_medium','utm_campaign','utm_content'].forEach(function (k) {
+        var v = p.get(k);
+        if (v && /^[a-z0-9_.-]{1,64}$/i.test(v) && !/(?:[0-9][_.-]*){7}/.test(v)) campaign.set(k, v);
+      });
+      if (!ai && !campaign.size && document.referrer) tags.set('referrer', new URL(document.referrer).hostname);
+      campaign.forEach(function (v,k) {
+        tags.set(k,v);
+        if (tags.toString().length > 200) tags.delete(k);
+      });
+    } catch (e) {}
+    return tags.toString().slice(0, 200);
   }
   function inquiry(stage) { try { window.BCCInquiry?.simple(stage); } catch (e) {} }
   function setStatus(msg, kind) { if (!statusEl) return; statusEl.textContent = msg; statusEl.className = 'lf-status' + (kind ? ' lf-' + kind : ''); }

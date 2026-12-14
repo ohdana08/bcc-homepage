@@ -75,6 +75,14 @@ function renderLinkFinance(target,chosen=''){const c=state.detail.case;const exi
   $('lecture-choice').onchange=e=>{if(!leaveDirty()){e.target.value=chosen;return;}renderLinkFinance(target,e.target.value);};if($('finance-more'))$('finance-more').onclick=async()=>{if(!leaveDirty())return;try{await loadFinanceList(true);renderLinkFinance(target,chosen);}catch(e){notice(e.message);}};
   if($('finance-link'))$('finance-link').onsubmit=e=>{e.preventDefault();const f=e.currentTarget;saving(f,async()=>{const d=new FormData(f),payload={case_id:c.id,opening_received:Number(d.get('opening_received')),settings:readSettings(f)};if(existing){payload.lecture_id=existing.id;payload.expected_lecture=Object.fromEntries(['id','date','organization','topic','fee','promised_fee','actual_fee','is_paid','paid_at'].map(k=>[k,existing[k]??null]));}else payload.create={date:d.get('date'),organization:c.institution_name,topic:c.project_name||'강의'};const result=await api('finance_link',mutation(`link:${c.id}`,payload),true);updateFinance(result);state.pending.delete(`link:${c.id}`);renderTab();});};
 }
+let aiDashboard;
+$('ai-open').onclick=async()=>{
+  if(!leaveDirty())return;
+  const mod=await import('./ai.js');
+  if(!state.adminId)return;
+  aiDashboard??=mod.dashboard({$,api,state,esc,koreaDate,stamp,won,statuses,selectCase,connectFinance});
+  aiDashboard.open();
+};
 let geoDashboard;
 $('geo-open').onclick=async()=>{
   if(state.busy||state.dirty){notice('작성 중인 내용을 저장한 뒤 성과를 확인해 주세요.');return}
@@ -85,8 +93,8 @@ $('geo-open').onclick=async()=>{
     geoDashboard.open();
   }catch{notice('성과 화면을 불러오지 못했습니다. 다시 시도해 주세요.')}
 };
-function clearFinance(){geoDashboard?.clear();$('void-dialog').close('');state.financeEpoch++;state.financeSequence++;if(state.tab==='finance')state.dirty=false;state.financeReady=false;state.financeData=null;state.lectures=[];state.settlements=[];state.financeId=null;state.pending.clear();renderMetrics();renderList();if(state.tab==='finance'&&state.detail)renderTab();}
-function clearPrivate(){geoDashboard?.clear();$('void-dialog').close('');state.authEpoch++;state.financeEpoch++;state.adminId=null;state.loadSequence++;state.financeSequence++;state.cases=[];state.operations=[];state.detail=null;state.selected=null;state.pending.clear();state.dirty=false;state.financeReady=false;state.financeData=null;state.lectures=[];state.settlements=[];$('app').hidden=true;$('detail').replaceChildren();$('list').replaceChildren();$('metrics').replaceChildren();$('finance-login').close();$('denied').hidden=false;$('denied-message').textContent='로그인 상태가 바뀌었습니다. 관리자 계정으로 다시 열어 주세요.';}
+function clearFinance(){aiDashboard?.clear();geoDashboard?.clear();$('void-dialog').close('');state.financeEpoch++;state.financeSequence++;if(state.tab==='finance')state.dirty=false;state.financeReady=false;state.financeData=null;state.lectures=[];state.settlements=[];state.financeId=null;state.pending.clear();renderMetrics();renderList();if(state.tab==='finance'&&state.detail)renderTab();}
+function clearPrivate(){aiDashboard?.clear();geoDashboard?.clear();$('void-dialog').close('');state.authEpoch++;state.financeEpoch++;state.adminId=null;state.loadSequence++;state.financeSequence++;state.cases=[];state.operations=[];state.detail=null;state.selected=null;state.pending.clear();state.dirty=false;state.financeReady=false;state.financeData=null;state.lectures=[];state.settlements=[];$('app').hidden=true;$('detail').replaceChildren();$('list').replaceChildren();$('metrics').replaceChildren();$('finance-login').close();$('denied').hidden=false;$('denied-message').textContent='로그인 상태가 바뀌었습니다. 관리자 계정으로 다시 열어 주세요.';}
 function renderHistory(target){const history=state.detail.history||[];target.innerHTML=`<h3>일정·준비 변경 이력</h3><p class="small">최근 저장 이력입니다. 입금·환급과 기록 취소는 청구·입금 탭에서 확인할 수 있습니다.</p>${history.map(h=>`<div class="history-item"><strong>${esc(stamp(h.created_at))}</strong> · 버전 ${esc(h.revision??'')}<br>${esc(h.action==='case_update'?'문의 진행·다음 행동 수정':'일정·준비 상태 저장')}</div>`).join('')||'<p class="small">아직 저장된 변경 이력이 없습니다.</p>'}`;}
 $('navigation').querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{if(!leaveDirty())return;state.view=b.dataset.view;$('navigation').querySelectorAll('button').forEach(x=>x.setAttribute('aria-current',x===b?'page':'false'));[$('view-title').textContent,$('view-description').textContent]=views[state.view];renderList();});
 $('search').oninput=renderList;$('status-filter').onchange=renderList;$('month').value=koreaDate().slice(0,7);$('month').onchange=renderList;

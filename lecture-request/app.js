@@ -602,6 +602,12 @@
     message('');
     if (!edit) track('submit_attempt');
     let currentPayload = payload();
+    if (!edit) {
+      try {
+        const ai = window.BCCAI?.get();
+        if (ai) currentPayload.ai = ai;
+      } catch { /* Attribution must not block an inquiry. */ }
+    }
     if (!edit && window.BCCLectureEntry) currentPayload.entry = window.BCCLectureEntry;
     let accepted = false;
     try {

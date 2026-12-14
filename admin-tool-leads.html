@@ -53,7 +53,7 @@
       return d;
     }
     const fmtPhone=(p)=>p&&p.length===11?p.slice(0,3)+'-'+p.slice(3,7)+'-'+p.slice(7):(p||'');
-    const srcText=(s)=>{s=s||{};return [s.utm_source,s.utm_medium,s.utm_campaign].filter(Boolean).join(' / ')+(s.ref?' · '+s.ref:'')};
+    const srcText=(s)=>{s=s||{};return [s.ai_provider && ('AI ' + s.ai_provider + ' (' + s.ai_evidence + ')'),s.utm_source,s.utm_medium,s.utm_campaign].filter(Boolean).join(' / ')+(s.ref?' · '+s.ref:'')};
     const when=(t)=>new Date(t).toLocaleString('ko-KR',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'});
     function render(){
       const q=state.q.toLowerCase();

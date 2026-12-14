@@ -55,13 +55,15 @@ test('broken analytics never blocks caller',()=>{
  const a=run();a.context.posthog.capture=()=>{throw Error('blocked')};assert.doesNotThrow(()=>a.tracker.simple('submit_success'));
 });
 test('actual inline simple handlers record success only for 201, failures never convert',async()=>{
- for(const page of ['index.html','ai-automation-education/index.html','geo-education/index.html'])for(const status of [201,400,429,'network']){
+ for(const page of ['education.html','ai-automation-education/index.html','geo-education/index.html'])for(const status of [201,400,429,'network']){
   const html=readFileSync(new URL(page,root),'utf8');
   const source=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]).find(s=>s.includes('var LEAD_ENDPOINT'));
   const events=[];let submit;
   const form={name:{value:'PRIVATE'},contact:{value:'PRIVATE'},consent:{checked:true},education_interest:{value:'',selectedOptions:[]},request_type:{value:'lecture'},message:{value:'PRIVATE'},website:{value:''},querySelector:()=>({disabled:false}),reset(){},addEventListener:(type,fn)=>{if(type==='submit')submit=fn;}};
   const ctx={URLSearchParams,sessionStorage:{getItem:()=>'',setItem(){}},document:{referrer:'',getElementById:id=>id==='bccLeadForm'?form:{}},location:{search:''},BCCInquiry:{simple:e=>events.push(e)},fetch:()=>status==='network'?Promise.reject(Error()):Promise.resolve({status,json:async()=>({})})};ctx.window=ctx;
-  vm.runInNewContext(source,ctx);submit({preventDefault(){}});await new Promise(resolve=>setImmediate(resolve));
+  // Isolate the inline submit handler from external module/network I/O.
+  const code = source.replace("import('/geo-check/measure.js')", "Promise.resolve({preview:false,receipt:()=>({source:'page=geo-check',accepted(){}})})");
+  vm.runInNewContext(code,ctx);submit({preventDefault(){}});await new Promise(resolve=>setImmediate(resolve));
   assert.deepEqual(events,status===201?['submit_attempt','submit_success']:['submit_attempt','submit_error'],page+status);
  }
 });

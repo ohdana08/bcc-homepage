@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="ko">
 <head>
+<script referrerpolicy="no-referrer" src="/assets/ai-entry.js"></script>
 <script>(function(){if(location.hostname==="ohdana08.github.io"){var p=location.pathname.replace("/bcc-homepage","")||"/";location.replace("https://bccconsulting.kr"+p+location.search+location.hash);}})();</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -226,7 +227,7 @@ body.pdfmode .pdfck{display:inline-block;width:18px;font-size:15px;line-height:1
     <div class="hp" aria-hidden="true"><label for="gWeb">웹사이트</label><input id="gWeb" tabindex="-1" autocomplete="off"></div>
     <div class="notice">
       <b>개인정보 수집·이용 안내</b><br>
-      수집 항목: 이름, 휴대전화 번호, 이메일(선택), 들어온 경로 표시. 이용 목적: 도구 이용자 확인, 이용 안내·문의 응대, 도구 개선 통계. 보유 기간: 신청일부터 1년(삭제 요청 시 바로 삭제). 동의를 거부할 수 있으며, 거부하면 이 도구를 이용할 수 없습니다.<br>
+      수집 항목: 이름, 휴대전화 번호, 이메일(선택), 들어온 경로 표시(AI 서비스명·유입 근거·임의 방문번호 포함). 이용 목적: 도구 이용자 확인, 이용 안내·문의 응대, 도구 개선 통계. 보유 기간: 신청일부터 1년(삭제 요청 시 바로 삭제). 동의를 거부할 수 있으며, 거부하면 이 도구를 이용할 수 없습니다.<br>
       신청 내용은 미국 Vercel 서버를 거쳐 처리되고 대한민국 서울의 Supabase DB에 저장됩니다. 진단에 입력하는 사업 내용은 서버로 보내지 않고 이 기기에만 저장됩니다. <a href="/privacy.html#tool-leads" target="_blank" rel="noopener">개인정보처리방침</a>
     </div>
     <label class="agree"><input type="checkbox" id="gC1"> <span>[필수] 개인정보 수집·이용에 동의합니다.</span></label>
@@ -428,6 +429,15 @@ body.pdfmode .pdfck{display:inline-block;width:18px;font-size:15px;line-height:1
     if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){show('이메일 주소를 확인해 주세요.');$('gEmail').focus();return}
     if(!$('gC1').checked||!$('gC2').checked){show('[필수] 동의 2개에 체크해 주세요.');return}
     var src={};try{src=JSON.parse(lsGet(TOUCH)||'{}')||{}}catch(x){}
+    // Freeze attribution at submission, including offline retries.
+    try {
+      var ai = window.BCCAI?.get();
+      if (ai) {
+        src.ai_provider = ai.provider;
+        src.ai_evidence = ai.evidence;
+        src.ai_visit = ai.visit;
+      }
+    } catch (e) {}
     btn.disabled=true;btn.textContent='확인하는 중…';
     var payload={action:'submit',tool:TOOL,name:name,phone:phone,email:email,consent:true,overseas_consent:true,marketing_consent:$('gC3').checked,consent_version:CONSENT,website:$('gWeb').value,source:src};
     function open(){openTool('new','신청이 완료됐습니다. 진단을 시작해 보세요.')}
