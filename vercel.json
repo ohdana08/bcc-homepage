@@ -2,6 +2,9 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "git": { "deploymentEnabled": { "review/lecture-ai-referrals-20261205": false } },
   "redirects": [
+    { "source": "/g/ig", "destination": "/geo-check/?utm_source=instagram&utm_medium=social&utm_campaign=geo_check&utm_content=profile", "permanent": false },
+    { "source": "/g/tt", "destination": "/geo-check/?utm_source=tiktok&utm_medium=social&utm_campaign=geo_check&utm_content=profile", "permanent": false },
+    { "source": "/g/nc", "destination": "/geo-check/?utm_source=naver_clip&utm_medium=social&utm_campaign=geo_check&utm_content=profile", "permanent": false },
     { "source": "/zoo", "destination": "/classroom/zoo.html", "permanent": false },
     { "source": "/zoo/", "destination": "/classroom/zoo.html", "permanent": false }
   ],

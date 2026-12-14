@@ -1,11 +1,24 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
+import {readFileSync} from 'node:fs';
 import {entry,recentCheck,attribution,cleanPath,testing,leadSource,channels,mediums} from '../geo-check/traffic.js';
 import {handleGeoFunnel} from '../lib/geo-check/funnel.js';
 import {totals} from '../lecture-operations/geo.js';
 
 const origin='https://bccconsulting.kr';
+test('short profile paths preserve the full campaign and channel on BCC',()=>{
+  const {redirects}=JSON.parse(readFileSync(new URL('../vercel.json',import.meta.url),'utf8'));
+  for(const [slug,channel] of Object.entries({ig:'instagram',tt:'tiktok',nc:'naver_clip'})){
+    const routes=redirects.filter(r=>r.source==='/g/'+slug);
+    assert.equal(routes.length,1);
+    assert.equal(routes[0].permanent,false);
+    const target=new URL(routes[0].destination,origin);
+    assert.equal(target.origin,origin);
+    assert.equal(target.pathname,'/geo-check/');
+    assert.deepEqual(attribution(target),{channel,medium:'social',campaign:'geo_check',content:'profile'});
+  }
+});
 const url=(s='')=>new URL(origin+'/geo-check/'+s);
 const tagged=url('?utm_source=ig&utm_medium=social&utm_campaign=geo_check&utm_content=profile');
 const sample={id:randomUUID(),...attribution(tagged),step:'finish'};
