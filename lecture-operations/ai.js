@@ -74,7 +74,7 @@ export function dashboard({$,api,state,esc,koreaDate,stamp,won,statuses,selectCa
     }
     if(data.finance){
       const panel=document.createElement('details');
-      panel.innerHTML='<summary>상품별 결제 보고서 열기</summary><p>딱지원핏·결 사주 서버에서 내보낸 주문일 기준 JSON을 이 기기에서만 표시합니다. 위 장부 합계와 별도입니다.</p><input type="file" accept=".json"><div></div>';
+      panel.innerHTML='<summary>상품별 결제 보고서 열기</summary><p>상품 서버에서 내보낸 집계 JSON을 이 기기에서만 표시합니다. 딱지원핏은 최근 100개 결제 알림과 24시간 내 경로 표시를 대조하며 금액을 합산하지 않습니다. 위 장부 합계와 별도입니다.</p><input type="file" accept=".json"><div></div>';
       body.append(panel);
       panel.querySelector('input').onchange=async e=>{
         const out=panel.querySelector('div');
@@ -82,9 +82,12 @@ export function dashboard({$,api,state,esc,koreaDate,stamp,won,statuses,selectCa
           const file=e.target.files[0];if(file.size>1000000)throw Error();
           const items=JSON.parse(await file.text());
           out.textContent=items.map(x=>{
-            if(!['ddakfit','gyeol'].includes(x.product)||!Object.hasOwn(names,x.provider)||![x.orders,x.paid,x.gross,x.refund,x.net].every(Number.isSafeInteger)||x.net!==x.gross-x.refund)throw Error();
+            if(!Object.hasOwn(names,x.provider)||!Object.hasOwn(signals,x.evidence))throw Error();
+            if(x.product==='ddakfit'&&x.amountVerified===false&&Number.isSafeInteger(x.matched)&&x.matched>=0)
+              return ['딱지원핏',names[x.provider],signals[x.evidence],'주문 대조 '+x.matched+'건','결제 금액 미확인'].join(' · ');
+            if(x.product!=='gyeol'||![x.orders,x.paid,x.gross,x.refund,x.net].every(Number.isSafeInteger)||x.net!==x.gross-x.refund)throw Error();
             return [x.product,names[x.provider],signals[x.evidence],'주문 '+x.orders,'결제 '+x.paid,'승인 '+won(x.gross),'환불 '+won(x.refund),'순수납 '+won(x.net)].join(' · ');
-          }).join('\n')||'해당 주문 없음';out.style.whiteSpace='pre-line';
+          }).join('\n')||'대조된 주문 기록 없음 · 미수집 가능';out.style.whiteSpace='pre-line';
         }catch{out.textContent='보고서 형식과 금액을 확인해 주세요.'}
       };
     }

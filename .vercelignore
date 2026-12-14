@@ -45,3 +45,5 @@ test/classroom-stock-report.test.js
 # GEO operator schema and synthetic tests
 supabase/geo-funnel.sql
 test/geo-funnel.test.js
+supabase/ai-revenue.sql
+test/ai-revenue.test.js
