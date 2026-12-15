@@ -1,0 +1,26 @@
+textarea {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  min-height: 5em;
+  font: inherit;
+  padding: 0.55em;
+  border: 1px solid #898294;
+  border-radius: 6px;
+}
+pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: white;
+  padding: 1em;
+}
+input[type="file"] {
+  max-width: 100%;
+}
+summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+details {
+  margin: 1em 0;
+}
