@@ -1,0 +1,109 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #f7f6fb;
+  color: #211b32;
+  font:
+    17px/1.6 system-ui,
+    sans-serif;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+header > div,
+main {
+  max-width: 810px;
+  margin: auto;
+  padding: 24px;
+}
+header a,
+header p,
+header h1 {
+  color: white;
+}
+header p {
+  color: #fff56a;
+  margin: 18px 0 0;
+}
+header h1 {
+  margin: 0;
+}
+fieldset,
+article {
+  min-width: 0;
+  border: 1px solid #d8d4e3;
+  background: white;
+  border-radius: 14px;
+  margin: 14px 0;
+  padding: 16px;
+}
+legend {
+  font-weight: 750;
+}
+label {
+  display: block;
+  padding: 5px;
+}
+input:not([type="checkbox"]),
+select {
+  display: block;
+  width: 100%;
+  font: inherit;
+  padding: 8px;
+  border: 1px solid #898294;
+  border-radius: 6px;
+}
+button {
+  font: inherit;
+  cursor: pointer;
+  background: white;
+  border: 1px solid #8b849b;
+  border-radius: 8px;
+  padding: 8px 14px;
+  margin: 3px;
+}
+button:disabled {
+  opacity: 0.45;
+}
+nav {
+  display: flex;
+  justify-content: space-between;
+  margin: 24px 0;
+}
+#forward {
+  background: #382565;
+  color: white;
+}
+#progress,
+#notice {
+  color: #503485;
+  font-weight: 650;
+}
+input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  vertical-align: middle;
+}
+hr {
+  border: 0;
+  border-top: 1px solid #d8d4e3;
+}
+dt {
+  font-weight: 700;
+}
+dd {
+  margin: 0 0 8px;
+}
+@media (max-width: 480px) {
+  main,
+  header > div {
+    padding: 16px;
+  }
+  fieldset {
+    margin-inline: 0;
+  }
+}
+#import {
+  max-width: 100%;
+}
