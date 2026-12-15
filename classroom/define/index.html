@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; connect-src 'none'; form-action 'none'; object-src 'none'; base-uri 'none'"
+    />
+    <title>문제 정의 실습 | BCC</title>
+    <link rel="stylesheet" href="../lesson-theme.css" />
+    <link rel="stylesheet" href="../empathy/worksheet.css" />
+    <script defer src="model.js"></script>
+    <script defer src="worksheet.js"></script>
+  </head>
+  <body>
+    <header class="hw">
+      <div>
+        <a href="/personal-menu/startup/">← BCC 창업 실습</a>
+        <p>디자인씽킹 · 2단계</p>
+        <h1>문제 정의 실습</h1>
+      </div>
+    </header>
+    <main>
+      <p>
+        검토용 설계안 v0.1 · 경험에서 다룰 문제 하나를 고르고, 무엇이 달라지면
+        성공인지 적어 보세요.
+      </p>
+      <p>홍보, 홈페이지, 교육자료, 업무 개선 중 어느 주제로 시작해도 좋습니다. 여기서 정한 대상·필요·성공 조건은 나중에 업무지시서를 쓰고 뮤즈에서 각자의 결과물을 만들 때 활용합니다.</p>
+      <p id="progress"></p>
+      <h2 id="heading" tabindex="-1"></h2>
+      <section id="panel"></section>
+      <nav>
+        <button id="back">이전</button><button id="forward">다음</button>
+      </nav>
+      <p role="status" id="message"></p>
+      <hr />
+      <h2>실습 보관과 이어쓰기</h2>
+      <p>
+        이름·연락처·회사 기밀은 입력하지 마세요. 내용은 브라우저 안에서만
+        처리합니다. 계정 저장, 외부 API, AI 생성, 분류 수집·관리자 승인은
+        제공하지 않습니다.
+      </p>
+      <p>
+        저장을 누르면 이 브라우저의 2단계 한 건을 교체합니다. 기기 간 이동은
+        JSON을 직접 옮겨 불러오세요. 파일에는 작성한 근거와 미선택 후보도
+        포함됩니다.
+      </p>
+      <button id="save">이 기기에 저장</button
+      ><button id="clear">실습과 기기 저장본 지우기</button
+      ><button id="download">2단계 JSON 내려받기</button
+      ><label
+        >2단계 JSON 이어쓰기<input
+          id="resume"
+          type="file"
+          accept=".json,application/json"
+      /></label>
+    </main>
+  </body>
+</html>
