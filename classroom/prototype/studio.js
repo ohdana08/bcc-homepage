@@ -153,7 +153,9 @@ function markdown() {
     "출처 " + lesson.previous + " 개정 " + state.source.revision,
   ];
   if (lesson.beforeBrief) lines.push(lesson.beforeBrief(state));
-  for (const [k, v] of readable(state)) lines.push("## " + k, v || "미확인");
+  if (lesson.previous === "ideate") {
+    for (const [k, v] of readable(state)) lines.push("## " + k, v || "미확인");
+  }
   if (lesson.previous !== "ideate")
     lines.push("## 04 제작 지시와 시제품 정보", state.source.brief);
   for (const [k, l] of Object.entries(fields))

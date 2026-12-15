@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'"
+    />
+    <title>테스트와 뮤즈 제작 실습 | BCC</title>
+    <link rel="stylesheet" href="../lesson-theme.css" />
+    <link rel="stylesheet" href="../empathy/worksheet.css" />
+    <link rel="stylesheet" href="../prototype/studio.css" />
+    <script defer src="stage.js"></script>
+    <script defer src="../prototype/studio.js"></script>
+  </head>
+  <body>
+    <header class="hw">
+      <div>
+        <a href="/personal-menu/startup/">← BCC 창업 실습</a>
+        <p>디자인씽킹 · 5단계</p>
+        <h1>테스트와 뮤즈 제작 실습</h1>
+      </div>
+    </header>
+    <main>
+      <p id="intro"></p>
+      <label id="sourceLabel"
+        >04 업무지시서 또는 시제품 JSON 가져오기<input
+          id="source"
+          type="file"
+          accept=".json,application/json"
+      /></label>
+      <p id="context"></p>
+      <section id="form"></section>
+      <section id="delivery"></section>
+      <p role="status" id="notice"></p>
+      <section aria-labelledby="geo-title">
+        <h2 id="geo-title">4교시 · BCC GEO 진단</h2>
+        <p>
+          공개 URL은 홈페이지 기술 점검으로, 회사명이나 제품명은 바이어 관점의
+          자가 점검표로 이어집니다.
+        </p>
+        <form id="geo-entry">
+          <label
+            >공개 홈페이지 URL 또는 회사·제품명<input
+              id="geo-name"
+              maxlength="400"
+              required /></label
+          ><button id="geo-start">점검 시작</button>
+        </form>
+        <div id="geo-result" aria-live="polite"></div>
+        <a id="geo-url" href="/geo-check/#lab">BCC 홈페이지 기술 점검 열기</a>
+      </section>
+      <hr />
+      <h2>보관과 이어쓰기</h2>
+      <p>
+        이름·연락처·기밀 자료 없이 작성하세요. 입력과 파일은 이 브라우저에서만
+        처리합니다. 저장하면 이 단계 한 건을 교체합니다. 다른 기기는 JSON을 직접
+        옮기세요.
+      </p>
+      <button id="save">이 기기에 저장</button
+      ><button id="clear">이 단계 지우기</button
+      ><button id="json">실습 JSON 내려받기</button
+      ><label
+        >이 단계 JSON 이어쓰기<input
+          id="resume"
+          type="file"
+          accept=".json,application/json"
+      /></label>
+    </main>
+  </body>
+</html>
