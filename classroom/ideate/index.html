@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'"
+    />
+    <title>아이디어 발상 실습 | BCC</title>
+    <link rel="stylesheet" href="../lesson-theme.css" />
+    <link rel="stylesheet" href="../empathy/worksheet.css" />
+    <script defer src="../define/model.js"></script>
+    <script defer src="ideate.js"></script>
+  </head>
+  <body>
+    <header class="hw">
+      <div>
+        <a href="/personal-menu/startup/">← BCC 창업 실습</a>
+        <p>디자인씽킹 · 3단계</p>
+        <h1>아이디어 발상 실습</h1>
+      </div>
+    </header>
+    <main>
+      <p>
+        검토용 신규 설계안 v0.1 · 홍보물, 홈페이지, 교육자료, 업무 개선안 등 내
+        상황에 맞는 해결 방법을 비교하세요. 선택한 안은 나중에 뮤즈에서 제작할
+        때 쓸 업무지시서의 재료가 됩니다.
+      </p>
+      <p id="progress"></p>
+      <h2 id="heading" tabindex="-1"></h2>
+      <section id="panel"></section>
+      <nav>
+        <button id="back">이전</button><button id="forward">다음</button>
+      </nav>
+      <p id="notice" role="status"></p>
+      <hr />
+      <h2>보관과 이어쓰기</h2>
+      <p>
+        이름·연락처·회사 기밀·인증정보는 적지 마세요. 자료는 브라우저 안에서만
+        처리합니다. 계정 저장, AI 생성, 외부 API 연결, 분류 수집·동의·관리자
+        승인, 뮤즈 자동 전송은 제공하지 않습니다.
+      </p>
+      <p>
+        저장을 누르면 이 브라우저의 03 실습 한 건을 교체합니다. 사이트 데이터
+        삭제 시 사라집니다. 다른 기기에서는 JSON을 직접 옮겨 불러오세요.
+        파일에는 연결된 근거 원문과 미선택 후보도 포함됩니다.
+      </p>
+      <button id="save">이 기기에 저장</button
+      ><button id="clear">03 실습 지우기</button
+      ><button id="export">03 JSON 내려받기</button
+      ><label
+        >03 JSON 이어쓰기<input
+          id="resume"
+          type="file"
+          accept=".json,application/json"
+      /></label>
+    </main>
+  </body>
+</html>
