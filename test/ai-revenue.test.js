@@ -18,7 +18,7 @@ test('AI landing survives BCC internal CTA without retaining private strings',()
  const page=browser();
  const {ai,sent}=page('/?utm_source=chatgpt.com&private=hidden','https://chatgpt.com/c/hidden');
  assert.equal(ai.evidence,'both');
- for(const src of ['homepage','student_works','institution-menu']){
+ for(const src of ['homepage','student_works','institution-menu','course_cardnews','course_shorts','ittools_gpts','project_instruction']){
   assert.equal(page('/lecture-request/?utm_source='+src,'https://bccconsulting.kr/').ai.visit,ai.visit);
  }
  assert.equal(sent.length,1);assert(!JSON.stringify(sent).includes('hidden'));
