@@ -24,7 +24,7 @@
     const byHost=ref?.protocol==='https:' && hosts.get(ref.hostname);
     const src=(q.get('utm_source')||'').toLowerCase();
     const byTag=hosts.get(src)||(providers.has(src)?src:null);
-    const navigation=(!ref||internal)&&['homepage','institution-menu','student_works'].includes(src);
+    const navigation=(!ref||internal)&&['homepage','institution-menu','student_works','course_cardnews','course_shorts','ittools_gpts','project_instruction'].includes(src);
     if(q.getAll('utm_source').length>1 || (byHost && q.has('utm_source') && byHost!==byTag)
         || (byTag && ref && !byHost && !internal) || (!byHost&&!byTag&&!navigation&&(q.has('utm_source')||ref&&!internal))) return reset();
     try{row=JSON.parse(sessionStorage.getItem(key))}catch{}
