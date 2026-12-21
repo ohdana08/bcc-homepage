@@ -9,14 +9,18 @@ const file = name => new URL('../' + name, import.meta.url);
 const read = name => readFileSync(file(name), 'utf8');
 const escape = value => value.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 const selected = JSON.parse(read('reviews-selection.js').trim().replace(/^window\.REVIEWS_DATA\s*=\s*/, '').replace(/;$/, ''));
-function mail(id, center, title, prefix, count) {
+function mail(id, center, title, prefix, count, extension = 'png') {
   const images = Array.from({length: count}, (_, i) => ({
-    src: 'assets/reviews-public-final/' + prefix + String(i + 1).padStart(2, '0') + '.png'
+    src: 'assets/reviews-public-final/' + prefix + String(i + 1).padStart(2, '0') + '.' + extension
   }));
   return {id, center, imageCount: count, schedules: [{title, images}], email: true};
 }
+const goseongPromotion = mail('goseong-promotion', '고성군 도시재생지원센터 · AI 홍보 콘텐츠 제작', '2026.12.03 · 이메일 본문 이미지 (중복 제외)', 'goseong-ai-dec03/email-', 9);
+const goseongSharing = mail('goseong-sharing', goseongPromotion.center, '2026.12.17 · AI 로컬 콘텐츠 크리에이터 성과공유 이메일 후기', 'goseong-ai-dec17/review-', 11, 'jpg');
+goseongPromotion.schedules.unshift(...goseongSharing.schedules);
+goseongPromotion.imageCount += goseongSharing.imageCount;
 const groups = [
-  mail('goseong-promotion', '고성군 도시재생지원센터 · AI 홍보 콘텐츠 제작', '2026.12.03 · 이메일 본문 이미지 (중복 제외)', 'goseong-ai-dec03/email-', 9),
+  goseongPromotion,
   mail('ai-content-creator', 'AI콘텐츠크리에이터 기획안수업', '이메일 후기', 'goseong-ai/review-', 8),
   ...selected.map(row => ({...row, id: 'group-' + row.center.replace(/[^가-힣a-zA-Z0-9]+/g, '-').replace(/-$/, '')}))
 ];
