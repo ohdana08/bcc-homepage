@@ -33,6 +33,7 @@ for (const {id, center, schedules, imageCount, email} of groups) {
   cards.push('      <a class="center-card" href="#' + id + '"><strong>' + title + '</strong><span>' + schedules.length + '개 강의 · 후기 이미지 ' + imageCount + '장</span></a>');
   panels.push('      <section tabindex="-1" class="review-set' + (email ? ' email-gallery' : '') + '" id="' + id + '">',
     '        <div class="gallery-head"><h2>' + title + '</h2><span>후기 이미지 ' + imageCount + '장</span></div>');
+  if (id === 'goseong-promotion') panels.push('        <p class="goseong-review-note">고성 지역 홍보 콘텐츠 교육의 공개 후기 이미지 모음입니다. 발표자료와 홍보영상에서 실제 제작물과 과정을 함께 확인할 수 있습니다. 이미지 수는 공개 파일 수이며 참여 인원이나 만족도 응답 수를 뜻하지 않습니다. <a href="/portfolio/promotional-presentations/#goseong-course">고성 교육의 제작 과정과 결과물 보기 →</a></p>');
   for (const {title: course, images} of schedules) {
     panels.push('        <article class="schedule"><h3>' + escape(course) + ' <small>(' + images.length + '장)</small></h3><div class="schedule-grid">');
     images.forEach(({src}, i) => {
@@ -41,7 +42,7 @@ for (const {id, center, schedules, imageCount, email} of groups) {
       assert(!name.split('/').includes('..') && !paths.has(name), name);
       paths.add(name);
       const url = escape(src);
-      const alt = title + ' ' + escape(course) + ' 후기 ' + (i+1);
+      const alt = title + ' ' + escape(course) + (id === 'goseong-promotion' && course.endsWith('후기') ? ' 이미지 ' : ' 후기 ') + (i+1);
       panels.push('          <a class="photo" href="' + url + '"><img src="' + url + '" loading="lazy" decoding="async" alt="' + alt + '"></a>');
     });
     panels.push('        </div></article>');
