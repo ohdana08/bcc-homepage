@@ -1,0 +1,27 @@
+# 비즈니스커리어컨설팅 BCC
+
+> 부산을 기반으로 오예림 강사가 진행하는 AI 업무자동화·창업 교육 기관입니다. 기업·대학·공공기관 직원과 창업자·소상공인을 대상으로, 교육생의 실제 업무를 소재로 AI 에이전트와 업무자동화 결과물을 만드는 실습 교육을 설계하고 진행합니다.
+
+## 핵심 페이지
+
+- [홈페이지](https://bccconsulting.kr/): 부산 AI 업무자동화·창업 교육 소개와 기관 교육 문의 안내
+- [강사 소개](https://bccconsulting.kr/ai-instructor/): 부산 생성형 AI 교육 강사 오예림의 창업·마케팅·기업 실무교육 소개
+- [기관 교육 문의](https://bccconsulting.kr/institution-menu/): 우리 기관에 맞는 교육 문의 안내
+- [기관 교육](https://bccconsulting.kr/education.html): 기업·대학·공공기관 AI 실습 교육 안내
+
+## 교육 과정
+
+- [부산 기업 AI 교육](https://bccconsulting.kr/busan-ai-education/): 부산 기업·직원 대상 AI 교육
+- [AI 업무자동화 교육](https://bccconsulting.kr/ai-automation-education/): 기업·기관 직원 AI 실습 교육
+- [부산 창업교육](https://bccconsulting.kr/busan-startup-education/): 부산 창업교육 안내
+- [AI 마케팅 교육](https://bccconsulting.kr/ai-marketing-education/): 부산 소상공인·창업자·홍보 담당자 맞춤 AI 마케팅 실습
+- [GEO 마케팅 교육](https://bccconsulting.kr/geo-education/): ChatGPT·Gemini 등 AI 검색 답변에 기관이 정확히 나오도록 정비하는 GEO 교육
+- [GEO 무료 자가진단](https://bccconsulting.kr/geo-check/): 우리 업체 AI 검색노출 준비도 무료 자가진단
+
+## 사례와 근거
+
+- [교육 사례](https://bccconsulting.kr/cases/): AI 활용 창업·마케팅 교육 사례 모음
+- [교육 후기](https://bccconsulting.kr/reviews.html): 오예림 강사 교육 후기
+- [다녀온 기관](https://bccconsulting.kr/institutions.html): 교육을 진행한 기관 목록
+- [결과물](https://bccconsulting.kr/projects.html): AI 프로젝트 결과물과 설계·검증 기록
+- [보도자료](https://bccconsulting.kr/news/ai-education-cases-2026/): 부산·경남 생성형 AI 실무교육 사례 공개 보도자료
