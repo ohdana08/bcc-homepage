@@ -68,6 +68,12 @@
     else window.gtag('config', GA4_ID);
   }
 
+  var audience = window.BCCAudience;
+  if (audience && !INTAKE && !DIRECTORY_GA && typeof window.gtag === 'function') {
+    window.gtag('set', {bcc_audience: audience.kind});
+    if (audience.fresh) window.gtag('event', 'bcc_entry_' + audience.kind, {bcc_audience: audience.kind});
+  }
+
   /* ---------- PostHog ---------- */
   if (!POSTHOG_KEY) return;
 
@@ -106,7 +112,8 @@
       recordCrossOriginIframes: false
     },
     sanitize_properties: function (props) {
-      props.is_test = inquiryTest;
+      props.is_test = inquiryTest || audience?.kind === 'test';
+      if (audience) props.bcc_audience = audience.kind;
       if (props.$current_url) props.$current_url = scrubUrl(props.$current_url);
       if (props.$referrer) props.$referrer = NO_REPLAY ? refOrigin(props.$referrer) : scrubUrl(props.$referrer);
       if (NO_REPLAY && props.$initial_referrer) props.$initial_referrer = refOrigin(props.$initial_referrer);

@@ -364,7 +364,7 @@
     btn.disabled=true;
     var meter=await traffic;
     if(!meter){btn.disabled=false;setStatus('문의 양식을 다시 불러와 주세요.','err');return;}
-    if(meter.preview || window.BCCInquiry?.isTest){
+    if(meter.internalTest || meter.preview || window.BCCInquiry?.isTest){
       btn.disabled=false;setStatus('미리보기에서는 문의를 전송하지 않습니다.','');return;
     }
     var ticket=meter?.receipt('education');

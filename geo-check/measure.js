@@ -4,6 +4,24 @@ const url=new URL(location.href);
 const education=/^\/geo-education(?:\/|$)/.test(url.pathname);
 const production=['https://bccconsulting.kr','https://www.bccconsulting.kr'].includes(url.origin);
 export const preview=!production || testing(url);
+export const internalTest=window.BCCAudience?.kind==='test'||url.searchParams.get('bcc_visit')==='test';
+const mode=internalTest?'test':window.BCCAudience?.kind;
+function preserveMode(){
+  if(mode!=='test' && mode!=='class')return;
+  for(const link of document.querySelectorAll('a[href^="/geo-education/"],a[href^="/geo-check/"]')){
+    const target=new URL(link.href);
+    target.searchParams.set('bcc_visit',mode);
+    link.href=target.pathname+target.search+target.hash;
+  }
+  if(internalTest){
+    const note=document.createElement('p');
+    note.textContent='내부 테스트 중 · 이 페이지에서는 상담이 접수되지 않습니다.';
+    note.style.cssText='text-align:center;background:#ffe599;color:#111;padding:8px';
+    document.querySelector('main')?.prepend(note);
+  }
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',preserveMode);
+else preserveMode();
 const optedOut=navigator.globalPrivacyControl===true || navigator.doNotTrack==='1';
 let visit,store,finished=false;
 const finishKey='bcc-geo-completed-v1';
@@ -23,7 +41,7 @@ async function send(step,row){
     try {
       const r=await fetch('/api/geo-funnel',{method:'POST',credentials:'omit',keepalive:true,
         referrerPolicy:'origin',headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({id,channel,medium,campaign,content,step,reference,intent,afterCheck})});
+        body:JSON.stringify({audience:row.audience,id,channel,medium,campaign,content,step,reference,intent,afterCheck})});
       if(r.ok){if(reference)remember(pending().filter(x=>x.reference!==reference));return}
       if(r.status<500 && r.status!==429)return;
     }catch{}
@@ -37,7 +55,9 @@ if(!preview && !optedOut){
       visit=recentCheck(store);
     }else{
       visit=entry(url,document.referrer,store);
-      const path=cleanPath(url,visit);
+      const safe=new URL(cleanPath(url,visit),url);
+      if(mode==='test'||mode==='class')safe.searchParams.set('bcc_visit',mode);
+      const path=safe.pathname+safe.search+safe.hash;
       if(location.pathname+location.search+location.hash!==path)history.replaceState(history.state,'',path);
       window.dataLayer=window.dataLayer||[];
       window.gtag=window.gtag||function(){window.dataLayer.push(arguments)};
@@ -47,6 +67,7 @@ if(!preview && !optedOut){
     }
   }catch{/* Storage, analytics and history are optional. */}
   if(visit){
+    visit.audience=window.BCCAudience?.kind||'unknown';
     try{finished=store?.getItem(finishKey)===visit.id}catch{}
     if(!education)void send('visit',visit);
     for(const row of pending())void send('submitted',row);
@@ -59,7 +80,7 @@ export function event(action){
     try{store?.setItem(finishKey,visit.id)}catch{}
   }
   if(['start','finish','audit'].includes(action))void send(action,visit);
-  try{window.gtag?.('event','geo_check_'+action,{page_type:'geo_check',geo_channel:visit.channel,
+  try{window.gtag?.('event','geo_check_'+action,{bcc_audience:visit.audience,page_type:'geo_check',geo_channel:visit.channel,
     geo_medium:visit.medium,geo_campaign:visit.campaign,geo_content:visit.content})}catch{}
 }
 function tag(source){

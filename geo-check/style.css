@@ -147,7 +147,7 @@ nav{height:62px;gap:15px;font-size:13px}
 .brand img{width:28px;height:28px}
 .nav-action{padding:6px 12px}
 .hero{padding:58px 0 42px}
-h1{font-size:clamp(28px,8.75vw,47px);line-height:1.25;margin:22px 0 16px}
+h1{font-size:clamp(28px,7.45vw,47px);line-height:1.25;margin:22px 0 16px}
 .intro{max-width:395px;margin:auto}
 .intro br{display:none}
 #begin{padding:19px;margin-top:26px}

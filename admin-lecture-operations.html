@@ -51,7 +51,8 @@
     <form id="geo-dates" class="geo-controls">
       <label>첫 방문일 시작<input type="date" name="since" required></label>
       <label>종료<input type="date" name="until" required></label>
-      <label>집계 단위<select name="group"><option value="channel">채널</option><option value="campaign">채널·매체·캠페인·콘텐츠</option></select></label>
+      <label>방문 목적<select name="purpose"><option value="">전체</option><option value="p">잠재고객 유입</option><option value="u">출처 미확인</option><option value="c">강의 실습</option><option value="t">내부 테스트</option><option value="legacy">기존 미분류</option></select></label>
+      <label>집계 단위<select name="group"><option value="purpose">방문 목적</option><option value="channel">채널</option><option value="campaign">채널·매체·캠페인·콘텐츠</option></select></label>
       <button class="button primary">조회</button>
       <button type="button" class="button" id="geo-finance">재무 로그인</button>
     </form>

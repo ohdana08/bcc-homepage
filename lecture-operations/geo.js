@@ -1,10 +1,14 @@
 import {channels,label} from '../geo-check/traffic.js';
 
+const purposes={t:'내부 테스트',c:'강의 실습',p:'잠재고객 유입',u:'출처 미확인',legacy:'기존 미분류'};
+const purpose=x=>/^[tcpu]:/.test(x.medium)?x.medium[0]:'legacy';
+const medium=x=>purpose(x)==='legacy'?x.medium:x.medium.slice(2);
+
 export function totals(data,groupBy='channel'){
   const rows=new Map();
   function find(x){
     const name=channels[x.channel]||'기타 유입';
-    const key=groupBy==='channel'?name:[name,x.medium||'–',x.campaign||'–',x.content||'–'].join(' / ');
+    const key=groupBy==='purpose'?purposes[purpose(x)]:groupBy==='channel'?name:[name,medium(x)||'–',x.campaign||'–',x.content||'–'].join(' / ');
     if(!rows.has(key))rows.set(key,{key,visits:0,starts:0,finishes:0,audits:0,converted:0,applications:0,
       linked:0,contracts:0,contract:0,received:0,missing:0});
     return rows.get(key);
@@ -41,6 +45,9 @@ export function dashboard({$,api,state,esc,koreaDate,stamp,won,statuses,loadList
   const options=()=>state.cases.map(c=>`<option value="${esc(c.id)}">${esc([c.institution_name,c.project_name,koreaDate(c.created_at),statuses[c.status]].filter(Boolean).join(' · '))}</option>`).join('');
   const percent=(n,total)=>total?(100*n/total).toFixed(1)+'%':'–';
   function render(data){
+    const selected=fields.purpose.value;
+    const match=x=>!selected||purpose(x)===selected;
+    data={...data,groups:data.groups.filter(match),applications:data.applications.filter(match)};
     const {result,total}=totals(data,fields.group.value);
     const money=(r,k)=>!data.finance?'잠김':(r.missing && r.contracts===r.missing && !r[k]?'미확인':won(r[k]))+
       (r.missing?' <small>장부 미연결 '+r.missing+'건</small>':'');
@@ -63,7 +70,7 @@ export function dashboard({$,api,state,esc,koreaDate,stamp,won,statuses,loadList
       const row=document.createElement('div');
       row.className='geo-row';
       row.innerHTML=`<b>${esc(channels[a.channel])} · ${a.intent==='education'?'GEO 교육':'진단·대행'} · ${a.after_check?'진단 후 신청':'완료 전·바로 신청'}</b>
-        <p>${stamp(a.reported_at)} · ${esc([a.medium,a.campaign,a.content].filter(Boolean).join(' / '))}</p>
+        <p>${stamp(a.reported_at)} · ${esc([purposes[purpose(a)],medium(a),a.campaign,a.content].filter(Boolean).join(' / '))}</p>
         <p>GEO 접수번호 <code>${esc(a.id)}</code></p>
         ${a.case_id?`<p>${esc(a.institution_name)} · ${esc(a.project_name)} · ${esc(statuses[a.status])}
           ${!data.finance?'':!a.amounts?' · 장부 미연결':' · 장부 계약액 '+won(a.amounts.contract)+' · 실입금 '+won(a.amounts.received)}</p>

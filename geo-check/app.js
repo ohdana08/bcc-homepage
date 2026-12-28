@@ -15,7 +15,7 @@ const download = (name, text, type) => {
   document.body.append(a); a.click(); a.remove();
   setTimeout(()=>URL.revokeObjectURL(a.href),30000);
 };
-import {preview,event,receipt} from './measure.js';
+import {preview,internalTest,event,receipt} from './measure.js';
 if (matchMedia('(pointer:fine) and (prefers-reduced-motion:no-preference)').matches) {
   const hero=document.querySelector('.hero');
   hero.addEventListener('pointermove',e=>{
@@ -238,6 +238,7 @@ form.onsubmit=async e=>{
   const kind=fields.intent.value;
   const name=fields.namedItem('name').value.trim(),contact=fields.contact.value.trim();
   if(!name||!contact){notice('lead-status','이름과 연락처를 입력해 주세요.',true);return}
+  if(internalTest){notice('lead-status','내부 테스트에서는 문의를 전송하지 않습니다.');return}
   if(preview){notice('lead-status','미리보기에서는 문의를 전송하지 않습니다.');return}
   const ticket=receipt(kind);
   const payload={name,contact,request_type:'general',consent:fields.consent.checked,website:fields.website.value,

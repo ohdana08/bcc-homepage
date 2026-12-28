@@ -59,7 +59,7 @@ test('public events accept known fields only, no financial, raw user or identity
   const db={rpc:async(...args)=>{calls.push(args);return {error:null}}};
   const res={setHeader(){},status(code){this.code=code;return this},json(){return this.code}};
   const run=(body,host=origin)=>handleGeoFunnel({body,method:'POST',headers:{origin:host,'content-type':'application/json'}},res,{db});
-  for(const bad of [{id:'abc'},{channel:'custom'},{campaign:'name@example.com'},{campaign:'phone_010_2222_3333'},
+  for(const bad of [{audience:'invalid'},{id:'abc'},{channel:'custom'},{campaign:'name@example.com'},{campaign:'phone_010_2222_3333'},
     {case_id:randomUUID()},{step:'won'},{step:'payment'},{step:'submitted'},{intent:'agency'},{amount:1000},{name:'abc'},{message:'abc'}]){
     assert.equal(await run({...sample,...bad}),400);
   }
@@ -68,6 +68,10 @@ test('public events accept known fields only, no financial, raw user or identity
   assert.equal(await run(sample),200);
   const reference=randomUUID();
   assert.equal(await run({...sample,step:'submitted',reference,intent:'education',afterCheck:true}),200);
+  for(const audience of ['test','class','prospect','unknown']){
+    assert.equal(await run({...sample,audience,medium:'organic_social'}),200);
+    assert.equal(calls.at(-1)[1].p_medium,audience[0]+':organic_social');
+  }
   assert.equal(calls[1][1].p_reference,reference);assert.equal(calls[1][1].p_step,'submitted_after_check');
 });
 test('distinct confirmed cases, partial/refunded net deposits and unavailable ledger remain separate',()=>{
@@ -76,4 +80,11 @@ test('distinct confirmed cases, partial/refunded net deposits and unavailable le
   const {total}=totals(data);
   assert.equal(total.contracts,2);assert.equal(total.missing,1);assert.equal(total.received,30000);assert.equal(total.contract,100000);
   assert.equal(totals({...data,finance:false}).total.received,0);
+});
+test('audience segments retain legacy totals and campaign attribution',()=>{
+  const groups=['t:','c:','p:','u:',''].map(prefix=>({channel:'instagram',medium:prefix+'social',visits:1,starts:1,finishes:0,audits:0,converted:0}));
+  const data={groups,applications:[]};
+  assert.equal(totals(data,'purpose').result.length,5);
+  assert.equal(totals(data,'campaign').result.length,1);
+  assert.equal(totals(data).total.visits,5);
 });
