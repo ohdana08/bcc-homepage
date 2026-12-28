@@ -69,7 +69,10 @@ if(!preview && !optedOut){
   if(visit){
     visit.audience=window.BCCAudience?.kind||'unknown';
     try{finished=store?.getItem(finishKey)===visit.id}catch{}
-    if(!education)void send('visit',visit);
+    if(!education){
+      void send('landing',visit);
+      void send('visit',visit);
+    }
     for(const row of pending())void send('submitted',row);
   }
 }

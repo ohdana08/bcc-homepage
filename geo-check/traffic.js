@@ -54,7 +54,7 @@ export function entry(url,referrer,storage,now=Date.now(),makeId=()=>crypto.rand
   const incoming=attribution(url,referrer);
   const tagged = ['source','medium','campaign','content'].some(k=>url.searchParams.get('utm_'+k));
   const external = !['direct','internal'].includes(incoming.channel);
-  if(landing && !tagged && !external)return;
+  if(landing===true && !tagged && !external)return;
   let prior;
   try {prior=JSON.parse(storage?.getItem(key))} catch {}
   const keep=validTags(prior) && isId(prior.id) && now>=prior.at && now-prior.at<expiry

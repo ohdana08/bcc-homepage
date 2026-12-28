@@ -40,10 +40,16 @@
   // Carry only normalized campaign labels to a later GEO check in the same tab.
   if (!NO_REPLAY && !INTAKE && !inquiryTest && !window.navigator?.globalPrivacyControl && window.navigator?.doNotTrack !== '1'
       && /^https:\/\/(www\.)?bccconsulting\.kr$/.test(location.origin)
-      && (/[?&]utm_source=/.test(location.search) || (document.referrer && !document.referrer.startsWith(location.origin + '/')))) {
+      && window.BCCAudience && !/^\/(?:mypage|course-|signup|admin)/.test(path)) {
     import('/geo-check/traffic.js').then(function (m) {
       var here = new URL(location.href);
-      if (!m.testing(here)) m.entry(here,document.referrer,sessionStorage,Date.now(),undefined,true);
+      if (m.testing(here)) return;
+      var visit=m.entry(here,document.referrer,sessionStorage,Date.now(),undefined,'site');
+      if (sessionStorage.getItem('bcc-site-sent')===visit.id) return;
+      return fetch('/api/geo-funnel',{method:'POST',credentials:'omit',keepalive:true,
+        referrerPolicy:'origin',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({...visit,step:'landing',audience:window.BCCAudience.kind})})
+        .then(function(r){if(r.ok)sessionStorage.setItem('bcc-site-sent',visit.id);});
     }).catch(function () {});
   }
   function refOrigin(value) {

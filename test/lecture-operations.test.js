@@ -176,7 +176,7 @@ test('finance payments and voids bind case, expected revision and retry key with
 test('GEO reports and links require admin, only the ledger owner can add matched amounts',async()=>{
   const id=randomUUID();
   const db=fixture({rpcHandlers:{
-    geo_report:()=>({data:{groups:[],applications:[{id,case_id:CASE}]} }),
+    geo_channel_report:()=>({data:{groups:[],applications:[{id,case_id:CASE}]} }),
     geo_link:p=>({data:{ok:p.p_admin===ADMIN_ID}})
   }});
   const body={action:'geo_report',from:'2026-12-01',until:'2026-12-14',finance:false};
