@@ -35,13 +35,13 @@
   {
     "id": "business-filter",
     "name": "사업필터링코치",
-    "tagline": "고객이 \"돈 내고 해결할 문제인가?\"라고 볼지, 현실 기준으로 걸러줍니다.",
+    "tagline": "여러 후보의 고객 근거와 내 실행 조건을 비교하고, 먼저 시험할 사업을 직접 고릅니다.",
     "group": "startup",
     "group_label": "창업 준비",
-    "audience": "기창업자용",
-    "time": "10분",
+    "audience": "예비·기창업자",
+    "time": "3단계",
     "admin_only": false,
-    "steps": 4
+    "steps": 3
   },
   {
     "id": "business-validation-basic",
