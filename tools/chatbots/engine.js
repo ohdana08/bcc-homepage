@@ -1,6 +1,6 @@
 // BCC 챗봇 도구 공용 엔진 — 브라우저 안에서만 동작. 서버 전송 없음.
-import { generators } from './generators.js?v=20261228i';
-import { valueText as vt, buildPrompt as buildPromptLib, fillTemplate, composeStatement, isFilled, attachText } from './prompt-lib.js?v=20261228i';
+import { generators } from './generators.js?v=20261228v';
+import { valueText as vt, buildPrompt as buildPromptLib, fillTemplate, composeStatement, isFilled, attachText } from './prompt-lib.js?v=20261228v';
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 const botId = (params.get('bot') || '').replace(/[^a-z0-9-]/g, '');
@@ -172,15 +172,20 @@ function renderResult(){
   // 1번(초안)을 먼저 보여 주고, 완성 프롬프트(2번)는 1번을 마친 뒤 버튼으로 연다. 프롬프트가 먼저인 도구(handoff)는 바로 보인다.
   $('res-prompt').hidden = !handoff; $('to-prompt-row').hidden = handoff;
   $('to-prompt-btn').onclick = () => { $('res-prompt').hidden = false; $('to-prompt-row').hidden = true; $('res-prompt').scrollIntoView({ behavior: 'smooth', block: 'start' }); track('chatbot_next_step', { bot: bot.id }); };
-  if (botId === 'customer-persona' && !$('interview-link')) {
-    const link = document.createElement('a');
-    link.id = 'interview-link';
-    link.className = 'btn ghost';
-    link.href = './?bot=customer-interview';
-    link.target = '_blank';
-    link.rel = 'noopener';
-    link.textContent = '조사 후 고객인터뷰코치에서 연습하기 ↗';
-    $('res-prompt').append(link);
+  if (['business-process','customer-persona'].includes(botId) && !$('carry')) {
+    const first=botId==='business-process'
+    const panel=document.createElement('div')
+    panel.id='carry'
+    panel.innerHTML='<label>개인정보를 지운 외부 AI 답변 전체<textarea rows="6" style="width:100%"></textarea></label><button class="btn primary"></button>'
+    const btn=panel.querySelector('button'), input=panel.querySelector('textarea')
+    btn.textContent=first?'2단계 고객문제검증으로 전달 →':'3단계 고객댓글·리뷰 분석으로 전달 →'
+    btn.onclick=()=>{
+      if(!input.value.trim())return input.focus()
+      try{sessionStorage.setItem(first?'bcc-idea-persona':'bcc-persona-voice',input.value)}
+      catch{return alert('브라우저 저장이 어렵습니다. 답변을 복사해 다음 단계에 붙여넣으세요.')}
+      location.href='./?bot='+(first?'customer-persona&from=idea':'customer-voice&from=persona')
+    }
+    $('res-prompt').append(panel)
   }
   if (botId === 'customer-interview' && !$('filter-link')) {
     const link = document.createElement('a');
@@ -206,11 +211,11 @@ async function isAdmin(){
 }
 async function init(){
   if (!botId) { $('bot-title').textContent = '어떤 도구를 열지 알 수 없어요'; $('bot-tagline').innerHTML = '<a href="/#tool-entries">실습 도구 목록</a>에서 도구를 골라주세요.'; $('intro-card').hidden = true; return; }
-  try { bot = await fetch(`./bots/${botId}.json?v=${botId === 'business-validation-basic' ? '20261228s' : botId === 'business-filter' ? '20261228f' : botId === 'customer-persona' ? '20261228p' : botId === 'customer-interview' ? '20261228i' : '20261118'}`).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }); }
+  try { bot = await fetch(`./bots/${botId}.json?v=${botId === 'startup-plan-prompt' ? '20261228v' : botId === 'business-validation-basic' ? '20261228v' : botId === 'business-filter' ? '20261228v' : botId === 'customer-persona' ? '20261228v' : botId === 'customer-interview' ? '20261228v' : '20261118'}`).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }); }
   catch { $('bot-title').textContent = '이 도구를 찾을 수 없어요'; $('bot-tagline').innerHTML = '<a href="/#tool-entries">실습 도구 목록</a>에서 다시 골라주세요.'; $('intro-card').hidden = true; return; }
   let selected = false;
   if (botId === 'business-process') {
-    const { choose } = await import('./startup.mjs?v=20261228c');
+    const { choose } = await import('./startup.mjs?v=20261228v');
     let resume = false;
     try { resume = Object.keys(JSON.parse(localStorage.getItem(storeKey()))?.answers || {}).length > 0; } catch {}
     const config = choose(bot, resume);
@@ -227,9 +232,25 @@ async function init(){
   }
   renderHead();
   if (bot.admin_only) { const ok = await isAdmin(); if (!ok) { show('lock-card'); return; } }
+  if (botId === 'customer-voice') {
+    const {mount}=await import('./voice.mjs?v=20261228v')
+    $('bot-meta').textContent='3단계 · 조사 → 원문 대조 → 후보별 판단'
+    mount($('intro-card'),{copy,download})
+    return
+  }
+  if (botId === 'startup-plan-prompt') {
+    const { mount } = await import('./plan.mjs?v=20261228v');
+    let legacy;
+    try { legacy=JSON.parse(localStorage.getItem(storeKey()))?.answers; } catch {}
+    $('bot-meta').textContent='자료 → 본안 → 심사·수정 → IR';
+    const root=$('intro-card');
+    root.classList.add('filter');
+    mount(root,{copy,download,legacy});
+    return;
+  }
   if (botId === 'business-filter' || botId === 'business-validation-basic') {
     const sales = botId === 'business-validation-basic';
-    const { mount } = sales ? await import('./sales.mjs?v=20261228s') : await import('./filter.mjs?v=20261228f');
+    const { mount } = sales ? await import('./sales.mjs?v=20261228v') : await import('./filter.mjs?v=20261228v');
     let legacy;
     try { legacy=JSON.parse(localStorage.getItem(storeKey()))?.answers; } catch {}
     $('bot-meta').textContent=sales ? '판매 전 · 판매 후' : '두 가지 유형 · 기준 설정 → 근거 비교 → 직접 선택';
@@ -239,6 +260,15 @@ async function init(){
     return;
   }
   load();
+  if(botId==='customer-persona' && params.get('from')==='idea'){
+    try {
+      const doc=sessionStorage.getItem('bcc-idea-persona')
+      if(doc && (!Object.keys(answers).length || confirm('저장한 답 대신 전달받은 1단계 자료로 시작할까요?'))){
+        answers={doc__attach:doc};idx=4
+        $('start-btn').textContent='1단계 자료로 조사 범위 선택 →'
+      }
+    } catch {}
+  }
   $('start-btn').onclick = () => { show('q-card'); renderQuestion(); track('chatbot_start', { bot: bot.id }); };
   $('next-btn').onclick = () => { if (!commit()) return; if (idx < bot.steps.length - 1) { idx++; save(); renderQuestion(); } else renderReview(); };
   $('prev-btn').onclick = () => { commit(); if (idx > 0) { idx--; save(); renderQuestion(); } };

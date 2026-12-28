@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>창업캠프 도구 사용 순서 | BCC 창업도구</title>
-<meta name="description" content="창업캠프에서 쓰는 AI 코치 순서: 불편함 찾기, 고객 문제, 사업성, 비즈니스 모델 캔버스, 사업계획서, 발표자료.">
+<meta name="description" content="창업캠프에서 쓰는 AI 코치 순서: 불편함 찾기, 고객 문제, 댓글·리뷰 분석, 사업 필터링, 사업성, 사업계획서, 발표자료.">
 <meta name="robots" content="noindex">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
 <link rel="stylesheet" href="../chatbots/styles.css?v=20261118">
@@ -17,11 +17,14 @@
   <section class="hero"><p class="eyebrow">창업캠프</p><h1>AI 코치 사용 순서</h1><p class="tagline">아래 순서대로 한 단계씩 진행하세요. 각 단계 결과는 다음 단계에 붙여 넣습니다. 도구는 답을 대신 정해 주지 않고, 내가 정리한 것을 AI에게 조사·정리시키는 준비를 도와줍니다.</p></section>
   <ol class="camp">
     <li><h3><b class="n">1</b>창업아이디어검증코치</h3><p>아이디어 발굴, 상품 설계, 수익성 검증 중 필요한 단계를 골라 제1원칙 분석 프롬프트를 만듭니다.</p><a class="btn primary" href="../chatbots/?bot=business-process">시작하기</a></li>
-    <li><h3><b class="n">2</b>고객문제검증코치</h3><p>1단계 결과를 넣으면 잠재 고객군, 기존 대안, 공개된 고객 반응을 조사하고 해결 아이디어 후보까지 나옵니다. 후보 중 하나는 내가 직접 고릅니다.</p><a class="btn primary" href="../chatbots/?bot=customer-persona">시작하기</a></li>
-    <li><h3><b class="n">3</b>사업성검증코치 <span class="aud">예비창업자용</span></h3><p>내가 고른 아이템으로 고객이 돈을 쓸지 점검하고, 큰돈 들이지 않는 작은 실험 한 가지를 정합니다.</p><a class="btn primary" href="../chatbots/?bot=business-validation-basic">시작하기</a></li>
-    <li><h3><b class="n">4</b>비즈니스모델캔버스코치</h3><p>가진 자료를 모두 넣고, 부족한 자료는 검색 프롬프트로 조사한 뒤, 쉬운 질문에 답하면 9칸이 채워집니다.</p><a class="btn primary" href="../bmc/">시작하기</a></li>
-    <li><h3><b class="n">5</b>사업계획서 작성 프롬프트</h3><p>1~4단계 결과를 붙여 넣으면 사업계획서 초안이 나옵니다. 공식 양식이 있으면 함께 넣으세요.</p><a class="btn primary" href="../chatbots/?bot=startup-plan-prompt">시작하기</a></li>
-    <li><h3><b class="n">6</b>IR 발표자료 프롬프트</h3><p>사업계획서 초안을 넣고 발표 대상과 시간을 고르면 슬라이드 기획안과 발표 대본이 나옵니다.</p><a class="btn primary" href="../chatbots/?bot=ir-pitch-prompt">시작하기</a></li>
+    <li><h3><b class="n">2</b>고객문제검증코치</h3><p>앞 단계 결과에서 고객군과 기존 대안·가격을 정리하고 비교할 후보를 남깁니다.</p><a class="btn primary" href="../chatbots/?bot=customer-persona">시작하기</a></li>
+    <li><h3><b class="n">3</b>고객댓글·리뷰분석코치</h3><p>실제 공개 글과 후기를 대조하고 후보별 반례를 사업필터링으로 넘깁니다.</p><a class="btn primary" href="../chatbots/?bot=customer-voice">시작하기</a></li>
+    <li><h3><b class="n">4</b>사업필터링코치</h3><p>내 자원과 근거에 맞춰 후보를 선택합니다.</p><a class="btn primary" href="../chatbots/?bot=business-filter">시작하기</a></li>
+    <li><h3><b class="n">5</b>사업성검증코치</h3><p>판매 전 실험을 설계하거나 판매 후 결과를 분석합니다.</p><a class="btn primary" href="../chatbots/?bot=business-validation-basic">시작하기</a></li>
+    <li><h3><b class="n">6</b>사업계획서 작성코치</h3><p>앞 단계 자료로 초안을 만들고 증빙을 점검해 수정합니다. BMC 없이 진행할 수 있습니다.</p><a class="btn primary" href="../chatbots/?bot=startup-plan-prompt">시작하기</a></li>
+    <li><h3><b class="n">7</b>IR 발표자료 프롬프트</h3><p>검토한 사업계획서를 발표자료와 대본으로 옮깁니다.</p><a class="btn primary" href="../chatbots/?bot=ir-pitch-prompt">시작하기</a></li>
+    <li><h3>선택 · 고객인터뷰코치</h3><p>질문을 연습하고 실제 고객에게 확인할 내용을 준비합니다.</p><a class="btn primary" href="../chatbots/?bot=customer-interview">선택 실습</a></li>
+    <li><h3>선택 · 비즈니스모델캔버스코치</h3><p>사업 구조를 한 장으로 비교할 때 사용하세요.</p><a class="btn primary" href="../bmc/">선택 실습</a></li>
   </ol>
   <div class="rules"><b>꼭 지켜 주세요</b><br>· 프롬프트는 복사해서 <b>웹 검색이 되는</b> ChatGPT·Claude·Gemini 새 대화에 붙여넣으세요(「AI 열기」 버튼은 자동으로 보내지 않습니다).<br>· AI가 정리한 내용은 <b>검증 전 가설</b>입니다. 출처 링크를 직접 열어 확인하세요.<br>· 고객 이름·연락처 같은 개인정보는 지우고 붙여넣으세요.<br>· 단계 결과는 파일(.md)로 받아 두거나 복사해 두면 다음 단계에 바로 넣을 수 있어요.</div>
 </main>

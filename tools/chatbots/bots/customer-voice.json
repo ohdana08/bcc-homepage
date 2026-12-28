@@ -1,0 +1,11 @@
+{
+  "id": "customer-voice",
+  "name": "고객댓글·리뷰분석코치",
+  "tagline": "실제 공개 글과 후기를 대조하고 후보별 반례를 사업필터링으로 넘깁니다.",
+  "group": "startup",
+  "group_label": "창업 준비",
+  "audience": "예비·초기 창업자",
+  "time": "15분",
+  "admin_only": false,
+  "steps": []
+}

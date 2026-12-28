@@ -13,13 +13,24 @@
   {
     "id": "customer-persona",
     "name": "고객문제검증코치",
-    "tagline": "고객 문제 정의서 또는 기존 아이템을 바탕으로 잠재 고객군을 찾고, AI가 실제 리뷰·댓글과 시장을 조사하도록 완성 프롬프트를 만듭니다.",
+    "tagline": "앞 단계 결과에서 고객군과 기존 대안·가격을 정리하고 비교할 후보를 남깁니다.",
     "group": "startup",
     "group_label": "창업 준비",
     "audience": "아이템이 없어도·있어도 가능",
     "time": "10분",
     "admin_only": false,
     "steps": 5
+  },
+  {
+    "id": "customer-voice",
+    "name": "고객댓글·리뷰분석코치",
+    "tagline": "실제 공개 글과 후기를 대조하고 후보별 반례를 사업필터링으로 넘깁니다.",
+    "group": "startup",
+    "group_label": "창업 준비",
+    "audience": "예비·초기 창업자",
+    "time": "15분",
+    "admin_only": false,
+    "steps": 0
   },
   {
     "id": "customer-interview",
@@ -265,8 +276,8 @@
   },
   {
     "id": "startup-plan-prompt",
-    "name": "사업계획서 작성 프롬프트",
-    "tagline": "앞 단계 결과물을 붙여 넣으면, 지원사업 사업계획서 초안을 질문 없이 구조에 맞게 정리하는 프롬프트를 만듭니다.",
+    "name": "사업계획서 작성코치",
+    "tagline": "앞선 다섯 코치의 자료를 모아 내 AI로 초안을 만들고 심사 의견을 반영합니다. BMC는 선택입니다.",
     "group": "startup",
     "group_label": "창업 준비",
     "audience": "창업캠프 수강생·예비창업자",

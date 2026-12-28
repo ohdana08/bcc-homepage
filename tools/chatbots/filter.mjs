@@ -39,6 +39,15 @@ export function mount(root,{copy,download,legacy,example}){
     biz=owner;key=(example?'bcc-demo-':'bcc-filter-v2-')+types[+biz];
     d=fresh();
     try{d=JSON.parse(localStorage.getItem(key))||d}catch{}
+    if(!example && new URLSearchParams(location.search).get('from')==='voice'){
+      try{
+        const packet=JSON.parse(sessionStorage.getItem('bcc-voice-filter'))
+        if(packet && d.notes!==packet.notes && (!localStorage.getItem(key)||confirm('이 유형의 기존 입력을 대신해 3단계 결과를 불러올까요?'))){
+          d={...fresh(),...packet}
+          save()
+        }
+      }catch{}
+    }
     setup();
   }
   function setup(){
