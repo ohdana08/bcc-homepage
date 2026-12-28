@@ -189,3 +189,15 @@ test('사업계획서·IR 프롬프트: 질문 없이 완성·🔒·지어내기
   // 선택한 하나만 들어간다
   for (const o of ir.steps.find(s => s.key === 'time').options.filter(x => x !== '5분 내외')) assert.ok(!ip.includes(o), '다른 시간 선택지 누수: ' + o);
 });
+
+test('고객문제검증코치 범위 분리와 인터뷰 연습 인계',()=>{
+  const bot=bots['customer-persona'];
+  assert.deepEqual(bot.steps.map(s=>s.key),['doc','item','target','prior','scope']);
+  for(const scope of ['국내 시장','해외 시장','특정 지역','국내외 비교']){
+    const p=buildPrompt(bot,{item:'알바 첫날',scope,scope__custom:'부산 해운대구'});
+    assert.ok(p.includes('조사 범위: '+scope));
+    assert.equal(p.includes('부산 해운대구'),scope==='특정 지역');
+    for(const w of ['공급 근거','수요 근거','환불','사용 중단','조사 전후 비교표','customer-interview','AI 역할극','빈칸'])assert.ok(p.includes(w),w);
+    assert.ok(!p.includes('사업성검증코치'));
+  }
+});

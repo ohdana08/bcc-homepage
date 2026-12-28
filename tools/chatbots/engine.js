@@ -172,6 +172,16 @@ function renderResult(){
   // 1번(초안)을 먼저 보여 주고, 완성 프롬프트(2번)는 1번을 마친 뒤 버튼으로 연다. 프롬프트가 먼저인 도구(handoff)는 바로 보인다.
   $('res-prompt').hidden = !handoff; $('to-prompt-row').hidden = handoff;
   $('to-prompt-btn').onclick = () => { $('res-prompt').hidden = false; $('to-prompt-row').hidden = true; $('res-prompt').scrollIntoView({ behavior: 'smooth', block: 'start' }); track('chatbot_next_step', { bot: bot.id }); };
+  if (botId === 'customer-persona' && !$('interview-link')) {
+    const link = document.createElement('a');
+    link.id = 'interview-link';
+    link.className = 'btn ghost';
+    link.href = './?bot=customer-interview';
+    link.target = '_blank';
+    link.rel = 'noopener';
+    link.textContent = '조사 후 고객인터뷰코치에서 연습하기 ↗';
+    $('res-prompt').append(link);
+  }
   show('result-card'); window.scrollTo({ top: $('result-card').offsetTop - 80, behavior: 'smooth' }); track('chatbot_result', { bot: bot.id, mode: handoff ? 'handoff' : 'draft' });
 }
 async function isAdmin(){
@@ -186,7 +196,7 @@ async function isAdmin(){
 }
 async function init(){
   if (!botId) { $('bot-title').textContent = '어떤 도구를 열지 알 수 없어요'; $('bot-tagline').innerHTML = '<a href="/#tool-entries">실습 도구 목록</a>에서 도구를 골라주세요.'; $('intro-card').hidden = true; return; }
-  try { bot = await fetch(`./bots/${botId}.json?v=20261118`).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }); }
+  try { bot = await fetch(`./bots/${botId}.json?v=${botId === 'customer-persona' ? '20261228p' : '20261118'}`).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }); }
   catch { $('bot-title').textContent = '이 도구를 찾을 수 없어요'; $('bot-tagline').innerHTML = '<a href="/#tool-entries">실습 도구 목록</a>에서 다시 골라주세요.'; $('intro-card').hidden = true; return; }
   let selected = false;
   if (botId === 'business-process') {

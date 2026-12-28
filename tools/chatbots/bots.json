@@ -19,7 +19,7 @@
     "audience": "아이템이 없어도·있어도 가능",
     "time": "10분",
     "admin_only": false,
-    "steps": 4
+    "steps": 5
   },
   {
     "id": "customer-interview",
