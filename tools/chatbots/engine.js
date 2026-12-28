@@ -206,7 +206,7 @@ async function isAdmin(){
 }
 async function init(){
   if (!botId) { $('bot-title').textContent = '어떤 도구를 열지 알 수 없어요'; $('bot-tagline').innerHTML = '<a href="/#tool-entries">실습 도구 목록</a>에서 도구를 골라주세요.'; $('intro-card').hidden = true; return; }
-  try { bot = await fetch(`./bots/${botId}.json?v=${botId === 'business-filter' ? '20261228f' : botId === 'customer-persona' ? '20261228p' : botId === 'customer-interview' ? '20261228i' : '20261118'}`).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }); }
+  try { bot = await fetch(`./bots/${botId}.json?v=${botId === 'business-validation-basic' ? '20261228s' : botId === 'business-filter' ? '20261228f' : botId === 'customer-persona' ? '20261228p' : botId === 'customer-interview' ? '20261228i' : '20261118'}`).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }); }
   catch { $('bot-title').textContent = '이 도구를 찾을 수 없어요'; $('bot-tagline').innerHTML = '<a href="/#tool-entries">실습 도구 목록</a>에서 다시 골라주세요.'; $('intro-card').hidden = true; return; }
   let selected = false;
   if (botId === 'business-process') {
@@ -227,11 +227,12 @@ async function init(){
   }
   renderHead();
   if (bot.admin_only) { const ok = await isAdmin(); if (!ok) { show('lock-card'); return; } }
-  if (botId === 'business-filter') {
-    const { mount } = await import('./filter.mjs?v=20261228f');
+  if (botId === 'business-filter' || botId === 'business-validation-basic') {
+    const sales = botId === 'business-validation-basic';
+    const { mount } = sales ? await import('./sales.mjs?v=20261228s') : await import('./filter.mjs?v=20261228f');
     let legacy;
     try { legacy=JSON.parse(localStorage.getItem(storeKey()))?.answers; } catch {}
-    $('bot-meta').textContent='두 가지 유형 · 기준 설정 → 근거 비교 → 직접 선택';
+    $('bot-meta').textContent=sales ? '판매 전 · 판매 후' : '두 가지 유형 · 기준 설정 → 근거 비교 → 직접 선택';
     const root=$('intro-card');
     root.classList.add('filter');
     mount(root,{copy,download,legacy});
