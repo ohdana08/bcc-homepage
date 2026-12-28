@@ -24,13 +24,13 @@
   {
     "id": "customer-interview",
     "name": "고객인터뷰코치",
-    "tagline": "AI가 고객이 되어 10단계로 내 아이템의 빈틈을 찔러줍니다.",
+    "tagline": "학생이 질문하고 AI가 가상 고객으로 답해요. 10단계로 질문을 연습하고 실제 인터뷰를 준비하세요.",
     "group": "startup",
     "group_label": "창업 준비",
     "audience": "예비창업자",
     "time": "15분",
     "admin_only": false,
-    "steps": 4
+    "steps": 6
   },
   {
     "id": "business-filter",

@@ -1,6 +1,6 @@
 // BCC 챗봇 도구 공용 엔진 — 브라우저 안에서만 동작. 서버 전송 없음.
-import { generators } from './generators.js?v=20261030';
-import { valueText as vt, buildPrompt as buildPromptLib, fillTemplate, composeStatement, isFilled, attachText } from './prompt-lib.js?v=20261118';
+import { generators } from './generators.js?v=20261228i';
+import { valueText as vt, buildPrompt as buildPromptLib, fillTemplate, composeStatement, isFilled, attachText } from './prompt-lib.js?v=20261228i';
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 const botId = (params.get('bot') || '').replace(/[^a-z0-9-]/g, '');
@@ -182,6 +182,16 @@ function renderResult(){
     link.textContent = '조사 후 고객인터뷰코치에서 연습하기 ↗';
     $('res-prompt').append(link);
   }
+  if (botId === 'customer-interview' && !$('filter-link')) {
+    const link = document.createElement('a');
+    link.id = 'filter-link';
+    link.className = 'btn ghost';
+    link.href = './?bot=business-filter';
+    link.target = '_blank';
+    link.rel = 'noopener';
+    link.textContent = '실제 인터뷰 후 사업필터링코치 열기 ↗';
+    $('res-prompt').append(link);
+  }
   show('result-card'); window.scrollTo({ top: $('result-card').offsetTop - 80, behavior: 'smooth' }); track('chatbot_result', { bot: bot.id, mode: handoff ? 'handoff' : 'draft' });
 }
 async function isAdmin(){
@@ -196,7 +206,7 @@ async function isAdmin(){
 }
 async function init(){
   if (!botId) { $('bot-title').textContent = '어떤 도구를 열지 알 수 없어요'; $('bot-tagline').innerHTML = '<a href="/#tool-entries">실습 도구 목록</a>에서 도구를 골라주세요.'; $('intro-card').hidden = true; return; }
-  try { bot = await fetch(`./bots/${botId}.json?v=${botId === 'customer-persona' ? '20261228p' : '20261118'}`).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }); }
+  try { bot = await fetch(`./bots/${botId}.json?v=${botId === 'customer-persona' ? '20261228p' : botId === 'customer-interview' ? '20261228i' : '20261118'}`).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }); }
   catch { $('bot-title').textContent = '이 도구를 찾을 수 없어요'; $('bot-tagline').innerHTML = '<a href="/#tool-entries">실습 도구 목록</a>에서 다시 골라주세요.'; $('intro-card').hidden = true; return; }
   let selected = false;
   if (botId === 'business-process') {

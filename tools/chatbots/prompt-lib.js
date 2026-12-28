@@ -100,6 +100,11 @@ export function buildPrompt(bot, answers, opt){
     return `${body}\n\n---\n${proceed}\n\n[출력 규칙]\n모든 응답의 맨 마지막에 아래 문구를 그대로 붙이세요.\n---\n${FOOTER}`;
   }
   const inputs = bot.steps.map(s => `- ${s.label || s.question}: ${valueText(bot, answers, s)}`).join('\n');
-  const proceed = bot.prompt_tail === 'direct' ? DIRECT_PROCEED : DEFAULT_PROCEED;
-  return `${bot.prompt_header}\n\n---\n[사용자가 미리 적어둔 입력]\n${inputs}\n\n${proceed}\n\n[출력 규칙]\n모든 응답의 맨 마지막에 아래 문구를 그대로 붙이세요.\n---\n${FOOTER}`;
+  const proceed = bot.prompt_tail === 'interview'
+    ? '[진행 방법] 선택한 연습 방식만 적용하고 학생의 첫 질문을 기다리세요.'
+    : bot.prompt_tail === 'direct' ? DIRECT_PROCEED : DEFAULT_PROCEED;
+  const header = bot.prompt_tail === 'interview'
+    ? bot.prompt_header.replace('{{mode_guide}}',bot.mode_guides[bot.steps.find(s=>s.key==='mode').options.indexOf(answers.mode)] || '연습 방식을 먼저 확인하세요.')
+    : bot.prompt_header;
+  return `${header}\n\n---\n[사용자가 미리 적어둔 입력]\n${inputs}\n\n${proceed}\n\n[출력 규칙]\n모든 응답의 맨 마지막에 아래 문구를 그대로 붙이세요.\n---\n${FOOTER}`;
 }

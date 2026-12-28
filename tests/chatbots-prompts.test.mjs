@@ -11,7 +11,7 @@ import { buildPrompt, valueText, composeStatement, josa, fillTemplate, inputMode
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'tools', 'chatbots');
 const list = JSON.parse(fs.readFileSync(path.join(root, 'bots.json'), 'utf8'));
 const bots = Object.fromEntries(fs.readdirSync(path.join(root, 'bots')).filter(f => f.endsWith('.json')).map(f => { const b = JSON.parse(fs.readFileSync(path.join(root, 'bots', f), 'utf8')); return [b.id, b]; }));
-const CHANGED = new Set(['business-process', 'customer-persona', 'business-validation-basic', 'startup-plan-prompt', 'ir-pitch-prompt']);
+const CHANGED = new Set(['customer-interview', 'business-process', 'customer-persona', 'business-validation-basic', 'startup-plan-prompt', 'ir-pitch-prompt']);
 
 // ---- 수정 전 엔진(2026-11-18 이전, tools/chatbots/engine.js)의 로직을 그대로 옮긴 기준본
 function legacyValueText(answers, s){ const v = answers[s.key]; const c = answers[s.key + '__custom']; let t = Array.isArray(v) ? v.join(', ') : (v || ''); if (s.options && c && c !== t && !t.includes(c)) t = t ? `${t} (직접 입력: ${c})` : c; return t || '(비움)'; }
@@ -47,8 +47,8 @@ test('기존 도구(설정 없는 도구) 프롬프트가 수정 전과 글자 �
   assert.ok(n >= 60, '비교 횟수 ' + n);
 });
 
-test('보호 대상 도구(사업 필터링·PPT·고객 인터뷰)는 한 글자도 바뀌지 않았다', () => {
-  for (const id of ['business-filter', 'ppt-plan', 'customer-interview']) {
+test('보호 대상 도구(사업 필터링·PPT)는 한 글자도 바뀌지 않았다', () => {
+  for (const id of ['business-filter', 'ppt-plan']) {
     const bot = bots[id]; assert.ok(bot, id);
     for (const v of [0, 1, 2]) { const a = sampleAnswers(bot, v); assert.equal(buildPrompt(bot, a), legacyPrompt(bot, a), id); }
     assert.ok(buildPrompt(bot, sampleAnswers(bot, 0)).includes('한 번에 질문 하나씩'), id + ' 기본 꼬리 문구 유지');
@@ -201,3 +201,23 @@ test('고객문제검증코치 범위 분리와 인터뷰 연습 인계',()=>{
     assert.ok(!p.includes('사업성검증코치'));
   }
 });
+
+import {generators} from '../tools/chatbots/generators.js';
+const interview=bots['customer-interview'];
+for(const [i,mode] of interview.steps[4].options.entries()){
+  test('고객인터뷰 '+mode+' — 고객 상황 5종과 피드백 시점',()=>{
+    assert.deepEqual(interview.steps.map(s=>s.key),['item','target','problem','current','mode','scenario']);
+    assert.equal(interview.steps[5].options.length,5);
+    for(const scenario of interview.steps[5].options){
+      const a={item:'알바 첫날',target:'점주',problem:'마감',mode,scenario};
+      const t=buildPrompt(interview,a);
+      assert.ok(t.includes(mode)&&t.includes(scenario)&&t.endsWith(FOOTER));
+      assert.equal(t.includes('직접 고칠 때까지'),i===0);
+      assert.equal(t.includes('열 번째 반응'),i===1);
+      assert.doesNotMatch(t,/mode_guide|Perplexity|평균이 아니라|다음 단계부터 바로/);
+      for(const token of ['가격 유도','타인의 행동 추측','꼬리 질문','반증','사업필터링코치','학생의 첫 질문','실제 인터뷰 기록지']) assert.ok(t.includes(token));
+      const draft=generators[interview.id](a);
+      assert.ok(draft.includes(scenario)&&draft.includes('10. ')&&!draft.includes('가장 낮은 답'));
+    }
+  });
+}
