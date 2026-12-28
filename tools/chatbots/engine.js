@@ -6,7 +6,8 @@ const params = new URLSearchParams(location.search);
 const botId = (params.get('bot') || '').replace(/[^a-z0-9-]/g, '');
 const API = window.BCC_API_BASE || 'https://bcc-homepage.vercel.app';
 let bot = null; let answers = {}; let idx = 0;
-const storeKey = () => 'bcc-chatbot-' + botId;
+let suffix = '';
+const storeKey = () => 'bcc-chatbot-' + botId + suffix;
 
 function esc(s){ return String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
 function save(){ try { localStorage.setItem(storeKey(), JSON.stringify({ answers, idx, t: Date.now() })); } catch {} }
@@ -33,6 +34,7 @@ function renderHead(){
     link.textContent = fromSchool ? '← AI아줌마학교로' : area[0] + ' 목록';
   }
   const defHow = usesGen() ? ['질문에 하나씩 답합니다.','입력한 내용으로 만든 결과물 초안을 바로 받습니다.','더 다듬고 싶으면 완성 프롬프트를 내 AI에 붙여넣습니다.'] : ['시작 질문 몇 개에 답합니다.','완성 프롬프트를 복사해 ChatGPT·Claude·Gemini에 붙여넣습니다.','AI가 원래 챗봇처럼 질문을 이어가며 결과물을 완성해 줍니다.'];
+  if ($('how-list').className === 'startup-list') return;
   $('how-list').innerHTML = (bot.how || defHow).map(t => `<li>${esc(t)}</li>`).join('');
 }
 const usesGen = () => !bot.draft_template && !!generators[bot.id];
@@ -186,6 +188,23 @@ async function init(){
   if (!botId) { $('bot-title').textContent = '어떤 도구를 열지 알 수 없어요'; $('bot-tagline').innerHTML = '<a href="/#tool-entries">실습 도구 목록</a>에서 도구를 골라주세요.'; $('intro-card').hidden = true; return; }
   try { bot = await fetch(`./bots/${botId}.json?v=20261118`).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }); }
   catch { $('bot-title').textContent = '이 도구를 찾을 수 없어요'; $('bot-tagline').innerHTML = '<a href="/#tool-entries">실습 도구 목록</a>에서 다시 골라주세요.'; $('intro-card').hidden = true; return; }
+  let selected = false;
+  if (botId === 'business-process') {
+    const { choose } = await import('./startup.mjs?v=20261228');
+    let resume = false;
+    try { resume = Object.keys(JSON.parse(localStorage.getItem(storeKey()))?.answers || {}).length > 0; } catch {}
+    const config = choose(bot, resume);
+    if (!config) {
+      renderHead();
+      $('bot-tagline').textContent = '경험에서 아이디어를 찾고, 상품으로 구체화하고, 실제로 팔릴지 검토해 보세요.';
+      $('bot-notice').textContent = '유형별 질문 5개에 답하면 제1원칙 분석 프롬프트가 완성됩니다. 내 AI에 붙여넣어 분석을 시작하세요.';
+      $('bot-meta').replaceChildren();
+      return;
+    }
+    selected = true;
+    if (config !== bot) suffix = '-' + params.get('stage');
+    bot = config;
+  }
   renderHead();
   if (bot.admin_only) { const ok = await isAdmin(); if (!ok) { show('lock-card'); return; } }
   load();
@@ -205,6 +224,6 @@ async function init(){
   });
   $('again-btn').onclick = () => { show('q-card'); renderQuestion(); };
   $('q-input').addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) $('next-btn').click(); });
-  if (Object.keys(answers).length) { show('q-card'); renderQuestion(); }
+  if (selected || Object.keys(answers).length) { show('q-card'); renderQuestion(); }
 }
 init();
