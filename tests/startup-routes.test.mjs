@@ -28,3 +28,13 @@ test('발굴 전용 질문과 선택 절차는 다른 유형에 섞이지 않는
     }
   }
 });
+
+test('상품화 결과물과 수익성 검증 인계는 2번에서만 요구한다', () => {
+  for (const [key,route] of Object.entries(routes)) {
+    const bot = configure({id:'business-process'},route);
+    const prompt = buildPrompt(bot,{q0:'알바 첫날',q1:'사장님',q2:'누락 확인',q3:'사진',q4:'수요일'});
+    assert.equal(prompt.includes('[상품 설계 실습]'),key==='design');
+    if (key !== 'design') continue;
+    for (const field of ['수정 횟수','실제 지불 의사','건당 원가','고객에게 보여줄 샘플','판매용 상품 소개서','첫 제안 메시지','예상 반론 3개','3번 수익성 검증에 붙여넣기',routes.validate.questions.map(q=>q[0]).join(' / ')]) assert.ok(prompt.includes(field),field);
+  }
+});

@@ -190,7 +190,7 @@ async function init(){
   catch { $('bot-title').textContent = '이 도구를 찾을 수 없어요'; $('bot-tagline').innerHTML = '<a href="/#tool-entries">실습 도구 목록</a>에서 다시 골라주세요.'; $('intro-card').hidden = true; return; }
   let selected = false;
   if (botId === 'business-process') {
-    const { choose } = await import('./startup.mjs?v=20261228b');
+    const { choose } = await import('./startup.mjs?v=20261228c');
     let resume = false;
     try { resume = Object.keys(JSON.parse(localStorage.getItem(storeKey()))?.answers || {}).length > 0; } catch {}
     const config = choose(bot, resume);
