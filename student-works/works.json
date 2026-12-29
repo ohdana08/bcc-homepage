@@ -1,14 +1,14 @@
 [
   {
     "id": "concept-mneme",
-    "title": "MNEME(므네메)",
-    "description": "유족의 구독·계정 정리를 돕는 서비스 기획입니다. 가상 기관을 선택하고 서류 준비부터 모의 접수, 진행 조회, 결과 확인까지 체험해 보세요.",
+    "title": "창업교육_웹 서비스 MVP 제작",
+    "description": "사용자의 선택에 따라 다음 화면이 달라지는 웹 시제품을 만들었습니다. 두 가지 답을 각각 골라 안내가 어떻게 달라지는지 비교해 보세요.",
     "category": "창업 아이템",
     "course": "AI 창업 실습",
     "images": [
       {
         "src": "/assets/results/concept-mneme.png",
-        "alt": "MNEME 서비스의 기관 선택 화면"
+        "alt": "웹 시제품 첫 화면"
       }
     ],
     "record": "/portfolio/startup/mneme.html",
@@ -17,14 +17,14 @@
   },
   {
     "id": "concept-stone",
-    "title": "수면 반려돌",
-    "description": "잠들기 전 속마음을 털어놓으면 빛으로 반응하는 손바닥 크기의 반려 오브제입니다. 웹 시제품에서 색과 호흡의 움직임을 바꿔 보세요.",
+    "title": "창업교육_3D 제품 시제품 제작",
+    "description": "홍보 영상에 등장하는 제품을 3D로 구현했습니다. 웹 시제품에서 색과 움직임을 직접 바꿔 보세요.",
     "category": "창업 아이템",
     "course": "AI 창업 실습",
     "images": [
       {
         "src": "/assets/results/concept-stone.png",
-        "alt": "수면 반려돌 대표 시안"
+        "alt": "3D 제품 시제품 미리보기"
       }
     ],
     "record": "/portfolio/startup/stone.html",
@@ -33,14 +33,14 @@
   },
   {
     "id": "concept-shell",
-    "title": "조개 세탁기",
-    "description": "해루질을 마친 가족의 저녁을 소재로 패류독소 선별검사와 해감, 세척을 한 기기에 담는 아이디어를 소개합니다. 검사 성능은 검증 전입니다.",
+    "title": "창업교육_제품 홍보 영상 제작",
+    "description": "일상에서 겪는 불편을 첫 장면에 담고 제품을 사용하는 모습으로 이어지는 광고를 만들었습니다.",
     "category": "창업 아이템",
     "course": "AI 창업 실습",
     "images": [
       {
         "src": "/assets/results/concept-shell.png",
-        "alt": "조개 세탁기 광고 영상 장면"
+        "alt": "제품 홍보 영상의 사용 장면"
       }
     ],
     "record": "/portfolio/startup/shell.html",
@@ -49,14 +49,14 @@
   },
   {
     "id": "concept-clean",
-    "title": "올인원 슬림 청소 모듈",
-    "description": "노트북 틈새에서 방바닥까지, 손잡이 길이와 청소 헤드를 바꿔 쓰는 모습을 손동작과 소리로 담았습니다.",
+    "title": "창업교육_제품 시연 영상 제작",
+    "description": "손동작을 가까이서 촬영한 듯한 장면과 효과음을 조합해 제품 사용 순서를 보여주는 영상입니다.",
     "category": "창업 아이템",
     "course": "AI 창업 실습",
     "images": [
       {
         "src": "/assets/results/concept-clean.png",
-        "alt": "올인원 슬림 청소 모듈 광고 영상 장면"
+        "alt": "제품 시연 영상의 손동작"
       }
     ],
     "record": "/portfolio/startup/clean.html",
@@ -65,14 +65,14 @@
   },
   {
     "id": "concept-bike",
-    "title": "중고 바이크 AI 진단 앱",
-    "description": "첫 바이크를 사러 간 생쥐를 고양이 전문가가 돕습니다. 사진과 엔진 소리로 예상 수리비와 시세를 확인하는 서비스 구상입니다.",
+    "title": "창업교육_캐릭터 활용 앱 홍보 영상 제작",
+    "description": "두 캐릭터가 질문을 주고받는 상황을 연출해 앱의 쓰임새를 소개하는 광고를 만들었습니다.",
     "category": "창업 아이템",
     "course": "AI 창업 실습",
     "images": [
       {
         "src": "/assets/results/concept-bike.png",
-        "alt": "중고 바이크 AI 진단 앱 광고 영상 장면"
+        "alt": "앱 홍보 영상의 캐릭터"
       }
     ],
     "record": "/portfolio/startup/bike.html",
@@ -81,14 +81,14 @@
   },
   {
     "id": "concept-care",
-    "title": "한의미",
-    "description": "한의원 방문 전 치료 종류와 예상 비용을 사진으로 살펴보는 서비스의 이용 과정을 그렸습니다.",
+    "title": "창업교육_모바일 서비스 홍보 영상 제작",
+    "description": "사용자가 휴대폰 화면에서 정보를 찾고 선택하는 과정을 따라가며 서비스 이용 방법을 보여주는 영상입니다.",
     "category": "창업 아이템",
     "course": "AI 창업 실습",
     "images": [
       {
         "src": "/assets/results/concept-care.png",
-        "alt": "한의미 광고 영상 장면"
+        "alt": "모바일 서비스 홍보 영상 속 휴대폰 화면"
       }
     ],
     "record": "/portfolio/startup/care.html",
