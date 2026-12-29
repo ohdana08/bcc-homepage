@@ -1,0 +1,26 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex"><title>모두의 창업 · BCC 실습실</title>
+<style>body{background:#eff6f2;color:#153830;font:16px/1.65 system-ui;margin:0}main{max-width:440px;margin:8vh auto;padding:32px;background:white;border-radius:22px}a,b{color:#08614e}h1{line-height:1.3}button,input{display:block;width:100%;padding:14px;border-radius:10px;border:1px solid #bbcfc9;font:inherit;box-sizing:border-box;margin:10px 0}button{cursor:pointer;background:#075c48;color:white}#google{background:white;color:#17473b}small{color:#53635e}iframe{width:100%;height:100dvh;border:0;display:block}</style>
+<main><a href="/classroom/">← BCC 수업 실습실</a><p><b>부경대 AI 창업캠프 · 13단계</b></p><h1>모두의 창업<br>사업계획서 작성</h1>캠프 과제를 제출한 이메일이나 별도로 등록한 주소로 로그인하세요.
+<button id="google">Google 계정으로 로그인</button><form><label>이메일<input required type="email" autocomplete="email" placeholder="name@example.com"></label><button>이메일로 로그인 링크 받기</button></form><small>인증을 요청한 브라우저에서 메일의 링크를 열어 주세요.</small><p role="status"></p></main>
+<script src="/assets/browser-session.js"></script>
+<script type="module">
+const q=s=>document.querySelector(s),status=t=>q('[role=status]').textContent=t
+async function start(){
+ const code=new URLSearchParams(location.search).get('code')
+ history.replaceState(null,'',location.pathname)
+ const c=await fetch('/api/config').then(r=>r.json())
+ const {createClient}=await import('https://esm.sh/@supabase/supabase-js@2')
+ const client=createClient(c.supabaseUrl,c.supabaseAnonKey,{auth:{flowType:'pkce',storage:window.bccBrowserSession,storageKey:'plan8',detectSessionInUrl:false}})
+ const url=location.origin+'/admin.html'
+ q('#google').onclick=async()=>{sessionStorage.setItem('plan-google','1');const {error}=await client.auth.signInWithOAuth({provider:'google',options:{redirectTo:url,queryParams:{prompt:'select_account'}}});if(error)status('로그인을 다시 시도해 주세요.')}
+ q('form').onsubmit=async e=>{e.preventDefault();status('인증 요청 중…');localStorage.setItem('plan-mail',Date.now());const {error}=await client.auth.signInWithOtp({email:q('input').value.trim(),options:{emailRedirectTo:url}});status(error?'인증 요청에 실패했습니다. 잠시 후 다시 시도하거나 Google 로그인을 이용하세요.':'메일함에서 인증 링크를 열어 주세요. 스팸함도 확인하세요.')}
+ if(code){sessionStorage.removeItem('plan-google');localStorage.removeItem('plan-mail');if((await client.auth.exchangeCodeForSession(code)).error)return status('인증이 만료됐습니다. 같은 브라우저에서 다시 시도해 주세요.')}
+ const {data:{session}}=await client.auth.getSession()
+ if(!session)return
+ const res=await fetch('/api/my-enrollments?course=plan8',{headers:{Authorization:'Bearer '+session.access_token},cache:'no-store'})
+ if(!res.ok)return status(res.status===403?'명단에 없는 계정입니다. 등록한 이메일로 다시 로그인하세요.':'인증을 다시 시도해 주세요.')
+ const {html}=await res.json();if(!html)throw Error()
+ const frame=document.createElement('iframe');frame.title='사업계획서 실습';frame.srcdoc=html;const exit=document.createElement('button');exit.textContent='실습 종료 · 로그아웃';exit.style='height:42px;margin:0;padding:5px;border-radius:0';frame.style.height='calc(100dvh - 42px)';exit.onclick=async()=>{frame.remove();await client.auth.signOut({scope:'local'});location.reload()};document.body.replaceChildren(exit,frame)
+}
+start().catch(()=>status('실습실 연결을 확인하고 새로고침해 주세요.'))
+</script></html>

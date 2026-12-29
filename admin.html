@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
+<script>if(new URLSearchParams(location.search).has('code') && (sessionStorage.getItem('plan-google') || (localStorage.getItem('bcc-browser:plan8-code-verifier') && Date.now()-Number(localStorage.getItem('plan-mail'))<600000 && !Object.keys(localStorage).some(k=>k.startsWith('bcc-browser:sb-')&&k.endsWith('-code-verifier'))))){location.replace('/classroom/plan.html'+location.search)}</script>
 <script src="/assets/browser-session.js"></script>
 <script>if(sessionStorage.getItem('bcc-a-oauth') && new URLSearchParams(location.search).has('code'))location.replace('/classroom/a-draft.html'+location.search)</script>
 <script src="/classroom/goseong/callback.js"></script>
