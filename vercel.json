@@ -1,5 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "outputDirectory": ".",
   "buildCommand": "node scripts/sync-portfolio.mjs",
   "git": { "deploymentEnabled": { "review/lecture-ai-referrals-20261205": false } },
   "redirects": [
