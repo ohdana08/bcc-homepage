@@ -1,0 +1,1105 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>MNEME 므네메 — 고인 구독·계정 정리 체험</title>
+<meta name="description" content="MNEME 므네메 체험용 MVP. 기관 선택부터 빚 확인, 서류 한 번 등록, 일괄 동의, 진행 조회, 처리 결과 증빙까지 직접 눌러보는 시제품입니다.">
+
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{color-scheme:light;--ink:#182635;--ink2:#34465a;--mut:#5b6572;--faint:#8a929c;
+--line:#d9dce0;--line2:#b9bfc7;--paper:#fff;--bg:#e9ecef;--soft:#f5f6f7;--red:#a83226;--ok:#276738;--warn:#8a5a12}
+html{scroll-behavior:smooth}
+body{font:400 16.5px/1.65 "Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+word-break:keep-all;overflow-wrap:break-word;color:var(--ink);background:var(--bg);
+-webkit-text-size-adjust:100%;font-variant-numeric:tabular-nums}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:inherit;touch-action:manipulation}
+a{color:var(--ink)}:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+h1:focus{outline:none}[hidden]{display:none!important}
+.app{max-width:1440px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr);min-height:100dvh;background:var(--paper)}
+/* 왼쪽: 한 권의 기록 — 실시간 요약 장부 */
+.rail{background:var(--ink);color:#eef1f4;padding:24px 22px 20px;border-bottom:3px solid var(--red)}
+.rail-brand{display:flex;align-items:center;gap:16px}
+.rail-brand .en{font-family:"Noto Serif KR",serif;font-size:30px;font-weight:900;letter-spacing:.3em;line-height:1.1}
+.rail-brand .ko{font-size:13px;font-weight:700;letter-spacing:.46em;color:#c8d2dc;margin-top:4px}
+.rail-brand .sub{font-size:12.5px;color:#93a3b2;margin-top:6px;line-height:1.55}
+.rail h2{font-size:13px;font-weight:800;letter-spacing:.08em;color:#93a3b2;margin:22px 0 4px;border:0;padding:0}
+.ledger{border-top:1px solid #ffffff33;font-size:14px}
+.ledger div{display:flex;justify-content:space-between;gap:14px;padding:8px 0;border-bottom:1px solid #ffffff22}
+.ledger span:first-child{color:#93a3b2;flex:none}
+.ledger span:last-child{text-align:right;font-weight:700}
+.ledger .big{font-size:19px;color:#fff}
+.ledger button{text-decoration:underline;text-underline-offset:3px;color:#c8d2dc;font-size:12.5px;font-weight:700;margin-left:8px}
+.rail-toc{list-style:none;margin-top:6px;border-top:1px solid #ffffff33}
+.rail-toc li{display:flex;align-items:center;gap:11px;padding:7px 1px;border-bottom:1px solid #ffffff1f;color:#93a3b2;font-size:14px}
+.rail-toc .no{font-size:12px;font-weight:800;width:20px;flex:none}
+.rail-toc li.cur{color:#fff;font-weight:800}.rail-toc li.done{color:#c8d2dc}
+.rail-toc .seal-mini{margin-left:auto;flex:none;width:24px;height:24px;display:grid;place-items:center}
+.rail-actions{display:grid;gap:8px;margin-top:18px}
+.rail-actions button{min-height:46px;border:1px solid #ffffff55;color:#eef1f4;font-weight:700;text-align:center;border-radius:3px;padding:9px 12px}
+.rail-actions button:hover{border-color:#fff}
+.rail-note{margin-top:16px;color:#93a3b2;font-size:12.5px;line-height:1.65}
+.rail-metrics{display:none}
+/* 오른쪽: 체험 본문 */
+.main-wrap{min-width:0}
+.sheet{display:flex;flex-direction:column;min-height:100dvh;max-width:860px;margin:0 auto}
+.main-head{position:sticky;top:0;z-index:6;background:var(--paper)}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 22px;border-bottom:1px solid var(--line);font-size:13.5px}
+.h-left{display:flex;align-items:center;gap:12px;min-width:0}
+.h-brand{display:flex;align-items:center;gap:8px;font-weight:900;letter-spacing:.14em;white-space:nowrap}
+.h-brand small{letter-spacing:0;font-weight:600;color:var(--mut)}
+.bk{display:flex;align-items:center;gap:7px;min-height:44px;font-weight:700;white-space:nowrap}
+.bk i{width:8px;height:8px;border:solid;border-width:0 0 2px 2px;transform:rotate(45deg)}
+.h-right{display:flex;align-items:center;gap:8px}
+.badge{border:1px solid var(--red);color:var(--red);padding:2px 9px;font-size:12px;font-weight:800;white-space:nowrap;border-radius:2px}
+.h-btn{min-height:40px;padding:6px 10px;font-weight:700;text-decoration:underline;text-underline-offset:4px;white-space:nowrap}
+.stepbar{display:flex;border-bottom:1px solid var(--line);font-size:12.5px;color:var(--faint);background:var(--paper)}
+.stepbar button{flex:1;text-align:center;padding:9px 2px;border-right:1px solid var(--line);white-space:nowrap;overflow:hidden;color:inherit}
+.stepbar button:last-child{border-right:0}
+.stepbar button.cur{color:var(--ink);font-weight:800;box-shadow:inset 0 -3px 0 var(--red)}
+.stepbar button.done{color:var(--ink2);font-weight:700}
+.stepbar button:disabled{cursor:default;opacity:.55}
+.scroll{flex:1;padding:26px 22px 38px}
+footer{position:sticky;bottom:0;z-index:6;flex:none;display:grid;gap:9px;padding:14px 22px calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));background:var(--paper);border-top:1px solid var(--line)}
+footer.two{grid-template-columns:1fr 1.3fr}
+.kicker{font-size:13px;font-weight:800;color:var(--red);letter-spacing:.04em}
+h1{font-size:clamp(27px,6.4vw,38px);font-weight:800;line-height:1.34;letter-spacing:-.035em;margin:9px 0 12px;text-wrap:balance}
+h1 em{font-style:normal;color:var(--red)}
+h2{font-size:19px;font-weight:800;letter-spacing:-.025em;margin:32px 0 10px;padding-bottom:8px;border-bottom:2px solid var(--ink)}
+h3{font-size:16.5px;font-weight:800;margin:20px 0 8px}
+.lead{font-size:16.5px;color:var(--ink2);line-height:1.72}.lead b{color:var(--ink)}
+.btn{font-weight:800;font-size:16.5px;width:100%;min-height:54px;border-radius:3px;background:var(--ink);color:#fff;text-align:center;padding:12px 16px}
+.btn:hover{background:#26394f}.btn:disabled{background:#c3c9d1;cursor:default}
+.btn.red{background:var(--red)}.btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--ink);min-height:50px}
+.lk{text-decoration:underline;text-underline-offset:4px;min-height:44px;display:inline-flex;align-items:center;font-weight:700}
+.note{font-size:13.5px;color:var(--mut);margin-top:12px;line-height:1.68}
+.src-line{font-size:12.5px;color:var(--faint);margin-top:3px;line-height:1.55}
+.card{border:1px solid var(--line);border-radius:3px;padding:18px;margin-top:14px;background:#fff}
+.soft{background:var(--soft);border:1px solid var(--line);border-radius:3px;padding:16px 18px;margin-top:14px}
+.empty{border:1px dashed var(--line2);border-radius:3px;padding:24px 18px;text-align:center;color:var(--mut);margin-top:14px}
+.tag{display:inline-block;font-size:12.5px;font-weight:700;border:1px solid var(--line2);border-radius:2px;padding:1px 8px;white-space:nowrap;color:var(--ink2);background:#fff}
+.tag.red{color:var(--red);border-color:var(--red)}
+.error{border:1px solid var(--red);color:var(--red);border-radius:3px;padding:12px 15px;margin-top:16px;font-weight:700;background:#fff7f5}
+.summary{display:flex;justify-content:space-between;gap:12px;align-items:center;border-bottom:1px solid var(--line);padding:9px 0;font-size:14.5px;color:var(--mut)}
+.summary button{text-decoration:underline;text-underline-offset:4px;font-weight:700;min-height:40px;flex:none;color:var(--ink)}
+.ol{list-style:none;counter-reset:n;margin-top:6px}
+.ol li{padding:6px 0 6px 36px;position:relative;counter-increment:n}
+.ol li:before{content:counter(n);position:absolute;left:0;top:5px;width:24px;height:24px;border:1px solid var(--ink);border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:800}
+.check{list-style:none;margin-top:6px}
+.check li{padding:5px 0 5px 28px;position:relative}
+.check li:before{content:"✓";position:absolute;left:3px;font-weight:900;color:var(--red)}
+.metrics{display:grid;grid-template-columns:repeat(2,1fr);gap:0;border:1.5px solid var(--ink);border-radius:3px;margin-top:18px;background:#fff}
+.metrics div{padding:13px 15px;border-bottom:1px solid var(--line)}
+.metrics div:nth-child(odd){border-right:1px solid var(--line)}
+.metrics div:nth-last-child(-n+2){border-bottom:0}
+.metrics span{display:block;font-size:12.5px;color:var(--mut);font-weight:700}
+.metrics b{font-size:21px;letter-spacing:-.02em}
+.metrics small{display:block;font-size:12px;color:var(--faint);line-height:1.5}
+@media(min-width:680px){.metrics{grid-template-columns:repeat(4,1fr)}
+.metrics div{border-bottom:0;border-right:1px solid var(--line)}
+.metrics div:last-child{border-right:0}}
+table.tbl{width:100%;border-collapse:collapse;margin-top:10px;font-size:14.5px}
+table.tbl th,table.tbl td{border:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top;line-height:1.6}
+table.tbl th{background:var(--soft);font-weight:800}
+table.tbl td.num,table.tbl th.num{text-align:right;white-space:nowrap}
+table.tbl tr:nth-child(even) td{background:#fbfbfc}
+.stamp-seal{display:inline-flex;flex-direction:column;align-items:center;gap:1px;color:var(--red);opacity:.92;mix-blend-mode:multiply;pointer-events:none;flex:none}
+.stamp-seal .cap{font-size:11px;font-weight:900;letter-spacing:.22em;text-indent:.22em;white-space:nowrap}
+.stamp-seal.wait{color:var(--faint);mix-blend-mode:normal;opacity:.75}
+@keyframes stampIn{0%{opacity:0;transform:rotate(-13deg) scale(1.7)}60%{opacity:1;transform:rotate(var(--rot,-6deg)) scale(.96)}100%{opacity:.92;transform:rotate(var(--rot,-6deg)) scale(1)}}
+.stamp-seal.anim{animation:stampIn .5s ease-out both}
+.stamp-txt{display:inline-block;color:var(--red);border:1.5px solid var(--red);border-radius:2px;padding:1px 9px;font-weight:800;font-size:12.5px;letter-spacing:.1em;transform:rotate(-2deg);opacity:.92;mix-blend-mode:multiply;white-space:nowrap}
+.notice-bar{border:1px solid var(--line);border-left:4px solid var(--red);padding:13px 16px;font-size:14.5px;line-height:1.65;background:#fff;margin-top:18px}
+.faq{border-top:1px solid var(--line);margin-top:10px}
+.faq details{border-bottom:1px solid var(--line)}
+.faq summary{cursor:pointer;font-weight:700;padding:14px 2px;list-style:none;display:flex;justify-content:space-between;gap:12px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary:after{content:"+";color:var(--red);font-weight:900}
+.faq details[open] summary:after{content:"−"}
+.faq .a{padding:0 2px 15px;color:var(--ink2);font-size:15px;line-height:1.7}
+.biz{margin-top:36px;border-top:2px solid var(--ink);padding-top:15px;font-size:13px;color:var(--mut);line-height:1.85}
+.biz b{color:var(--ink)}
+.biz .b-brand{display:flex;align-items:center;gap:10px;margin-bottom:8px;color:var(--ink);font-weight:900;letter-spacing:.16em}
+.preset-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.preset-row button{border:1px solid var(--line2);border-radius:3px;padding:9px 15px;min-height:46px;font-weight:700;background:#fff}
+.preset-row button[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.item{width:100%;display:grid;grid-template-columns:26px 1fr auto;column-gap:13px;row-gap:5px;align-items:start;
+border:1px solid var(--line);border-radius:3px;padding:15px 16px;margin-top:9px;position:relative;background:#fff}
+.item:hover{border-color:var(--line2)}
+.item[aria-pressed="true"]{border-color:var(--ink);background:#fbfaf7;box-shadow:inset 3px 0 0 var(--red)}
+.item .box{grid-row:span 2;width:22px;height:22px;border:1.5px solid var(--ink2);border-radius:2px;margin-top:3px;display:grid;place-items:center;color:transparent;font-weight:900;font-size:15px;background:#fff}
+.item[aria-pressed="true"] .box{color:#fff;background:var(--red);border-color:var(--red)}
+.item .tt{font-weight:800;font-size:17px;letter-spacing:-.02em}
+.item .sub{font-size:14px;color:var(--mut);line-height:1.55}
+.item .amt{text-align:right}.item .amt b{font-size:16.5px;white-space:nowrap}
+.item .amt span{display:block;font-size:12.5px;color:var(--faint);white-space:nowrap}
+.item .note-row{grid-column:2/4;display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.total{border:2px solid var(--ink);border-radius:3px;padding:16px 18px;margin-top:16px;display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--soft)}
+.total b{font-size:26px;white-space:nowrap;letter-spacing:-.02em}
+.total small{display:block;font-size:12.5px;color:var(--mut);margin-top:2px}
+.field{margin-top:22px}
+.field label,.field .flab{display:block;font-weight:800;font-size:15.5px;margin-bottom:8px}
+.field .fhelp{font-size:13px;color:var(--mut);margin-top:7px;line-height:1.6}
+.radio-row{display:flex;flex-wrap:wrap;gap:8px}
+.radio-row button{border:1px solid var(--line2);border-radius:3px;padding:10px 16px;min-height:46px;font-weight:700;background:#fff}
+.radio-row button[aria-pressed="true"]{border-color:var(--ink);background:var(--ink);color:#fff}
+.ans{display:grid;gap:10px;margin-top:20px}
+.ans .btn{background:#fff;color:var(--ink);border:1px solid var(--ink);text-align:left;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.ans .btn[aria-pressed="true"]{background:var(--ink);color:#fff}
+.ans .btn span{color:var(--red);font-size:13.5px;white-space:nowrap}
+.ans .btn[aria-pressed="true"] span{color:#f0b8ae}
+.doc-row{display:grid;grid-template-columns:26px 1fr auto;gap:12px;align-items:start;width:100%;border:1px solid var(--line);border-radius:3px;padding:14px 15px;margin-top:8px;background:#fff}
+.doc-row[aria-pressed="true"]{border-color:var(--ink);background:#fbfaf7}
+.doc-row .box{width:22px;height:22px;border:1.5px solid var(--ink2);border-radius:2px;display:grid;place-items:center;color:transparent;font-weight:900;font-size:15px;margin-top:2px}
+.doc-row[aria-pressed="true"] .box{color:#fff;background:var(--red);border-color:var(--red)}
+.doc-row .sub{font-size:13.5px;color:var(--mut);line-height:1.55}
+.progress-line{height:8px;border:1px solid var(--line2);border-radius:2px;margin-top:12px;background:#fff;overflow:hidden}
+.progress-line i{display:block;height:100%;background:var(--red);transition:width .35s ease}
+.receipt{border:1.5px solid var(--ink);border-radius:3px;padding:18px 118px 18px 18px;margin-top:16px;position:relative;background:#fff}
+.receipt .r-no{font-size:23px;font-weight:900;letter-spacing:.04em}
+.receipt .stamp-seal{position:absolute;right:16px;top:14px}
+.tgl{flex:none;width:52px;height:30px;border-radius:999px;border:1px solid var(--line2);position:relative;background:#fff}
+.tgl:after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--faint);transition:left .25s,background .25s}
+.tgl[aria-checked="true"]{background:var(--ink);border-color:var(--ink)}
+.tgl[aria-checked="true"]:after{left:25px;background:#fff}
+.tgl-row{display:flex;align-items:center;gap:12px;padding:14px 2px;border-bottom:1px solid var(--line)}
+.tgl-row .tt{font-weight:800}.tgl-row .sub{font-size:13.5px;color:var(--mut)}
+.tgl-row .tgl{margin-left:auto}
+.heir{display:flex;align-items:center;gap:12px;margin-top:13px;flex-wrap:wrap}
+.avatar{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-weight:800;border:1px solid var(--ink);flex:none;background:#fff}
+.avatar.done{background:var(--ink);color:#fff}
+.ev{display:flex;gap:9px;font-size:14.5px;color:var(--mut);padding:5px 0;align-items:baseline;line-height:1.58}
+.ev time{flex:none;min-width:76px;font-weight:700;color:var(--ink2)}
+.actor{flex:none;font-size:11.5px;font-weight:800;border:1px solid var(--line2);border-radius:2px;padding:1px 7px;color:var(--ink2)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:11px}
+.chip{border:1px solid var(--line2);border-radius:999px;padding:8px 15px;min-height:44px;font-weight:700;background:#fff}
+.chip[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.bubble{max-width:88%;padding:10px 14px;border-radius:8px;margin-top:8px;font-size:15px;line-height:1.58}
+.bubble.me{margin-left:auto;background:var(--ink);color:#fff;border-bottom-right-radius:2px}
+.bubble.mgr{background:var(--soft);border:1px solid var(--line);border-bottom-left-radius:2px}
+.day-row{display:grid;grid-template-columns:repeat(4,1fr);border:1.5px solid var(--ink);border-radius:3px;margin-top:16px;overflow:hidden}
+.day-row button{min-height:52px;padding:8px 4px;font-weight:800;background:#fff;border-right:1px solid var(--line);text-align:center}
+.day-row button:last-child{border-right:0}
+.day-row button small{display:block;font-size:11.5px;font-weight:600;color:var(--mut)}
+.day-row button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.day-row button[aria-pressed="true"] small{color:#c8d2dc}
+.tl{margin-top:16px;display:grid;gap:12px}
+.tl-item{position:relative;border:1px solid var(--line);border-radius:3px;padding:17px 18px;background:#fff}
+.tl-item.done{border-color:var(--line2);background:#fbfaf7}
+.tl-item .page-no{font-size:12px;font-weight:800;letter-spacing:.06em;color:var(--faint)}
+.tl-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-top:3px}
+.tl-head b{font-size:18px;letter-spacing:-.02em}
+.status{font-weight:900;white-space:nowrap;color:var(--warn);font-size:14.5px}
+.status.done{color:var(--ok)}
+.tl-side{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.steps{display:flex;margin:15px 0 7px}
+.steps span{flex:1;text-align:center;font-size:12px;color:var(--faint);position:relative;padding-top:17px}
+.steps span:before{content:"";position:absolute;top:4px;left:50%;transform:translateX(-50%);width:9px;height:9px;border-radius:50%;background:#fff;border:2px solid var(--line2);z-index:1}
+.steps span:after{content:"";position:absolute;top:8px;left:-50%;width:100%;height:2px;background:var(--line)}
+.steps span:first-child:after{display:none}
+.steps span.on{color:var(--ink);font-weight:800}
+.steps span.on:before{background:var(--red);border-color:var(--red)}
+.steps span.on:after{background:var(--red)}
+.nudge{margin-top:11px;border:1px solid var(--red);color:var(--red);border-radius:3px;padding:8px 15px;min-height:44px;font-weight:800;background:#fff}
+.nudge:disabled{border-color:var(--line);color:var(--faint);cursor:default}
+.proof{position:relative;border:1.5px solid var(--ink);border-radius:3px;padding:24px 22px 96px;margin-top:16px;background:#fff}
+.proof .p-head{display:flex;gap:16px;align-items:center;border-bottom:2px solid var(--ink);padding-bottom:15px}
+.proof .p-brand{font-family:"Noto Serif KR",serif;letter-spacing:.3em;font-size:20px;font-weight:900}
+.proof h3{font-size:19px;margin:14px 0 2px}
+.proof .proof-stamp{position:absolute;right:18px;bottom:14px}
+.memory-note textarea{width:100%;min-height:80px;border:1px solid var(--line2);border-radius:3px;padding:13px 15px;font:inherit;font-size:15.5px;line-height:1.65;color:var(--ink);resize:vertical;background:#fff}
+.memory-line{font-size:16.5px;line-height:1.7;padding:15px 17px;background:var(--soft);border:1px solid var(--line);border-radius:3px;margin-top:11px}
+.dl-num{font-size:24px;font-weight:900;color:var(--red);white-space:nowrap}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+@media(min-width:1020px){
+ .app{grid-template-columns:372px minmax(0,1fr)}
+ .rail{position:sticky;top:0;height:100dvh;overflow-y:auto;padding:30px 34px 26px;border-bottom:0;border-right:3px solid var(--red)}
+ .rail-brand{flex-direction:column;text-align:center;gap:10px}
+ .rail-brand .en{font-size:32px}
+ .scroll{padding:34px 44px 44px}header{padding:12px 44px}footer{padding-left:44px;padding-right:44px}
+ .stepbar button{font-size:13px}
+}
+@media(max-width:1019px){
+ .rail{padding:16px 18px 14px}
+ .rail-brand{gap:13px}.rail-brand svg{width:62px;height:62px}
+ .rail-brand .en{font-size:23px}.rail-brand .ko{font-size:11px;margin-top:2px}
+ .rail-brand .sub{display:none}
+ .rail h2,.ledger,.rail-toc,.rail-actions,.rail-note{display:none}
+ .rail-metrics{display:grid;grid-template-columns:repeat(4,1fr);margin-top:14px;border-top:1px solid #ffffff33}
+ .rail-metrics div{padding:9px 8px 2px;border-right:1px solid #ffffff22}
+ .rail-metrics div:last-child{border-right:0}
+ .rail-metrics span{display:block;font-size:11px;color:#93a3b2;font-weight:700;white-space:nowrap}
+ .rail-metrics b{font-size:16px;color:#fff;white-space:nowrap}
+}
+@media(max-width:640px){
+ header{padding:9px 14px;font-size:12.5px}.h-brand small{display:none}
+ .h-btn{padding:6px 4px}.badge{padding:2px 6px}
+ .scroll{padding:22px 17px 34px}footer{padding-left:17px;padding-right:17px}
+ footer.two{grid-template-columns:1fr 1.25fr}
+ footer.two .btn{font-size:14.5px;padding:10px 8px;line-height:1.4}
+ .stepbar button{font-size:11px;padding:8px 1px}
+ .item{grid-template-columns:26px 1fr;padding:14px}
+ .item .amt{grid-column:2;text-align:left}.item .note-row{grid-column:2}
+ .doc-row{grid-template-columns:26px 1fr}.doc-row .tag{grid-column:2;justify-self:start}
+ .receipt{padding-right:18px;padding-bottom:96px}
+ .ev{flex-wrap:wrap}.ev time{min-width:64px}
+ table.tbl{font-size:13.5px}
+ table.tbl th,table.tbl td{padding:9px 9px}
+ .proof{padding:20px 16px 96px}
+ .rail-metrics b{font-size:14px}
+}
+@media print{body{background:#fff}.rail,footer,.main-head,.noprint{display:none!important}
+.app{display:block}.sheet{max-width:none}.scroll{padding:0}}
+</style></head>
+<body><div style="background:#173c36;color:white;text-align:center;font:14px/1.6 system-ui;padding:10px 14px"><a href="/student-works/#concept-mneme" style="color:white">← BCC 교육생 작품관</a>　<strong>MNEME · 교육용 모의 체험</strong><br>가상 자료입니다. 실제 접수·결제·기관 연동은 없으며 법률·세무 안내가 아닙니다. 개인정보를 입력하지 마세요.</div>
+<div class="app">
+ <aside class="rail" id="rail" aria-label="MNEME 기록 요약"></aside>
+ <div class="main-wrap"><main class="sheet" id="main"></main></div>
+</div>
+<div class="sr-only" role="status" id="live"></div>
+<script>
+"use strict";
+var ITEMS=[
+ {id:"phone",cat:"통신",name:"휴대폰 요금제",org:"통신사 예시",amt:55000,next:"다음 결제 1월 5일",how:"대신 접수",days:[3,7],doneDay:7,docs:["family","basic","death"],src:"절차 근거: 통신사 사망자 해지 안내 — 기관 확인 후 확정 (검증 필요)",note:"해지하면 번호도 함께 사라집니다",doneText:"해지가 완료됐습니다"},
+ {id:"internet",cat:"통신",name:"집 인터넷·TV",org:"통신사 예시",amt:33000,next:"다음 결제 1월 12일",how:"대신 접수",days:[5,10],doneDay:14,docs:["family","basic","death","equipment"],src:"절차 근거: 통신사 해지·장비 반납 안내 — 기관 확인 후 확정 (검증 필요)",note:"장비 반납 안내까지 함께 받습니다",doneText:"해지와 장비 반납 안내가 완료됐습니다"},
+ {id:"video",cat:"영상 구독",name:"영상 구독",org:"OTT 예시",amt:17000,next:"다음 결제 1월 8일",how:"대신 접수",days:[3,7],doneDay:7,docs:["family","basic"],src:"절차 근거: OTT 해지·환불 약관 — 기관 확인 후 확정 (검증 필요)",note:"남은 기간 환불 가능 여부를 확인합니다",doneText:"해지가 완료됐습니다"},
+ {id:"music",cat:"음악 구독",name:"음악 구독",org:"음악 서비스 예시",amt:11000,next:"다음 결제 1월 15일",how:"대신 접수",days:[2,5],doneDay:7,docs:["family","basic"],src:"절차 근거: 음악 서비스 해지 약관 — 기관 확인 후 확정 (검증 필요)",note:"플레이리스트 목록을 먼저 저장해 둘 수 있습니다",doneText:"해지가 완료됐습니다"},
+ {id:"member",cat:"멤버십",name:"배송 멤버십",org:"쇼핑몰 예시",amt:7900,next:"다음 결제 1월 20일",how:"대신 접수",days:[2,5],doneDay:7,docs:["family","basic"],src:"절차 근거: 쇼핑몰 멤버십 해지 약관 — 기관 확인 후 확정 (검증 필요)",note:"쌓인 포인트가 있는지 확인합니다",doneText:"해지가 완료됐습니다"},
+ {id:"sns",cat:"포털·SNS",name:"포털·SNS 계정",org:"플랫폼 예시",amt:0,next:"결제 없음",how:"추모 전환 또는 폐쇄",days:[7,14],doneDay:14,docs:["family","basic","death","accountId"],src:"절차 근거: 플랫폼 추모 계정 정책 — 기관 확인 후 확정 (검증 필요)",note:"아이디를 아는 경우 신청할 수 있습니다. 비밀번호는 유족에게 제공되지 않습니다",doneText:"추모 전환 신청이 완료됐습니다"},
+ {id:"bank",cat:"은행",name:"은행 계좌",org:"은행 예시",amt:0,next:"예금·적금 조회 필요",how:"방문 패킷",days:null,doneDay:null,docs:["family","basic"],src:"절차 근거: 은행연합회 상속 안내 · 2026년 12월 29일 확인",note:"상속 절차는 직접 방문이 필요해 준비물을 챙겨 드립니다",doneText:"방문 안내가 준비됐습니다"},
+ {id:"crypto",cat:"가상자산",name:"가상자산 거래소",org:"거래소 예시",amt:0,next:"잔고 조회 필요",how:"문의 안내",days:[7,14],doneDay:null,docs:["family","basic","death","exchangeMemo"],src:"절차 근거: 거래소별 상속 안내 — 거래소 확인 후 확정 (검증 필요)",note:"통합 조회가 없어 거래소별 문의서를 만들어 드립니다",doneText:"상속 절차 안내가 도착했습니다"}
+];
+var DOCS=[
+ {id:"family",name:"가족관계증명서 (상세)",who:"고인 기준",where:"정부24 또는 주민센터",note:"상속인 관계 확인용"},
+ {id:"basic",name:"기본증명서 (상세)",who:"고인 기준",where:"정부24 또는 주민센터",note:"사망 사실 확인용"},
+ {id:"death",name:"사망진단서 또는 사체검안서 사본",who:"고인",where:"병원 또는 장례식장",note:"기관에 따라 요구 여부가 다릅니다"},
+ {id:"idcard",name:"신청인 신분증",who:"신청하는 유족",where:"본인 소지",note:"주민등록번호 뒷자리는 가리고 등록합니다"},
+ {id:"consent",name:"상속인 전원 동의서·위임장",who:"상속인 전원",where:"MNEME 양식 제공 (예정)",note:"함께 동의할 상속인이 있을 때 필요합니다"},
+ {id:"equipment",name:"인터넷 장비 정보",who:"집 인터넷·TV",where:"장비 라벨 확인",note:"반납 대상 장비 확인용 메모"},
+ {id:"accountId",name:"포털·SNS 계정 아이디 메모",who:"고인 계정",where:"가족이 아는 범위",note:"비밀번호는 받지 않습니다"},
+ {id:"exchangeMemo",name:"가상자산 거래소 이용 메모",who:"고인 계정",where:"가족이 아는 범위",note:"어느 거래소를 썼는지 아는 범위만 적습니다"}
+];
+var STEPS=["기관 선택","빚·신청인 확인","서류 한 번 등록","일괄 동의·접수","진행 조회","처리 결과"];
+var STEP_SHORT=["기관","빚 확인","서류","동의·접수","진행","결과"];
+function freshState(){
+ return {step:1,view:"flow",pick:{phone:1,video:1,member:1,sns:1,bank:1},
+ relation:"자녀",coheir:"sibling",identity:"",debt:null,error:"",
+ doc:{},consent:{},sent:false,receipt:"",day:0,listOnly:false,
+ pauseCheck:{},nudged:{},chat:[],copied:"",memoryPrompt:"",memorySaved:"",memoryError:""};
+}
+var S=freshState();
+var main=document.getElementById("main"),rail=document.getElementById("rail"),live=document.getElementById("live");
+function won(n){return n.toLocaleString("ko-KR")+"원"}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;")}
+function picked(){return ITEMS.filter(function(i){return S.pick[i.id]})}
+function isDelegatable(i){return i.how==="대신 접수"||i.how.indexOf("추모")===0}
+function delegatable(){return picked().filter(isDelegatable)}
+function activeDelegated(){return delegatable().filter(function(i){return S.consent[i.id]!==false})}
+function visitItems(){return picked().filter(function(i){return !isDelegatable(i)})}
+function trackedItems(){
+ if(S.listOnly)return picked();
+ return picked().filter(function(i){return !isDelegatable(i)||S.consent[i.id]!==false});
+}
+function monthlySelected(){return picked().reduce(function(a,i){return a+i.amt},0)}
+function monthlyActive(){return activeDelegated().reduce(function(a,i){return a+i.amt},0)}
+function pickedNames(){return picked().map(function(i){return i.cat}).join(", ")||"없음"}
+function debtLabel(){return S.debt==="yes"?"있습니다":S.debt==="unknown"?"잘 모르겠습니다":S.debt==="no"?"없습니다":"아직 답하지 않음"}
+function coheirLabel(){return S.coheir==="solo"?"나 혼자":S.coheir==="sibling"?"형제·자매 1명과 함께":"여러 상속인과 함께"}
+function heirTotal(){return S.coheir==="solo"?1:S.coheir==="sibling"?2:3}
+function consentArrived(){return S.coheir==="solo"||S.day>=3}
+function requiredDocs(){
+ var map={},order=[];
+ function add(id,forWhat){
+  if(!map[id]){map[id]={doc:null,forWhat:[]};order.push(id)}
+  if(map[id].forWhat.indexOf(forWhat)<0)map[id].forWhat.push(forWhat);
+ }
+ add("family","공통");add("basic","공통");add("idcard","신청인 확인");
+ picked().forEach(function(i){i.docs.forEach(function(d){add(d,i.cat)})});
+ if(S.coheir!=="solo")add("consent","상속인 전원 동의");
+ return order.map(function(id){
+  var doc=DOCS.filter(function(d){return d.id===id})[0];
+  return {doc:doc,forWhat:map[id].forWhat};
+ });
+}
+function missingDocs(){return requiredDocs().filter(function(r){return !S.doc[r.doc.id]})}
+function docsDoneCount(){return requiredDocs().filter(function(r){return S.doc[r.doc.id]}).length}
+function docsComplete(){return picked().length>0&&missingDocs().length===0}
+function periodEstimate(){
+ var list=S.step>=4?activeDelegated():delegatable();
+ if(S.listOnly)return null;
+ if(!list.length)return null;
+ var min=0,max=0;
+ list.forEach(function(i){min=Math.max(min,i.days[0]);max=Math.max(max,i.days[1])});
+ var delays=[];
+ if(S.identity==="상담 시 신분증 확인"){min+=1;max+=1;delays.push("담당자 본인 확인 1일")}
+ if(!consentArrived()&&S.coheir==="sibling"){min+=2;max+=2;delays.push("가족 동의 대기 약 2일")}
+ if(!consentArrived()&&S.coheir==="many"){min+=4;max+=4;delays.push("가족 동의 대기 약 4일")}
+ if(S.step>=3&&!docsComplete()){min+=2;max+=2;delays.push("부족한 서류 보완 약 2일")}
+ return {min:min,max:max,delays:delays};
+}
+function periodLabel(){
+ if(S.listOnly)return "접수 보류";
+ var p=periodEstimate();
+ if(p)return "약 "+p.min+"–"+p.max+"일";
+ if(S.pick.bank)return "은행 방문 반나절";
+ if(S.pick.crypto)return "문의 답변 약 7–14일";
+ return "기관 선택 후 계산";
+}
+function statusFor(i){
+ var day=S.day;
+ if(S.listOnly)return{label:"목록에만 기록",stage:-1,done:false,stages:[],
+  ev:[["지금","유족","빚 확인이 끝나면 접수할 수 있습니다"]]};
+ if(i.id==="bank")return{label:"직접 방문 필요",stage:0,done:false,
+  stages:["안내 준비","전화 확인","지점 방문","지급"],
+  ev:[["오늘","MNEME","방문 안내와 준비물을 준비했습니다"],["다음","유족","은행에 먼저 전화해 서류 확인하기"]]};
+ if(i.id==="crypto"){
+  if(day>=14)return{label:"절차 안내 도착",stage:3,done:false,stages:["문의 준비","문의 발송","답변 도착","절차 진행"],
+   ev:[["오늘","MNEME","거래소 문의서를 만들었습니다"],["7일 뒤","기관","상속 절차 안내가 도착했습니다"],["다음","유족","안내대로 거래소 절차 진행하기"]]};
+  if(day>=7)return{label:"답변 도착",stage:2,done:false,stages:["문의 준비","문의 발송","답변 도착","절차 진행"],
+   ev:[["오늘","MNEME","거래소 문의서를 만들었습니다"],["7일 뒤","기관","상속 절차 안내가 도착했습니다"]]};
+  return{label:day>=3?"문의 발송됨":"문의 준비 중",stage:day>=3?1:0,done:false,stages:["문의 준비","문의 발송","답변 도착","절차 진행"],
+   ev:[["오늘","MNEME","거래소 문의서를 만들었습니다"],["다음","기관","거래소 답변을 기다립니다"]]};
+ }
+ var stages=["접수","기관 확인","답변 도착","완료"];
+ if(!consentArrived()){
+  return{label:"가족 동의 대기",stage:0,done:false,stages:stages,
+   ev:[["오늘","MNEME","접수번호를 발급하고 가족 동의를 기다립니다"],["다음","가족","상속인 전원 동의가 모이면 기관에 접수합니다"]]};
+ }
+ if(day>=i.doneDay){
+  return{label:"완료",stage:3,done:true,stages:stages,
+   ev:[["3일 뒤","기관","서류 확인을 마쳤습니다"],
+       [i.doneDay+"일 뒤","기관",i.doneText+(i.amt?" · 월 "+won(i.amt)+" 절약":"")]]};
+ }
+ if(day>=7){
+  return{label:"답변 도착",stage:2,done:false,stages:stages,
+   ev:[["3일 뒤","기관","서류 확인을 마쳤습니다"],["7일 뒤","기관","처리 예정일과 환불 여부를 알려 왔습니다"],["다음","유족","내용 확인하기"]]};
+ }
+ if(day>=3){
+  var nudged=!!S.nudged[i.id];
+  return{label:nudged?"다시 확인 요청됨":"기관 확인 중",stage:nudged?2:1,done:false,stages:stages,
+   ev:[["오늘","MNEME","서류와 위임을 접수했습니다"],["3일 뒤","기관","담당자가 서류를 확인 중입니다"]]};
+ }
+ return{label:"접수 완료",stage:0,done:false,stages:stages,
+  ev:[["오늘","MNEME","서류와 위임을 접수했습니다"],["다음","기관","기관 확인을 기다립니다"]]};
+}
+function doneItems(){return trackedItems().filter(function(i){return statusFor(i).done})}
+function savedMonthly(){return doneItems().reduce(function(a,i){return a+i.amt},0)}
+function invalidateReceipt(){
+ if(S.sent||S.receipt){S.sent=false;S.receipt="";S.day=0;S.nudged={}}
+}
+/* ---------- MNEME 그리스 인장 로고 (전 화면 통일) ---------- */
+var sealUid=0;
+function keyRing(r,n,color,w){
+ var s="";
+ for(var i=0;i<n;i++){
+  var a=(i/n)*360;
+  s+='<path d="M-4.5 3.5 L-4.5 -3.5 L4.5 -3.5 L4.5 1 L-0.8 1" fill="none" stroke="'+color
+   +'" stroke-width="'+w+'" transform="rotate('+a+' 100 100) translate(100 '+(100-r)+')"/>';
+ }
+ return s;
+}
+function laurelSide(flip,color){
+ var leaves="",pts=[[52,128],[47,114],[45,99],[47,84],[52,70]];
+ for(var i=0;i<pts.length;i++){
+  var x=flip?200-pts[i][0]:pts[i][0],y=pts[i][1],rot=(flip?1:-1)*(38-i*7);
+  leaves+='<ellipse cx="'+x+'" cy="'+y+'" rx="4" ry="9" fill="none" stroke="'+color
+   +'" stroke-width="1.7" transform="rotate('+rot+' '+x+' '+y+')"/>';
+ }
+ var stem=flip?'M148 140 C158 118 158 88 148 64':'M52 140 C42 118 42 88 52 64';
+ return '<path d="'+stem+'" fill="none" stroke="'+color+'" stroke-width="1.7"/>'+leaves;
+}
+function museFigure(color,red){
+ var wreath="",wp=[[84,58],[92,51],[101,48],[110,50],[117,56]];
+ for(var i=0;i<wp.length;i++){
+  wreath+='<ellipse cx="'+wp[i][0]+'" cy="'+wp[i][1]+'" rx="3.2" ry="7" fill="none" stroke="'+color
+   +'" stroke-width="1.6" transform="rotate('+(-32+i*16)+' '+wp[i][0]+' '+wp[i][1]+')"/>';
+ }
+ return wreath
+ +'<circle cx="118" cy="63" r="8.5" fill="none" stroke="'+color+'" stroke-width="1.8"/>'
+ +'<path d="M104 52 C92 52 83 61 83 73 L77 84 L83 86 L81 91 L86 93 C85 99 89 103 95 104 L97 114" fill="none" stroke="'+color+'" stroke-width="2"/>'
+ +'<path d="M104 52 C112 54 117 60 118 68 M88 62 C94 57 102 56 109 59 M90 71 C96 67 104 66 110 69" fill="none" stroke="'+color+'" stroke-width="1.4"/>'
+ +'<circle cx="90" cy="79" r="1.7" fill="'+color+'"/>'
+ +'<path d="M97 114 L95 124 M110 102 C116 109 118 117 117 125 M82 132 C88 125 96 122 104 122 C112 122 120 125 126 132" fill="none" stroke="'+color+'" stroke-width="1.8"/>'
+ +'<g><rect x="66" y="130" width="68" height="24" fill="none" stroke="'+color+'" stroke-width="1.9"/>'
+ +'<ellipse cx="66" cy="142" rx="5" ry="12" fill="none" stroke="'+color+'" stroke-width="1.9"/>'
+ +'<ellipse cx="134" cy="142" rx="5" ry="12" fill="none" stroke="'+color+'" stroke-width="1.9"/>'
+ +'<path d="M76 138 L124 138 M76 146 L112 146" stroke="'+color+'" stroke-width="1.6"/>'
+ +'<circle cx="119" cy="146" r="3" fill="'+red+'"/></g>';
+}
+function sealSVG(size,color,red){
+ sealUid++;var u="s"+sealUid;
+ return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 200 200" role="img" aria-label="MNEME 므네메 인장 로고">'
+ +'<defs><path id="top'+u+'" d="M38 100 A62 62 0 0 1 162 100"/>'
+ +'<path id="bot'+u+'" d="M27 100 A73 73 0 0 0 173 100"/></defs>'
+ +'<circle cx="100" cy="100" r="97" fill="none" stroke="'+color+'" stroke-width="2.6"/>'
+ +keyRing(90.5,28,color,1.4)
+ +'<circle cx="100" cy="100" r="84" fill="none" stroke="'+color+'" stroke-width="1.6"/>'
+ +'<g transform="translate(11 3) scale(0.89)">'
+ +laurelSide(false,color)+laurelSide(true,color)
+ +museFigure(color,red)+'</g>'
+ +'<text font-family="Noto Serif KR,serif" font-size="21" font-weight="900" letter-spacing="6" fill="'+color+'">'
+ +'<textPath href="#top'+u+'" startOffset="50%" text-anchor="middle">MNEME</textPath></text>'
+ +'<text font-family="Noto Serif KR,serif" font-size="15.5" font-weight="700" letter-spacing="5" fill="'+color+'">'
+ +'<textPath href="#bot'+u+'" startOffset="50%" text-anchor="middle">ΜΝΗΜΗ</textPath></text>'
+ +'<circle cx="29" cy="100" r="2.6" fill="'+red+'"/><circle cx="171" cy="100" r="2.6" fill="'+red+'"/></svg>';
+}
+function sealSmall(size,color,red){
+ return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 200 200" role="img" aria-label="MNEME 인장">'
+ +'<circle cx="100" cy="100" r="95" fill="none" stroke="'+color+'" stroke-width="7"/>'
+ +'<circle cx="100" cy="100" r="80" fill="none" stroke="'+color+'" stroke-width="4" stroke-dasharray="10 7"/>'
+ +'<path d="M108 44 C92 44 80 57 80 73 L72 88 L80 90 L78 97 L84 99 C83 107 89 112 96 113 L98 126" fill="none" stroke="'+color+'" stroke-width="6"/>'
+ +'<circle cx="122" cy="58" r="12" fill="none" stroke="'+color+'" stroke-width="5"/>'
+ +'<path d="M84 58 C94 49 108 47 118 52" fill="none" stroke="'+color+'" stroke-width="5"/>'
+ +'<rect x="58" y="132" width="84" height="26" fill="none" stroke="'+color+'" stroke-width="6"/>'
+ +'<path d="M70 145 L112 145" stroke="'+color+'" stroke-width="5"/>'
+ +'<circle cx="124" cy="145" r="6.5" fill="'+red+'"/></svg>';
+}
+function stampSeal(label,rot,anim,wait){
+ var c=wait?"#8a929c":"#a83226";
+ return '<span class="stamp-seal'+(anim?" anim":"")+(wait?" wait":"")+'" style="--rot:'+rot+'deg;transform:rotate('+rot+'deg)" aria-label="'+label+' 도장">'
+ +sealSmall(wait?48:58,c,c)+'<span class="cap">'+label+'</span></span>';
+}
+/* ---------- 장부 레일 · 헤더 ---------- */
+function canGo(n){
+ if(n===S.step)return true;
+ if(n===1)return true;
+ if(n===2)return picked().length>0;
+ if(n===3)return S.debt==="no";
+ if(n===4)return S.debt==="no"&&docsComplete();
+ if(n===5||n===6)return S.sent||S.listOnly;
+ return false;
+}
+function renderRail(){
+ var req=requiredDocs(),done=doneItems().length;
+ var toc=STEPS.map(function(t,i){var n=i+1;
+  var cls=n===S.step&&S.view!=="trust"?"cur":canGo(n)&&n<S.step?"done":"";
+  return '<li class="'+cls+'"><span class="no">'+n+'</span><span>'+t+'</span>'
+   +'<span class="seal-mini" aria-hidden="true">'+(n<S.step?sealSmall(22,"#d98a7d","#d98a7d"):"")+'</span></li>'}).join("");
+ rail.innerHTML=
+  '<div class="rail-brand">'+sealSVG(132,"#eef1f4","#c94f3d")
+  +'<div><div class="en">MNEME</div><div class="ko">므네메</div>'
+  +'<div class="sub">고인의 구독·계정 정리<br>ΜΝΗΜΗ — 기억을 맡은 뮤즈의 이름</div></div></div>'
+  +'<div class="rail-metrics" aria-label="기록 요약">'
+  +'<div><span>선택 기관</span><b>'+picked().length+'곳</b></div>'
+  +'<div><span>매달 결제</span><b>'+won(monthlySelected())+'</b></div>'
+  +'<div><span>준비 서류</span><b>'+docsDoneCount()+'/'+req.length+'건</b></div>'
+  +'<div><span>완료 도장</span><b>'+done+'개</b></div></div>'
+  +'<h2>한 권의 기록 · 지금 상태</h2><div class="ledger">'
+  +'<div><span>선택한 기관</span><span>'+picked().length+'곳<button data-act="goto" data-step="1" aria-label="선택한 기관 수정">수정</button></span></div>'
+  +'<div><span>매달 빠져나가는 금액</span><span class="big">'+won(monthlySelected())+'</span></div>'
+  +'<div><span>대신 접수</span><span>'+activeDelegated().length+'곳</span></div>'
+  +'<div><span>방문·문의 안내</span><span>'+visitItems().length+'곳</span></div>'
+  +'<div><span>필요한 서류</span><span>'+docsDoneCount()+' / '+req.length+'건 준비<button data-act="goto" data-step="3" aria-label="필요한 서류 보기">보기</button></span></div>'
+  +'<div><span>예상 기간 (예시)</span><span>'+periodLabel()+'</span></div>'
+  +'<div><span>접수번호</span><span>'+(S.receipt||(S.listOnly?"목록만 기록":"아직 없음"))+'</span></div>'
+  +'<div><span>완료 도장</span><span>'+done+'개</span></div></div>'
+  +'<h2>체험 순서</h2><ol class="rail-toc">'+toc+'</ol>'
+  +'<div class="rail-actions"><button data-act="trust">서비스 범위·요금·FAQ 보기</button>'
+  +'<button data-act="restart">처음부터 다시 체험하기</button></div>'
+  +'<div class="rail-note">이 화면은 체험용 MVP입니다. 기관·금액·진행 상태는 예시 데이터이며, 실제 접수·상담·결제는 이뤄지지 않습니다. 이름·연락처·실제 서류는 받지 않습니다.</div>';
+}
+function headerHTML(){
+ var back=(S.view!=="flow"||S.step>1);
+ var bar=STEP_SHORT.map(function(t,i){var n=i+1;
+  var cls=n===S.step&&S.view!=="trust"?"cur":canGo(n)&&n<S.step?"done":"";
+  return '<button class="'+cls+'" data-act="goto" data-step="'+n+'" '+(canGo(n)?"":"disabled")
+   +' aria-current="'+(n===S.step&&S.view!=="trust"?"step":"false")+'">'+n+'. '+t+'</button>'}).join("");
+ return '<div class="main-head"><header><div class="h-left">'
+ +(back?'<button class="bk" data-act="back"><i></i>이전</button>'
+   :'<span class="h-brand">'+sealSmall(30,"#182635","#a83226")+'MNEME <small>므네메</small></span>')
+ +'</div><div class="h-right"><span class="badge">체험용 예시</span>'
+ +'<button class="h-btn" data-act="trust">범위·요금</button>'
+ +'<button class="h-btn" data-act="restart">처음부터</button></div></header>'
+ +'<nav class="stepbar" aria-label="체험 단계">'+bar+'</nav></div>';
+}
+function metricsHTML(){
+ var p=periodEstimate();
+ return '<div class="metrics">'
+ +'<div><span>선택한 기관</span><b>'+picked().length+'곳</b><small>대신 접수 '+activeDelegated().length+'곳 · 방문/문의 '+visitItems().length+'곳</small></div>'
+ +'<div><span>매달 빠져나가는 금액</span><b>'+won(monthlySelected())+'</b><small>1년이면 '+won(monthlySelected()*12)+' (예시)</small></div>'
+ +'<div><span>필요한 서류</span><b>'+requiredDocs().length+'건</b><small>'+docsDoneCount()+'건 준비 표시됨</small></div>'
+ +'<div><span>예상 기간</span><b style="font-size:17px">'+periodLabel()+'</b><small>'+(p&&p.delays.length?esc(p.delays.join(" · ")):"기관마다 다릅니다")+'</small></div></div>';
+}
+function summaryRow(label,value,step){
+ return '<div class="summary"><span>'+label+': '+esc(value)+'</span><button data-act="goto" data-step="'+step+'" aria-label="'+esc(label)+' 수정">수정</button></div>';
+}
+function deadlinesHTML(){
+ return "";
+
+
+
+
+}
+function bankPacketHTML(){return '<div class="card">은행 방문 안내 예시입니다. 실제 절차와 서류는 해당 기관에 확인해 주세요.</div>'}
+function managerHTML(){
+ return '<div class="card"><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">'
+ +'<span class="avatar done">담</span><div><b style="font-size:17px">담당 매니저가 배정됩니다</b>'
+ +'<div style="color:var(--mut);font-size:13.5px">실명은 배정 후 안내합니다. 지금은 역할과 기준만 보여 드립니다.</div></div>'
+ +'<span class="stamp-txt" style="margin-left:auto">배정 예정</span></div>'
+ +'<table class="tbl"><tr><th style="width:112px">역할</th><td>기관 답변 확인, 다음 행동 안내, 가족 동의 진행 확인, 기관에 다시 확인 요청</td></tr>'
+ +'<tr><th>자격 기준</th><td>상속 행정 절차 교육과 개인정보 보호 교육을 마친 담당자 (기준 예시)</td></tr>'
+ +'<tr><th>응대 시간</th><td>평일 9시–18시 (예시). 전화 상담은 상담 신청 후 담당자가 연락드립니다.</td></tr></table></div>';
+}
+/* ---------- 단계 화면 ---------- */
+var PRESETS=[
+ {id:"basic",label:"기본 예시",ids:["phone","video","member","sns","bank"]},
+ {id:"subs",label:"구독만",ids:["video","music","member"]},
+ {id:"all",label:"금융·계정 포함",ids:["phone","internet","video","music","member","sns","bank","crypto"]},
+ {id:"clear",label:"모두 해제",ids:[]}
+];
+function presetActive(p){
+ var ids=picked().map(function(i){return i.id}).sort().join(",");
+ return ids===p.ids.slice().sort().join(",");
+}
+function view1(){
+ var presets=PRESETS.map(function(p){
+  return '<button aria-pressed="'+presetActive(p)+'" data-act="preset" data-id="'+p.id+'">'+p.label+'</button>'}).join("");
+ var items=ITEMS.map(function(i){
+  var on=!!S.pick[i.id];
+  var period=i.days?"예상 "+i.days[0]+"–"+i.days[1]+"일":i.id==="bank"?"방문 반나절":"답변 7–14일";
+  return '<button class="item" aria-pressed="'+on+'" data-act="pick" data-id="'+i.id+'">'
+  +'<span class="box" aria-hidden="true">✓</span>'
+  +'<span><span class="tt">'+i.name+'</span><br><span class="sub">'+i.org+' · '+i.cat+'</span></span>'
+  +'<span class="amt"><b>'+(i.amt?"월 "+won(i.amt):"—")+'</b><span>'+i.next+'</span></span>'
+  +'<span class="note-row"><span class="sub">'+i.note+'</span><span class="tag">'+i.how+'</span>'
+  +'<span class="tag">'+period+'</span><span class="tag">서류 '+i.docs.length+'종</span>'
+  +(on?'<span class="stamp-txt">기록에 추가됨</span>':"")+'</span></button>';
+ }).join("");
+ var n=picked().length;
+ return headerHTML()
+ +'<div class="scroll"><div class="kicker">1단계 · 기관 선택 — 직접 눌러보는 체험</div>'
+ +'<h1 tabindex="-1">어떤 기관부터<br>정리할까요?</h1>'
+ +'<p class="lead">예시 상황입니다. 가족 한 분이 고인의 휴대폰·구독·계정을 정리하려고 합니다. 아래에서 기관을 고르면 <b>매달 빠져나가는 금액, 필요한 서류, 예상 기간</b>이 바로 바뀝니다.</p>'
+ +'<div class="preset-row" aria-label="예시 상황 고르기">'+presets+'</div>'
+ +metricsHTML()+items
+ +(n===0?'<div class="empty">아직 선택한 기관이 없습니다.<br>위에서 한 곳 이상 선택해 주세요.</div>'
+   :'<div class="total"><span>매달 빠져나가는 금액<small>선택한 '+n+'곳 기준 · 체험용 예시 계산</small></span>'
+     +'<b>'+won(monthlySelected())+'</b></div>')
+ +'<p class="note">금액·결제일·기관은 체험용 예시입니다. 실제 서비스에서는 유족이 직접 받은 거래 내역을 올려 목록을 만듭니다. 기관별 절차 근거와 확인일은 진행 조회 화면에 표시합니다.</p></div>'
+ +'<footer><button class="btn red" data-act="next" '+(n===0?"disabled":"")+'>'
+ +(n===0?"기관을 한 곳 이상 선택해 주세요":n+"곳으로 빚·신청인 확인하기")+'</button></footer>';
+}
+function view2(){
+ if(S.view==="pause"){
+  var checked=S.pauseCheck;
+  var both=checked.ansim&&checked.legal;
+  return headerHTML()
+  +'<div class="scroll"><div class="kicker">2단계 · 빚·신청인 확인</div>'
+  +'<h1 tabindex="-1">해지와 환불 접수는<br><em>잠시 멈춥니다</em></h1>'
+ +'<p class="lead">확인이 필요한 상황을 선택했습니다. 이 체험에서는 접수를 멈추고 확인 항목을 표시합니다.</p>'
+
+  +'<h2>지금 할 일</h2>'
+  +'<button class="doc-row" aria-pressed="'+!!checked.ansim+'" data-act="pauseCheck" data-id="ansim">'
+  +'<span class="box" aria-hidden="true">✓</span><span><b>안심상속으로 재산과 빚 확인하기</b><br>'
+ +'</span>'
+  +'<span class="tag">행정안전부</span></button>'
+  +'<button class="doc-row" aria-pressed="'+!!checked.legal+'" data-act="pauseCheck" data-id="legal">'
+  +'<span class="box" aria-hidden="true">✓</span><span><b>법률 전문가와 상담하기</b><br>'
+ +'</span></button>'
+
+
+  +(both?'<div class="notice-bar"><b>두 가지를 확인하셨습니다.</b><br>확인 결과가 빚 없음이면 아래 버튼으로 답을 수정해 체험을 이어갈 수 있습니다. 빚이 있으면 목록만 기록해 두세요.</div>':"")
+  +deadlinesHTML()
+  +summaryRow("빚 여부 답변",debtLabel(),2)+summaryRow("선택한 기관",pickedNames(),1)
+ +'</div>'
+  +'<footer class="two"><button class="btn ghost" data-act="back">답 다시 고르기</button>'
+  +(both?'<button class="btn" data-act="debtFixed">확인 결과 빚 없음으로 수정하고 계속</button>'
+        :'<button class="btn" data-act="listOnly">정리할 목록만 기록하기</button>')+'</footer>';
+ }
+ var rels=["배우자","자녀","부모","형제·자매","그 밖의 상속인"];
+ var coheirs=[["solo","나 혼자"],["sibling","형제·자매 1명과 함께"],["many","여러 상속인과 함께"]];
+ var ids=["휴대폰 본인 확인","공동인증서","상담 시 신분증 확인"];
+ return headerHTML()
+ +'<div class="scroll"><div class="kicker">2단계 · 빚·신청인 확인</div>'
+ +'<h1 tabindex="-1">신청인 확인과<br>빚 여부 확인</h1>'
+ +'<p class="lead">접수 전에 신청인이 상속인인지, 고인에게 빚이 있는지를 먼저 확인합니다. <b>함께 동의할 상속인이 있으면 필요한 서류와 예상 기간이 늘어납니다.</b></p>'
+ +metricsHTML()
+ +summaryRow("선택한 기관",pickedNames(),1)
+ +'<div class="field"><span class="flab">고인과의 관계</span><div class="radio-row">'
+ +rels.map(function(r){return '<button aria-pressed="'+(S.relation===r)+'" data-act="relation" data-v="'+r+'">'+r+'</button>'}).join("")
+ +'</div><p class="fhelp">상속인 전원 동의가 필요한 절차가 있어, 관계를 먼저 확인합니다.</p></div>'
+ +'<div class="field"><span class="flab">함께 동의할 상속인</span><div class="radio-row">'
+ +coheirs.map(function(r){return '<button aria-pressed="'+(S.coheir===r[0])+'" data-act="coheir" data-v="'+r[0]+'">'+r[1]+'</button>'}).join("")
+ +'</div><p class="fhelp">'+(S.coheir==="solo"
+   ?"혼자 신청하면 동의서·위임장이 필요 없습니다."
+   :"함께 동의할 상속인이 있어 동의서·위임장이 필요하고, 동의가 모일 때까지 예상 기간이 늘어납니다.")+'</p></div>'
+ +'<div class="field"><span class="flab">본인 확인 방법</span><div class="radio-row">'
+ +ids.map(function(r){return '<button aria-pressed="'+(S.identity===r)+'" data-act="identity" data-v="'+r+'">'+r+'</button>'}).join("")
+ +'</div><p class="fhelp">이 체험에서는 실제 본인 확인을 하지 않습니다. 상담 시 확인을 고르면 담당자 확인 1일이 예상 기간에 더해집니다.</p></div>'
+ +(S.error?'<div class="error" role="alert">'+esc(S.error)+'</div>':"")
+ +'<h2>해지 전에, 고인에게 빚이 있습니까?</h2>'
+ +'<p class="lead" style="font-size:15.5px">해지·환불보다 먼저 확인하는 것이 안전합니다. 답에 따라 다음 화면이 달라집니다.</p>'
+ +'<div class="ans">'
+ +'<button class="btn" aria-pressed="'+(S.debt==="yes")+'" data-act="debt" data-v="yes">있습니다<span>접수 멈춤</span></button>'
+ +'<button class="btn" aria-pressed="'+(S.debt==="unknown")+'" data-act="debt" data-v="unknown">잘 모르겠습니다<span>확인부터</span></button>'
+ +'<button class="btn" aria-pressed="'+(S.debt==="no")+'" data-act="debt" data-v="no">없습니다<span>서류 단계로</span></button></div>'
+ +deadlinesHTML()+'</div>'
+ +'<footer class="two"><button class="btn ghost" data-act="goto" data-step="1">기관 다시 고르기</button>'
+ +'<button class="btn" data-act="debt" data-v="no">빚 없음으로 서류 단계 가기</button></footer>';
+}
+function view3(){
+ var req=requiredDocs(),missing=missingDocs(),done=docsDoneCount();
+ var dests=delegatable().map(function(i){return i.cat}).join(", ");
+ var rows=req.map(function(r){
+  var d=r.doc,on=!!S.doc[d.id];
+  return '<button class="doc-row" aria-pressed="'+on+'" data-act="docToggle" data-id="'+d.id+'">'
+  +'<span class="box" aria-hidden="true">✓</span>'
+  +'<span><b>'+d.name+'</b><br><span class="sub">'+d.who+' · '+d.note+'</span><br>'
+  +'<span class="sub">필요한 곳: '+esc(r.forWhat.join(", "))+'</span></span>'
+  +'<span class="tag">'+d.where+'</span></button>';
+ }).join("");
+ var pct=req.length?Math.round(done/req.length*100):0;
+ return headerHTML()
+ +'<div class="scroll"><div class="kicker">3단계 · 서류 한 번 등록</div>'
+ +'<h1 tabindex="-1">서류는 한 번만<br>등록합니다</h1>'
+ +'<p class="lead">선택한 기관에 따라 필요한 서류가 아래처럼 정해집니다. 준비된 서류를 눌러 표시해 보세요. 한 번 등록한 서류는 <b>'+esc(dests||"선택한 기관")+'</b>에 공통으로 사용됩니다. 이 체험에서는 실제 서류를 받지 않습니다.</p>'
+ +metricsHTML()
+ +'<div class="soft" style="margin-top:18px">준비 표시 <b>'+done+' / '+req.length+'건</b>'
+ +(missing.length?' · 아직 필요한 서류: <b>'+esc(missing.map(function(r){return r.doc.name}).join(", "))+'</b>'
+   :' · <b>필요한 서류가 모두 준비됐습니다.</b>')
+ +'<div class="progress-line" aria-hidden="true"><i style="width:'+pct+'%"></i></div>'
+ +'<p style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">'
+ +'<button class="chip" data-act="docsAll">예시 서류 모두 준비됨으로 표시</button>'
+ +'<button class="chip" data-act="docsClear">표시 모두 지우기</button></p></div>'
+ +rows
+ +'<div class="notice-bar"><b>서류 사용 기준</b><br>등록한 서류는 해지 접수에만 사용합니다. 주민등록번호 뒷자리는 저장하지 않고, 고인 계정에 로그인하지 않습니다. 처리 완료 후 30일 보관한 뒤 삭제하는 정책을 예시로 둡니다. (예시 정책 · 확정 전)</div>'
+
+ +summaryRow("신청인 관계",S.relation+" · "+coheirLabel(),2)
+ +summaryRow("빚 여부",debtLabel(),2)+summaryRow("선택한 기관",pickedNames(),1)+'</div>'
+ +'<footer><button class="btn red" data-act="next" '+(docsComplete()?"":"disabled")+'>'
+ +(docsComplete()?"일괄 동의·접수 단계로":"필요한 서류를 모두 표시해 주세요 ("+done+"/"+req.length+")")+'</button></footer>';
+}
+function heirHTML(){
+ var total=heirTotal(),arrived=consentArrived();
+ var doneCount=arrived?total:1;
+ var html='<h2>상속인 전원 동의</h2>'
+ +'<p class="lead" style="font-size:15.5px">계약을 끝내는 일은 상속인 모두가 동의해야 합니다. 현재 <b>'+total+'명 중 '+doneCount+'명</b> 완료됐습니다. (체험용 예시)</p>'
+ +'<div class="heir"><span class="avatar done">나</span><div><b>나 (신청한 유족 · '+esc(S.relation)+')</b>'
+ +'<div style="color:var(--mut);font-size:13.5px">동의 완료</div></div>'
+ +'<span class="stamp-txt" style="margin-left:auto">동의</span></div>';
+ if(S.coheir!=="solo"){
+  var label=S.coheir==="sibling"?"형제·자매":"다른 상속인들";
+  html+='<div class="heir"><span class="avatar'+(arrived?" done":"")+'">'+(S.coheir==="sibling"?"형":"가족")+'</span>'
+  +'<div><b>'+label+'</b><div style="color:var(--mut);font-size:13.5px">'
+  +(arrived?"동의 완료 (진행 조회에서 3일 뒤 도착)":"동의 대기 중 — 접수번호는 먼저 발급되고, 동의가 모이면 기관에 접수합니다")+'</div></div>'
+  +(arrived?'<span class="stamp-txt" style="margin-left:auto">동의</span>'
+    :'<button class="lk" style="margin-left:auto" data-act="copyInvite">초대 문구 복사</button>')+'</div>'
+  +(S.copied==="invite"?'<div class="soft" role="status"><b>복사했습니다.</b> 가족에게 붙여 넣어 보내 주세요.<br><span style="color:var(--mut)">“가족 계정 정리를 함께 진행하려고 합니다. 상속인 전원 동의가 필요해서, 링크에서 동의해 주실 수 있을까요? (체험용 예시 문구)”</span></div>':"");
+ }
+ return html;
+}
+function view4(){
+ var list=delegatable();
+ var rows=list.map(function(i){
+  var on=S.consent[i.id]!==false;
+  return '<div class="tgl-row"><div><div class="tt">'+i.name+'</div>'
+  +'<div class="sub">'+i.org+' · '+i.how+' · 예상 '+i.days[0]+"–"+i.days[1]+'일'
+  +(i.amt?' · 월 '+won(i.amt):"")+'</div></div>'
+  +'<button class="tgl" role="switch" aria-checked="'+on+'" aria-label="'+i.name+' 위임" data-act="consent" data-id="'+i.id+'"></button></div>';
+ }).join("");
+ var onCount=activeDelegated().length;
+ var hasBank=!!S.pick.bank,hasCrypto=!!S.pick.crypto;
+ var p=periodEstimate();
+ var canSend=onCount>0||hasBank||hasCrypto;
+ return headerHTML()
+ +'<div class="scroll"><div class="kicker">4단계 · 일괄 동의·접수</div>'
+ +'<h1 tabindex="-1">한 번의 동의로<br>여러 기관에 접수합니다</h1>'
+ +'<p class="lead">기관마다 따로 동의하지 않아도 됩니다. 맡길 기관만 켜 두세요. <b>끄면 그 기관은 접수와 절약 금액에서 빠집니다.</b></p>'
+ +metricsHTML()+managerHTML()
+ +'<h2>위임 범위</h2><ul class="check">'
+ +'<li>포함: 선택한 기관의 해지·추모 전환 <b>접수</b>와 진행 확인, 기관에 다시 확인 요청</li>'
+ +'<li>포함되지 않음: 고인 계정 로그인, 재산 처분, 환불금 수령</li>'
+ +'<li>접수 전에는 언제든 취소할 수 있고, 취소하면 서류는 삭제 정책에 따라 지웁니다. (예시 정책)</li></ul>'
+ +'<h2>맡길 기관</h2>'
+ +(list.length?rows:'<div class="empty">대신 맡길 기관이 없습니다.<br>기관 선택 단계에서 구독·계정을 선택해 보세요.</div>')
+ +(hasBank?bankPacketHTML():"")
+ +(hasCrypto?'<div class="card"><b>가상자산 거래소: 문의 안내</b><p style="color:var(--mut);margin-top:5px">통합 조회가 없어 거래소마다 따로 알려야 합니다. 문의서 양식과 진행 관리를 도와드립니다.</p></div>':"")
+ +heirHTML()
+ +'<h2>신청 내용 요약</h2><table class="tbl">'
+ +'<tr><th style="width:150px">선택한 기관</th><td>'+picked().length+'곳 ('+esc(pickedNames())+')</td></tr>'
+ +'<tr><th>대신 맡길 기관</th><td>'+onCount+'곳</td></tr>'
+ +'<tr><th>방문·문의 안내</th><td>'+visitItems().length+'곳</td></tr>'
+ +'<tr><th>매달 아낄 금액</th><td><b>'+won(monthlyActive())+'</b> (완료 시 · 예시)</td></tr>'
+ +'<tr><th>등록 표시한 서류</th><td>'+docsDoneCount()+' / '+requiredDocs().length+'건</td></tr>'
+ +'<tr><th>예상 기간</th><td>'+periodLabel()+(p&&p.delays.length?' · '+esc(p.delays.join(", ")):"")+'</td></tr></table>'
+ +(S.sent?'<div class="receipt"><div style="font-size:13px;color:var(--mut);font-weight:700">접수번호 (체험용 예시)</div>'
+   +'<div class="r-no">'+S.receipt+'</div>'
+   +'<div style="font-size:14px;color:var(--mut);margin-top:4px">'
+   +(consentArrived()?"접수가 완료됐습니다. 진행 상황은 이 접수번호로 조회하실 수 있습니다."
+     :"접수번호가 발급됐습니다. 가족 동의가 모이면 기관에 접수합니다. 진행 조회에서 며칠 뒤를 눌러 보세요.")
+   +' 담당 매니저가 영업일 기준 1일 이내에 연락드립니다. (예시)</div>'
+   +stampSeal("접수",-6,true,false)+'</div>':"")
+ +'<p class="note">이 체험에서는 실제로 접수되지 않습니다. 기관이 대행 접수를 받아 주는지는 제휴와 약관 확인이 필요합니다. (검증 필요)</p>'
+ +summaryRow("빚 여부",debtLabel(),2)+summaryRow("선택한 기관",pickedNames(),1)+'</div>'
+ +'<footer>'+(S.sent?'<button class="btn red" data-act="next">진행 상황 조회하기</button>'
+   :'<button class="btn red" data-act="send" '+(canSend?"":"disabled")+'>'
+     +(canSend?(onCount?onCount+"곳 일괄 접수 시뮬레이션":"방문·문의 안내만 받기"):"맡길 기관을 한 곳 이상 켜 주세요")
+     +'</button>')+'</footer>';
+}
+function chatHTML(){
+ var msgs=S.chat.map(function(m){
+   return '<div class="bubble '+(m[0]==="나"?"me":"mgr")+'">'+esc(m[1])+'</div>'}).join("");
+ return '<div class="card"><b>담당 매니저에게 묻기 (체험용)</b>'
+ +'<div style="margin-top:6px">'+(msgs||'<div class="bubble mgr">안녕하세요. 진행 상황 중 궁금한 점을 선택해 보세요. 답은 지금 선택한 기관에 맞춰 바뀝니다.</div>')+'</div>'
+ +'<div class="chips"><button class="chip" data-act="chat" data-q="bank">은행은 왜 직접 가야 하나요?</button>'
+ +'<button class="chip" data-act="chat" data-q="refund">환불금은 어디로 가나요?</button>'
+ +'<button class="chip" data-act="chat" data-q="heir">가족 동의가 늦어지면요?</button></div>'
+ +'<p class="note">체험용 예시 답변입니다. 실제 상담이 아니며, 전화 상담은 상담 신청 후 담당자가 연락드립니다.</p></div>';
+}
+function view5(){
+ var list=trackedItems();
+ var body=list.map(function(i,idx){
+  var st=statusFor(i);
+  var steps=st.stage<0?"":'<div class="steps">'+st.stages.map(function(t,j){
+    return '<span class="'+(j<=st.stage?"on":"")+'">'+t+'</span>'}).join("")+'</div>';
+  var evs=st.ev.map(function(e){
+    return '<div class="ev"><time>'+e[0]+'</time><span class="actor">'+e[1]+'</span><span>'+e[2]+'</span></div>'}).join("");
+  if(S.nudged[i.id]&&!st.done&&!S.listOnly){
+    evs+='<div class="ev"><time>방금</time><span class="actor">담당 매니저</span><span>기관에 다시 확인을 요청했습니다. 요청 기록을 남겼습니다. (예시)</span></div>';
+  }
+  var canNudge=!S.listOnly&&!st.done&&i.id!=="bank"&&S.day>=3&&consentArrived();
+  var rot=[-6,-3,-8,-4,-7,-5][idx%6];
+  return '<div class="tl-item'+(st.done?" done":"")+'">'
+  +'<div class="page-no">기관 '+(idx+1)+' · '+i.cat+'</div>'
+  +'<div class="tl-head"><div><b>'+i.name+'</b>'
+  +'<div style="color:var(--mut);font-size:14px">'+i.org+' · '+i.how+(i.amt?' · 월 '+won(i.amt):"")+'</div>'
+  +'<div class="src-line">'+i.src+'</div></div>'
+  +'<div class="tl-side"><span class="status'+(st.done?" done":"")+'">'+st.label+'</span>'
+  +(st.done?stampSeal("정리 완료",rot,true,false):stampSeal(S.listOnly?"접수 전":"정리 중",rot,false,true))
+  +'</div></div>'
+  +steps+evs
+  +(canNudge?'<button class="nudge" data-act="nudge" data-id="'+i.id+'" aria-label="'+esc(i.name)+' 다시 확인 요청하기" '+(S.nudged[i.id]?"disabled":"")+'>'
+    +(S.nudged[i.id]?"다시 확인 요청 기록됨":"기관에 다시 확인 요청하기")+'</button>':"")
+  +'</div>';
+ }).join("");
+ var days=[[0,"접수 당일"],[3,"3일 뒤"],[7,"7일 뒤"],[14,"14일 뒤"]];
+ return headerHTML()
+ +'<div class="scroll"><div class="kicker">5단계 · 진행 조회</div>'
+ +'<h1 tabindex="-1">기관별 진행 상황을<br>한곳에서 봅니다</h1>'
+ +(S.receipt?'<table class="tbl"><tr><th style="width:110px">접수번호</th><td><b>'+S.receipt+'</b> (체험용 예시)</td></tr>'
+   +'<tr><th>조회 시점</th><td>'+(S.day===0?"접수 당일":S.day+"일 뒤")+' (시뮬레이션)</td></tr>'
+   +'<tr><th>완료 도장</th><td>'+doneItems().length+'개 · 매달 '+won(savedMonthly())+' 절약 중</td></tr></table>'
+   :'<p class="lead">빚 확인 전이라 접수하지 않고 목록만 기록했습니다. 빚 확인이 끝나면 접수할 수 있습니다.</p>')
+ +(S.listOnly?""
+   :'<p class="lead" style="margin-top:16px"><b>며칠 뒤를 눌러 보세요.</b> 기관 상태와 MNEME 인장 도장이 시점마다 달라집니다. 실제 기관에 접수된 것은 아닙니다.</p>'
+     +'<div class="day-row" role="group" aria-label="조회 시점 고르기">'
+     +days.map(function(d){return '<button aria-pressed="'+(S.day===d[0])+'" data-act="day" data-v="'+d[0]+'">'+d[1]
+       +'<small>'+(d[0]===0?"접수":d[0]===3?"동의·확인":d[0]===7?"답변·일부 완료":"최종 결과")+'</small></button>'}).join("")
+     +'</div>')
+ +(list.length?'<div class="tl">'+body+'</div>':'<div class="empty">조회할 기관이 없습니다.</div>')
+ +managerHTML()+chatHTML()
+ +(S.pick.bank&&!S.listOnly?bankPacketHTML():"")
+ +summaryRow("선택한 기관",pickedNames(),1)
+ +summaryRow("빚 여부",debtLabel(),2)+'</div>'
+ +'<footer class="two"><button class="btn ghost" data-act="next">지금 시점 결과 보기</button>'
+ +(S.listOnly?'<button class="btn" data-act="goto" data-step="2">빚 확인으로 돌아가기</button>'
+   :S.day>=14?'<button class="btn red" data-act="next">최종 결과·증빙 보기</button>'
+   :'<button class="btn red" data-act="finalDay">14일 뒤 최종 결과 보기</button>')+'</footer>';
+}
+function proofHTML(){
+ var list=trackedItems();
+ var rows=list.map(function(i){
+  var st=statusFor(i);
+  var r=S.listOnly?"목록에만 기록 (접수 전)"
+    :i.id==="bank"?"방문 안내 준비됨 · 직접 방문 필요"
+    :i.id==="crypto"?st.label+" · 거래소 절차는 가족이 진행"
+    :st.done?i.doneText+" (예시)":st.label+" ("+(S.day===0?"접수 당일":S.day+"일 뒤")+" 시점)";
+  return '<tr><td>'+i.name+'<br><span style="color:var(--mut);font-size:12.5px">'+i.org+'</span></td><td>'+r
+   +(st.done&&i.amt?'<br>월 '+won(i.amt)+' 절약':"")+'</td></tr>';
+ }).join("");
+ var remaining=[];
+ if(S.listOnly)remaining.push("빚 확인·상담");
+ else{
+  trackedItems().forEach(function(i){
+   var st=statusFor(i);
+   if(i.id==="bank")remaining.push("은행 방문 1곳");
+   else if(i.id==="crypto")remaining.push("거래소 절차 진행");
+   else if(!st.done)remaining.push(i.name+" "+st.label);
+  });
+ }
+ var allDone=!S.listOnly&&activeDelegated().length>0&&activeDelegated().every(function(i){return statusFor(i).done});
+ return '<div class="proof" id="proof"><div class="p-head">'+sealSVG(86,"#182635","#a83226")
+ +'<div><div class="p-brand">MNEME</div><div style="font-size:13.5px;color:var(--mut)">므네메 · 고인 구독·계정 정리 서비스</div>'
+ +(S.receipt?'<div style="font-size:13.5px;margin-top:3px">접수번호 <b>'+S.receipt+'</b> (체험용 예시)</div>'
+   :'<div style="font-size:13.5px;margin-top:3px">접수 전 목록 기록 (체험용 예시)</div>')+'</div></div>'
+ +'<h3>처리 내역 증빙 (미리보기)</h3>'
+ +'<div style="color:var(--mut);font-size:13.5px">체험용 예시 · 실제 접수 내역이 아닙니다 · 조회 시점 '+(S.listOnly?"접수 전":S.day===0?"접수 당일":S.day+"일 뒤")+'</div>'
+ +'<table class="tbl"><tr><th>기관</th><th>결과</th></tr>'+rows
+ +'<tr><td><b>매달 아끼는 금액</b></td><td><b>'+won(savedMonthly())+'</b>'
+ +(monthlyActive()>savedMonthly()?' · 모두 완료되면 '+won(monthlyActive()):"")+'</td></tr>'
+ +'<tr><td>남은 할 일</td><td>'+(remaining.length?esc(remaining.join(" · ")):"없음")+'</td></tr>'
+ +(S.memorySaved?'<tr><td>기억 한 줄</td><td>“'+esc(S.memorySaved)+'”</td></tr>':"")
+ +'</table>'
+ +'<p class="note" style="max-width:78%">기관 회신 원본을 함께 보관하는 형태를 준비하고 있습니다. 이 미리보기는 해지 여부를 확정하는 문서가 아닙니다. 환불금이 있으면 서비스가 받지 않고 상속인 계좌로 직접 갑니다. 서류는 처리 완료 후 30일 보관 뒤 삭제하는 정책을 예시로 둡니다. (예시 정책)</p>'
+ +'<span class="proof-stamp">'+stampSeal(S.listOnly?"목록 기록":allDone?"정리 완료":"진행 중",-6,false,!allDone&&!S.listOnly)+'</span></div>';
+}
+function memoryHTML(){return ""}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+function view6(){
+ var allDone=!S.listOnly&&activeDelegated().length>0&&activeDelegated().every(function(i){return statusFor(i).done});
+ return headerHTML()
+ +'<div class="scroll"><div class="kicker">6단계 · 처리 결과</div>'
+ +'<h1 tabindex="-1">'+(S.listOnly?"목록을 기록했습니다.<br>접수는 <em>상담 뒤</em>에 합니다"
+   :allDone?"기록 한 권이<br>닫혔습니다"
+   :"지금 시점의<br>처리 결과입니다")+'</h1>'
+ +'<p class="lead">'+(S.listOnly
+   ?"빚 확인이 끝나기 전에는 해지·환불을 접수하지 않습니다. 목록과 기한은 기록해 두었습니다."
+   :allDone?"서류 한 번 등록으로 "+activeDelegated().length+"곳을 정리했습니다. 매달 <b>"+won(savedMonthly())+"</b>를 아낍니다. 완료된 기관마다 MNEME 인장 도장이 찍혔습니다. (체험용 예시 계산)"
+   :"아직 진행 중인 기관이 있습니다. 진행 조회로 돌아가 며칠 뒤를 눌러 보거나, 아래 증빙에서 남은 할 일을 확인하세요. (체험용 예시)")+'</p>'
+ +metricsHTML()
+ +(S.pick.bank&&!S.listOnly?'<p class="lead" style="margin-top:14px">남은 할 일 중 은행 방문 1곳은 직접 가셔야 합니다. 방문 안내는 진행 조회 화면에 있습니다.</p>':"")
+ +memoryHTML()
+ +proofHTML()
+ +'<p class="noprint" style="margin-top:13px;display:flex;gap:16px;flex-wrap:wrap;align-items:center">'
+ +'<button class="lk" data-act="download">증빙 내려받기</button>'
+ +'<button class="lk" data-act="trust">서비스 범위·요금·FAQ 보기</button>'
+ +'<span style="color:var(--mut);font-size:14px">내려받은 파일을 열어 인쇄하실 수 있습니다</span></p>'
+ +summaryRow("접수한 기관",S.listOnly?"없음 (목록만)":activeDelegated().map(function(i){return i.cat}).join(", ")||"없음",4)
+ +summaryRow("빚 여부",debtLabel(),2)
+ +summaryRow("선택한 기관",pickedNames(),1)
+ +bizHTML()+'</div>'
+ +'<footer class="two"><button class="btn ghost" data-act="goto" data-step="5">진행 조회로 돌아가기</button>'
+ +'<button class="btn red" data-act="restart">처음부터 다시 체험하기</button></footer>';
+}
+function bizHTML(){return "<p>교육용 예시입니다. 실제 접수, 상담, 환불은 진행되지 않습니다.</p>"}
+
+
+
+
+
+/* ---------- 서비스 기준 (체험 흐름을 방해하지 않게 분리) ---------- */
+function viewTrust(){return '<h1>MNEME 체험 안내</h1><p>가상의 기관과 예시 자료를 사용한 교육생 작품입니다. 금액, 기간과 서류는 화면 설계 예시이며 실제 절차나 법률·세무 안내가 아닙니다. 개인정보는 입력하지 마세요.</p><button class="btn" data-act="back">체험으로 돌아가기</button>'}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* ---------- 렌더 · 이벤트 ---------- */
+function render(keepScroll){
+ var scrollY=keepScroll?window.scrollY:0,focusDesc=null;
+ if(keepScroll&&document.activeElement&&document.activeElement.dataset&&document.activeElement.dataset.act){
+  focusDesc={act:document.activeElement.dataset.act,data:{}};
+  for(var k in document.activeElement.dataset){
+    if(k!=="act")focusDesc.data[k]=document.activeElement.dataset[k];}
+ }
+ var html;
+ if(S.view==="trust")html=viewTrust();
+ else html=[null,view1,view2,view3,view4,view5,view6][S.step]();
+ main.innerHTML=html;
+ renderRail();
+ document.body.className="step-"+S.step;
+ if(keepScroll){
+  if(focusDesc){
+   var cands=document.querySelectorAll('[data-act="'+focusDesc.act+'"]');
+   for(var i=0;i<cands.length;i++){
+    var c=cands[i],match=true;
+    for(var k2 in focusDesc.data){if(c.dataset[k2]!==focusDesc.data[k2]){match=false;break}}
+    if(match){c.focus({preventScroll:true});break}
+   }
+  }
+  window.scrollTo(0,scrollY);
+ }else{
+  window.scrollTo(0,0);
+  var h=main.querySelector("h1");if(h)h.focus({preventScroll:true});
+ }
+}
+function copyText(t,tag,msg){
+ function done(){S.copied=tag;live.textContent=msg;render(true)}
+ if(navigator.clipboard&&navigator.clipboard.writeText){
+   navigator.clipboard.writeText(t).then(done,done);}else done();
+}
+function goStep(n){
+ if(!canGo(n))return;
+ S.view="flow";S.error="";S.step=n;render();
+}
+document.addEventListener("click",function(e){
+ var b=e.target.closest("[data-act]");if(!b||b.disabled)return;
+ var act=b.dataset.act;
+ if(act==="trust"){S.view="trust";render()}
+ else if(act==="restart"){S=freshState();live.textContent="처음부터 다시 시작합니다.";render()}
+ else if(act==="back"){
+  if(S.view==="trust"||S.view==="pause"){S.view="flow";render()}
+  else{S.step=Math.max(1,S.step-1);render()}
+ }
+ else if(act==="goto"){goStep(+b.dataset.step)}
+ else if(act==="next"){
+  if(S.step===1&&picked().length){S.step=2;render()}
+  else if(S.step===3&&docsComplete()){S.step=4;render()}
+  else if(S.step===4&&S.sent){S.step=5;render()}
+  else if(S.step===5){S.step=6;render()}
+ }
+ else if(act==="preset"){
+  var p=PRESETS.filter(function(x){return x.id===b.dataset.id})[0];
+  S.pick={};p.ids.forEach(function(id){S.pick[id]=1});
+  S.listOnly=false;invalidateReceipt();render(true);
+ }
+ else if(act==="pick"){
+  var id=b.dataset.id;S.pick[id]=S.pick[id]?0:1;
+  if(!S.pick[id])delete S.consent[id];
+  S.listOnly=false;invalidateReceipt();render(true);
+ }
+ else if(act==="relation"){S.relation=b.dataset.v;invalidateReceipt();render(true)}
+ else if(act==="coheir"){S.coheir=b.dataset.v;invalidateReceipt();render(true)}
+ else if(act==="identity"){S.identity=b.dataset.v;S.error="";invalidateReceipt();render(true)}
+ else if(act==="debt"){
+  S.debt=b.dataset.v;S.error="";
+  if(S.debt==="no"){
+   if(!S.identity){S.error="본인 확인 방법을 먼저 골라 주세요. 고른 뒤 빚 없음 답이 다음 단계로 이어집니다.";render(true)}
+   else{S.listOnly=false;S.view="flow";S.step=3;render()}
+  }else{S.view="pause";render()}
+ }
+ else if(act==="pauseCheck"){
+  var pid=b.dataset.id;S.pauseCheck[pid]=!S.pauseCheck[pid];render(true);
+ }
+ else if(act==="debtFixed"){
+  S.debt="no";S.listOnly=false;S.view="flow";
+  if(!S.identity){S.step=2;S.error="본인 확인 방법을 골라 주세요."}
+  else S.step=3;
+  render();
+ }
+ else if(act==="listOnly"){S.listOnly=true;S.sent=false;S.receipt="";S.day=0;S.view="flow";S.step=5;render()}
+ else if(act==="docToggle"){
+  var did=b.dataset.id;S.doc[did]=!S.doc[did];invalidateReceipt();render(true);
+ }
+ else if(act==="docsAll"){
+  requiredDocs().forEach(function(r){S.doc[r.doc.id]=true});
+  invalidateReceipt();live.textContent="필요한 서류를 모두 준비 표시했습니다.";render(true);
+ }
+ else if(act==="docsClear"){S.doc={};invalidateReceipt();render(true)}
+ else if(act==="consent"){
+  var cid=b.dataset.id;
+  S.consent[cid]=S.consent[cid]===false?true:false;
+  invalidateReceipt();render(true);
+ }
+ else if(act==="copyInvite"){
+  copyText("가족 계정 정리를 함께 진행하려고 합니다. 상속인 전원 동의가 필요해서, 링크에서 동의해 주실 수 있을까요? (체험용 예시 문구)","invite","초대 문구를 복사했습니다.");
+ }
+ else if(act==="send"){
+  S.sent=true;S.listOnly=false;S.day=0;S.nudged={};
+  S.receipt="MN-2026-"+String(1000+picked().length*137+docsDoneCount()*31+heirTotal()*17).slice(-4);
+  live.textContent="접수번호 "+S.receipt+"가 발급됐습니다.";
+  render(true);
+ }
+ else if(act==="day"){S.day=+b.dataset.v;render(true)}
+ else if(act==="finalDay"){S.day=14;S.step=6;render()}
+ else if(act==="nudge"){
+  S.nudged[b.dataset.id]=true;
+  live.textContent="기관에 다시 확인을 요청한 기록을 남겼습니다.";
+  render(true);
+ }
+ else if(act==="chat"){
+  var q=b.dataset.q,question,ans;
+  if(q==="bank"){
+   question="은행은 왜 직접 가야 하나요?";
+   ans=S.pick.bank?"상속 예금 지급은 상속인 확인이 필요해 직접 방문이 원칙입니다. 아래 방문 안내로 준비물을 챙겨 드립니다. 반나절 정도 잡아 두세요."
+     :"지금 선택한 기관에는 은행이 없습니다. 기관 선택에서 은행 계좌를 켜면 방문 안내가 기록에 추가됩니다.";
+  }else if(q==="refund"){
+   question="환불금은 어디로 가나요?";
+   ans="서비스가 받지 않고 상속인 계좌로 직접 갑니다. 지금 완료된 기관 기준 매달 "+won(savedMonthly())+"를 아끼고 있고, 모두 완료되면 매달 "+won(monthlyActive())+"입니다. 빚 확인 전에는 환불 접수부터 하지 않습니다.";
+  }else{
+   question="가족 동의가 늦어지면요?";
+   ans=S.coheir==="solo"?"지금은 나 혼자 신청하는 예시라 가족 동의 대기가 없습니다. 빚 확인 단계에서 함께 동의할 상속인을 고르면 흐름이 달라집니다."
+     :consentArrived()?"가족 동의가 도착해 기관 접수가 진행 중입니다. 완료된 기관에는 인장 도장이 찍힙니다."
+     :"동의가 모일 때까지 기관 접수는 기다립니다. 초대 문구를 다시 보내고, 그동안 목록과 서류 준비는 먼저 해 둘 수 있습니다. 며칠 뒤 버튼에서 3일 뒤를 눌러 보세요.";
+  }
+  S.chat.push(["나",question],["매니저",ans]);render(true);
+ }
+ else if(act==="memoryPrompt"){
+  S.memoryPrompt=b.dataset.q;S.memoryError="";render(true);
+  var ta=document.getElementById("memoryText");
+  if(ta)ta.focus({preventScroll:true});
+ }
+ else if(act==="memorySave"){
+  var ta2=document.getElementById("memoryText");
+  var v=ta2?ta2.value.trim():"";
+  if(!v){S.memoryError="남길 한 줄을 먼저 적어 주세요.";render(true)}
+  else{S.memorySaved=v;S.memoryError="";live.textContent="기억 한 줄을 증빙 기록에 남겼습니다.";render(true)}
+ }
+ else if(act==="memoryClear"){S.memorySaved="";S.memoryError="";render(true)}
+ else if(act==="download"){
+  var css="body{font-family:sans-serif;max-width:680px;margin:40px auto;padding:0 20px;color:#182635;line-height:1.65}"
+   +".proof{position:relative;border:1.5px solid #182635;border-radius:3px;padding:24px 22px 96px}"
+   +".p-head{display:flex;gap:16px;align-items:center;border-bottom:2px solid #182635;padding-bottom:15px}"
+   +".p-brand{letter-spacing:.3em;font-size:20px;font-weight:900}"
+   +"table.tbl{width:100%;border-collapse:collapse;margin-top:10px;font-size:14.5px}"
+   +"table.tbl th,table.tbl td{border:1px solid #d9dce0;padding:10px 12px;text-align:left}"
+   +"table.tbl th{background:#f5f6f7}.note{font-size:13px;color:#5b6572;max-width:78%}"
+   +".proof-stamp{position:absolute;right:18px;bottom:14px}"
+   +".stamp-seal{display:inline-flex;flex-direction:column;align-items:center;color:#a83226}"
+   +".stamp-seal .cap{font-size:11px;font-weight:900;letter-spacing:.22em}";
+  var html="<!doctype html><html lang='ko'><meta charset='utf-8'>"
+   +"<title>MNEME 처리 내역 증빙 (체험용 예시)</title><style>"+css+"</style>"
+   +"<body>"+proofHTML()+"</body></html>";
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([html],{type:"text/html"}));
+  a.download="MNEME-처리내역-증빙-예시.html";a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
+  live.textContent="증빙 파일을 내려받았습니다.";
+ }
+});
+render();
+</script>
+</body></html>

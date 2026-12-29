@@ -1,5 +1,21 @@
 [
   {
+    "id": "concept-mneme",
+    "title": "MNEME(므네메)",
+    "description": "유족의 구독·계정 정리를 돕는 서비스 기획입니다. 가상 기관을 선택하고 서류 준비부터 모의 접수, 진행 조회, 결과 확인까지 체험해 보세요.",
+    "category": "창업 아이템",
+    "course": "AI 창업 실습",
+    "images": [
+      {
+        "src": "/assets/results/concept-mneme.png",
+        "alt": "MNEME 서비스의 기관 선택 화면"
+      }
+    ],
+    "record": "/portfolio/startup/mneme.html",
+    "recordLabel": "웹 MVP 체험하기",
+    "featured": false
+  },
+  {
     "id": "concept-stone",
     "title": "수면 반려돌",
     "description": "잠들기 전 속마음을 털어놓으면 빛으로 반응하는 손바닥 크기의 반려 오브제입니다. 웹 시제품에서 색과 호흡의 움직임을 바꿔 보세요.",
