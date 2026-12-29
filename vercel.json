@@ -1,5 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "node scripts/sync-portfolio.mjs",
   "git": { "deploymentEnabled": { "review/lecture-ai-referrals-20261205": false } },
   "redirects": [
     { "source": "/g/ig", "destination": "/geo-check/?utm_source=instagram&utm_medium=social&utm_campaign=geo_check&utm_content=profile", "permanent": false },
