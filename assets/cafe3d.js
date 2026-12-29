@@ -119,7 +119,7 @@
     p.rotation.x = -Math.PI / 2; p.position.y = -0.01; p.receiveShadow = true; g.add(p);
   }
 
-  /* ---------- 건물 A: ㄱ자 마당 카페 ---------- */
+  /* ---------- 건물 A: 3D 모델링 교육_단층 도면 입체화 ---------- */
   function buildA() {
     var t = 0.2, H = 3.6;
     var M = {
@@ -182,13 +182,13 @@
     return {
       key: 'a', group: [site, base, roof], parts: { site: site, base: base, roof: roof },
       center: [5.5, 2.2, 4.2], radius: 9.2, az: 42, explode: { roof: 5.2 },
-      title: 'ㄱ자 마당 카페', sub: '단층 · 박공지붕 두 개가 만나는 건물',
+      title: '3D 모델링 교육_단층 도면 입체화', sub: '평면도에서 입체 모델까지',
       facts: [['평면', 'ㄱ자 · 12.0 × 9.0 m (날개 폭 4.5 m)'], ['층수', '단층 · 처마 3.6 m, 용마루 5.4 m'], ['지붕', '박공지붕 두 개가 직각으로 만남'], ['마감', '벽돌색 벽 · 짙은 갈색 지붕 · 마당 쪽 큰 유리창'], ['특징', '안쪽 마당에 데크 테라스']],
       plan: plan, open: '지붕 열기'
     };
   }
 
-  /* ---------- 건물 B: 팔각 온실 카페 ---------- */
+  /* ---------- 건물 B: AI 업무활용 교육_도면 기반 3D 모델링 ---------- */
   function buildB() {
     var a = 4.5, R = a / Math.cos(Math.PI / 8), H = 3.2, rot = Math.PI / 8;
     var M = {
@@ -260,13 +260,13 @@
     return {
       key: 'b', group: [site, base, roof], parts: { site: site, base: base, roof: roof },
       center: [0, 2.6, 0], radius: 8.4, az: 30, explode: { roof: 5.0 },
-      title: '팔각 온실 카페', sub: '정팔각 평면 · 유리 벽과 뾰족 지붕',
+      title: 'AI 업무활용 교육_도면 기반 3D 모델링', sub: '도면과 외관 비교',
       facts: [['평면', '정팔각 · 마주 보는 벽 사이 9.0 m'], ['층수', '단층 · 벽 3.2 m, 꼭대기 7.7 m'], ['지붕', '팔각 뿔 지붕 + 꼭대기 채광창'], ['벽', '8면 중 5면이 통유리, 3면은 흰 벽'], ['특징', '가운데 원형 카운터, 남쪽 데크 테라스']],
       plan: plan, open: '지붕 열기'
     };
   }
 
-  /* ---------- 건물 C: 엇갈린 상자 카페 ---------- */
+  /* ---------- 건물 C: 3D 모델링 교육_층별 공간 구성 ---------- */
   function buildC() {
     var t = 0.2, H1 = 3.3, S = 0.2, Y2 = H1 + S, H2 = 3.0, YT = Y2 + H2;
     var M = {
@@ -349,7 +349,7 @@
     return {
       key: 'c', group: [site, base, upper, roof], parts: { site: site, base: base, upper: upper, roof: roof },
       center: [3.3, 3.4, 6.3], radius: 10.4, az: 38, explode: { upper: 3.4, roof: 6.8 },
-      title: '엇갈린 상자 카페', sub: '2층 상자가 1층 위로 튀어나온 건물',
+      title: '3D 모델링 교육_층별 공간 구성', sub: '층별 평면과 입체 구조 비교',
       facts: [['평면', '6.0 × 10.0 m · 2층은 3.0 m 앞으로 튀어나옴'], ['층수', '2층 · 1층 3.3 m, 2층 3.0 m (꼭대기 약 7.0 m)'], ['지붕', '평지붕 · 뒤쪽 1층 지붕은 테라스'], ['마감', '1층 짙은 회색, 2층 나무 패널, 가로로 긴 창'], ['특징', '튀어나온 2층 아래 출입구, 동쪽 외부 계단']],
       plan: plan, open: '지붕 열기'
     };
