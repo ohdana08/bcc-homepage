@@ -1,0 +1,1122 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>수면 반려돌 3D</title>
+  <style>
+    :root {
+      --bg: #111216;
+      --bg-glow: #1b1d26;
+      --glass: rgba(20, 22, 28, 0.78);
+      --glass-border: rgba(255, 255, 255, 0.13);
+      --text: #f3f1ed;
+      --muted: rgba(243, 241, 237, 0.65);
+      --accent: #f3cfa1;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 42%, var(--bg-glow) 0%, var(--bg) 68%, #0a0b0e 100%);
+      color: var(--text);
+      font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+      user-select: none;
+      touch-action: none;
+    }
+
+    #stage {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      outline: none;
+      touch-action: none;
+    }
+
+    .hud-top {
+      position: fixed;
+      top: max(12px, env(safe-area-inset-top));
+      left: 14px;
+      right: 14px;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      pointer-events: none;
+      gap: 8px;
+    }
+
+    .title-chip {
+      pointer-events: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding: 8px 13px;
+      border-radius: 14px;
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+
+    .title-chip h1 {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .title-chip span {
+      font-size: 10.5px;
+      color: var(--muted);
+    }
+
+    .top-actions {
+      pointer-events: auto;
+      display: flex;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      appearance: none;
+      border: 1px solid var(--glass-border);
+      background: var(--glass);
+      color: var(--text);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      height: 38px;
+      padding: 0 11px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: transform 0.14s ease, background 0.2s ease, border-color 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+    }
+    .icon-btn:active { transform: scale(0.95); }
+    .icon-btn.active {
+      border-color: var(--accent);
+      background: rgba(255, 255, 255, 0.14);
+      color: var(--accent);
+    }
+
+    #labels {
+      position: fixed;
+      inset: 0;
+      z-index: 6;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .part-label {
+      position: absolute;
+      transform: translate(0, -50%);
+      pointer-events: auto;
+      cursor: pointer;
+      background: rgba(16, 18, 24, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: var(--text);
+      padding: 5px 9px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 500;
+      white-space: nowrap;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      transition: opacity 0.2s ease, border-color 0.2s ease;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.42);
+    }
+    .part-label.left { transform: translate(-100%, -50%); }
+    .part-label.selected {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: rgba(34, 37, 48, 0.96);
+    }
+
+    .part-info {
+      display: none;
+      position: fixed;
+      top: calc(max(12px, env(safe-area-inset-top)) + 56px);
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 12;
+      max-width: min(90vw, 400px);
+      padding: 9px 14px;
+      border-radius: 12px;
+      background: rgba(20, 22, 30, 0.92);
+      border: 1px solid var(--accent);
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--text);
+      text-align: center;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+      cursor: pointer;
+    }
+    .part-info.show { display: block; }
+    .part-info strong { color: var(--accent); margin-right: 4px; }
+
+    .breath-pill {
+      display: none;
+      position: fixed;
+      top: calc(max(12px, env(safe-area-inset-top)) + 58px);
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 9;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(18, 20, 28, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      font-size: 11.5px;
+      color: var(--accent);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      pointer-events: none;
+      white-space: nowrap;
+    }
+    .breath-pill.show { display: block; }
+
+    .dock-wrap {
+      position: fixed;
+      left: 50%;
+      bottom: max(14px, env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      z-index: 15;
+      width: min(94vw, 520px);
+    }
+
+    .dock {
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      border-radius: 20px;
+      padding: 12px 14px;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: 0 16px 48px rgba(0, 0, 0, 0.52);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .row-label {
+      font-size: 11px;
+      color: var(--muted);
+      white-space: nowrap;
+      min-width: 48px;
+    }
+
+    .slider-wrap {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      flex: 1;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.18);
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #fff;
+      border: 2px solid var(--bg);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+      cursor: pointer;
+    }
+
+    .chip-group {
+      flex: 1;
+      display: flex;
+      gap: 6px;
+    }
+
+    .mode-btn {
+      flex: 1;
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--muted);
+      border-radius: 10px;
+      height: 36px;
+      font-size: 11.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .mode-btn:active { transform: scale(0.96); }
+    .mode-btn.active {
+      color: #111216;
+      background: var(--accent);
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+
+    .swatch-row {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .swatch {
+      appearance: none;
+      border: 1.5px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      height: 34px;
+      padding: 0 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      flex: 1;
+      justify-content: center;
+      transition: all 0.18s ease;
+      white-space: nowrap;
+    }
+    .swatch-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .swatch.active {
+      border-color: var(--text);
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    .explode-toggle {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--text);
+      border-radius: 9px;
+      height: 30px;
+      padding: 0 11px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .explode-toggle.active {
+      background: rgba(255, 255, 255, 0.94);
+      color: #111216;
+    }
+
+    .hint-line {
+      font-size: 10px;
+      color: rgba(243, 241, 237, 0.48);
+      text-align: center;
+      margin-top: -2px;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <div id="labels"></div>
+
+  <div class="hud-top">
+    <div class="title-chip">
+      <h1>수면 반려돌 3D</h1>
+      <span id="engine-badge">시각 시뮬레이션 · 3D 로딩 중</span>
+    </div>
+    <div class="top-actions">
+      <button type="button" class="icon-btn" id="btn-rotate">회전</button>
+      <button type="button" class="icon-btn" id="btn-sketch">스케치</button>
+      <button type="button" class="icon-btn" id="btn-reset">초기화</button>
+    </div>
+  </div>
+
+  <div class="part-info" id="part-info"></div>
+  <div class="breath-pill" id="breath-pill">호흡형 진동 · 4초 들이마시기</div>
+
+  <div class="dock-wrap">
+    <div class="dock">
+      <div class="row">
+        <span class="row-label">내부 구조</span>
+        <div class="slider-wrap">
+          <input type="range" id="explode-range" min="0" max="100" step="1" value="0" />
+          <button type="button" class="explode-toggle" id="btn-explode">분해</button>
+        </div>
+      </div>
+
+      <div class="row">
+        <span class="row-label">모드</span>
+        <div class="chip-group">
+          <button type="button" class="mode-btn active" data-mode="listen">듣기</button>
+          <button type="button" class="mode-btn" data-mode="rest">휴식</button>
+          <button type="button" class="mode-btn" data-mode="sleep">수면 (진동)</button>
+        </div>
+      </div>
+
+      <div class="row">
+        <span class="row-label">감정빛</span>
+        <div class="swatch-row">
+          <button type="button" class="swatch active" data-emotion="amber">
+            <span class="swatch-dot" style="background:#f3cfa1;box-shadow:0 0 8px #f3cfa1"></span>앰버
+          </button>
+          <button type="button" class="swatch" data-emotion="lavender">
+            <span class="swatch-dot" style="background:#c8b8ec;box-shadow:0 0 8px #c8b8ec"></span>라벤더
+          </button>
+          <button type="button" class="swatch" data-emotion="mint">
+            <span class="swatch-dot" style="background:#a9d6c6;box-shadow:0 0 8px #a9d6c6"></span>민트
+          </button>
+          <button type="button" class="swatch" data-emotion="rose">
+            <span class="swatch-dot" style="background:#efb5b8;box-shadow:0 0 8px #efb5b8"></span>로즈
+          </button>
+        </div>
+      </div>
+
+      <div class="hint-line">드래그: 360° 회전 · 확대/축소 · 표면 꾹 누르기: 말랑 탄성 · 분해 시 라벨 클릭</div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const EMOTIONS = {
+        amber:    { label: '앰버',   rgb: [243, 207, 161], core: [255, 226, 182], halo: [232, 164, 102], hex: '#f3cfa1' },
+        lavender: { label: '라벤더', rgb: [200, 184, 236], core: [222, 210, 255], halo: [150, 124, 214], hex: '#c8b8ec' },
+        mint:     { label: '민트',   rgb: [169, 214, 198], core: [200, 242, 228], halo: [110, 186, 168], hex: '#a9d6c6' },
+        rose:     { label: '로즈',   rgb: [239, 181, 184], core: [255, 208, 212], halo: [212, 132, 144], hex: '#efb5b8' }
+      };
+
+      const PARTS_META = [
+        { id: 'shell',    name: '반투명 매트 실리콘 외피', desc: '먼지가 잘 붙지 않는 굴곡 반원 외관. 말랑한 모찌 촉감과 빛 확산을 담당합니다.', side: 'right', yOffset: 1.95 },
+        { id: 'diffuser', name: '내부 주름 확산 디퓨저',  desc: 'LED 알갱이 점이 비치지 않도록 빛을 고르게 흩어 안개처럼 번지게 합니다.',       side: 'left',  yOffset: 1.18 },
+        { id: 'leds',     name: 'WS2812B 8구 LED 링',     desc: '시차 파동으로 숨 쉬는 감정빛을 만들고, 수면 모드에서는 서서히 꺼집니다.',        side: 'right', yOffset: 0.54 },
+        { id: 'mcu',      name: 'XIAO ESP32-S3 보드',     desc: '빛·진동·음성 비저장 제어를 담당하는 초소형 메인 컨트롤러입니다.',              side: 'left',  yOffset: 0.02 },
+        { id: 'mic',      name: 'INMP441 내장 마이크',    desc: '듣기 모드에서만 활성화되며, 대화 종료 시 데이터를 남기지 않고 폐기합니다.',     side: 'right', yOffset: -0.48 },
+        { id: 'motor',    name: '진동 모터 & 보호 하우징', desc: '4초 들숨·6초 날숨 호흡 리듬 진동을 만들고 전자부품을 촉감 외피와 분리합니다.',   side: 'left',  yOffset: -1.04 }
+      ];
+
+      const state = {
+        explodeTarget: 0,
+        explodeCurrent: 0,
+        mode: 'listen',
+        emotion: 'amber',
+        autoRotate: false,
+        sketchProgress: 0,
+        sketchReplaying: true,
+        sketchStart: performance.now(),
+        lightLevel: 1,
+        lightTarget: 1,
+        sleepElapsed: 0,
+        pressStrength: 0,
+        pressTarget: 0,
+        pressVel: 0,
+        pressAngle: 0,
+        pressY: 0.25,
+        yaw: -0.35,
+        pitch: 0.52,
+        zoom: 1.0,
+        selectedPart: null
+      };
+
+      const stage = document.getElementById('stage');
+      const labelsRoot = document.getElementById('labels');
+      const badge = document.getElementById('engine-badge');
+      const partInfo = document.getElementById('part-info');
+      const breathPill = document.getElementById('breath-pill');
+      const rangeEl = document.getElementById('explode-range');
+      const btnExplode = document.getElementById('btn-explode');
+      const btnRotate = document.getElementById('btn-rotate');
+      const btnSketch = document.getElementById('btn-sketch');
+      const btnReset = document.getElementById('btn-reset');
+
+      // Wire UI controls cleanly (zero Alpine / zero eval)
+      function syncAccent() {
+        document.documentElement.style.setProperty('--accent', EMOTIONS[state.emotion].hex);
+      }
+
+      function updatePartInfo(meta) {
+        state.selectedPart = meta;
+        if (!meta) {
+          partInfo.classList.remove('show');
+          labelEls.forEach(b => b.classList.remove('selected'));
+          return;
+        }
+        partInfo.innerHTML = '<strong>' + meta.name + '</strong> ' + meta.desc;
+        partInfo.classList.add('show');
+      }
+
+      partInfo.addEventListener('click', () => updatePartInfo(null));
+
+      const labelEls = PARTS_META.map((meta) => {
+        const el = document.createElement('button');
+        el.type = 'button';
+        el.className = 'part-label' + (meta.side === 'left' ? ' left' : '');
+        el.textContent = meta.name;
+        el.style.opacity = '0';
+        el.style.pointerEvents = 'none';
+        el.addEventListener('click', (e) => {
+          e.stopPropagation();
+          labelEls.forEach(b => b.classList.remove('selected'));
+          el.classList.add('selected');
+          updatePartInfo(meta);
+        });
+        labelsRoot.appendChild(el);
+        return el;
+      });
+
+      rangeEl.addEventListener('input', () => {
+        const v = Number(rangeEl.value);
+        state.explodeTarget = v / 100;
+        btnExplode.textContent = v > 45 ? '조립' : '분해';
+        btnExplode.classList.toggle('active', v > 45);
+        if (v < 18) updatePartInfo(null);
+      });
+
+      btnExplode.addEventListener('click', () => {
+        const next = Number(rangeEl.value) > 45 ? 0 : 100;
+        rangeEl.value = String(next);
+        rangeEl.dispatchEvent(new Event('input'));
+      });
+
+      btnRotate.addEventListener('click', () => {
+        state.autoRotate = !state.autoRotate;
+        btnRotate.textContent = state.autoRotate ? '회전 ON' : '회전';
+        btnRotate.classList.toggle('active', state.autoRotate);
+      });
+
+      btnSketch.addEventListener('click', () => {
+        state.sketchProgress = 0;
+        state.sketchReplaying = true;
+        state.sketchStart = performance.now();
+      });
+
+      btnReset.addEventListener('click', () => {
+        state.yaw = -0.35;
+        state.pitch = 0.52;
+        state.zoom = 1.0;
+        state.autoRotate = false;
+        btnRotate.textContent = '회전';
+        btnRotate.classList.remove('active');
+        rangeEl.value = '0';
+        rangeEl.dispatchEvent(new Event('input'));
+        state.mode = 'listen';
+        state.lightTarget = 1.0;
+        document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('active', b.getAttribute('data-mode') === 'listen'));
+        state.emotion = 'amber';
+        document.querySelectorAll('.swatch').forEach(b => b.classList.toggle('active', b.getAttribute('data-emotion') === 'amber'));
+        syncAccent();
+        breathPill.classList.remove('show');
+        updatePartInfo(null);
+        state.sketchProgress = 0;
+        state.sketchReplaying = true;
+        state.sketchStart = performance.now();
+      });
+
+      document.querySelectorAll('.mode-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          const m = btn.getAttribute('data-mode');
+          state.mode = m;
+          if (m === 'listen') state.lightTarget = 1.0;
+          if (m === 'rest')   state.lightTarget = 0.14;
+          if (m === 'sleep')  { state.lightTarget = 0.0; state.sleepElapsed = 0; }
+          breathPill.classList.toggle('show', m === 'sleep' && !state.selectedPart);
+        });
+      });
+
+      document.querySelectorAll('.swatch').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.swatch').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          state.emotion = btn.getAttribute('data-emotion');
+          syncAccent();
+        });
+      });
+
+      syncAccent();
+
+      // Shared parametric curved crescent geometry (organic kidney-bean semicircle)
+      function crescentVertex(uNorm, vNorm, sx, sy, sz) {
+        const theta = uNorm * Math.PI * 2;
+        const phi = vNorm * Math.PI;
+        const sinP = Math.sin(phi);
+        const x = sinP * Math.cos(theta);
+        const y = Math.cos(phi);
+        const z = sinP * Math.sin(theta);
+
+        const bend = -0.34 * (x * x) + 0.14;
+        const bellyPinch = Math.exp(-x * x * 4.5) * Math.max(0, z) * 0.24;
+        const asym = Math.sin(x * 1.4) * 0.06;
+
+        let nx = x * sx;
+        let nz = (z - bellyPinch) * sz + bend * sz + asym;
+        let ny = y * sy;
+
+        if (ny < -0.22 * sy) {
+          ny = -0.22 * sy + (ny + 0.22 * sy) * 0.28;
+        }
+        const d2 = x * x * 2.4 + (z - 0.05) * (z - 0.05) * 3.0;
+        if (y > 0.15) {
+          ny -= Math.exp(-d2) * 0.14 * sy * y;
+        }
+        const taper = 1.0 - 0.09 * x;
+        nz *= taper;
+        ny *= (1.0 - 0.06 * x);
+        return [nx, ny, nz];
+      }
+
+      // Color lerp helper
+      function lerp(a, b, t) { return a + (b - a) * t; }
+      function lerpRGB(c, target, t) {
+        c[0] = lerp(c[0], target[0], t);
+        c[1] = lerp(c[1], target[1], t);
+        c[2] = lerp(c[2], target[2], t);
+      }
+
+      // ---- True 3D Software-Projected Canvas2D Engine (Works 100% even when WebGL is disabled!) ----
+      function startSoftware3D() {
+        badge.textContent = '시각 시뮬레이션 · 3D 캔버스 엔진';
+        const canvas = document.createElement('canvas');
+        stage.appendChild(canvas);
+        const ctx = canvas.getContext('2d');
+
+        let W = 1, H = 1, DPR = 1;
+        function resize() {
+          W = window.innerWidth;
+          H = window.innerHeight;
+          DPR = Math.min(window.devicePixelRatio || 1, 2);
+          canvas.width = Math.round(W * DPR);
+          canvas.height = Math.round(H * DPR);
+          canvas.style.width = W + 'px';
+          canvas.style.height = H + 'px';
+          ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        // Build curved crescent mesh grid (28 x 16)
+        const U = 28, V = 16;
+        const baseVerts = [];
+        for (let iv = 0; iv <= V; iv++) {
+          for (let iu = 0; iu <= U; iu++) {
+            baseVerts.push(crescentVertex(iu / U, iv / V, 1.44, 0.66, 0.94));
+          }
+        }
+        const faces = [];
+        for (let iv = 0; iv < V; iv++) {
+          for (let iu = 0; iu < U; iu++) {
+            const a = iv * (U + 1) + iu;
+            const b = a + 1;
+            const c = (iv + 1) * (U + 1) + iu + 1;
+            const d = (iv + 1) * (U + 1) + iu;
+            faces.push([a, b, c, d]);
+          }
+        }
+
+        // Diffuser inner mesh (smaller)
+        const dVerts = [];
+        for (let iv = 0; iv <= 10; iv++) {
+          for (let iu = 0; iu <= 18; iu++) {
+            dVerts.push(crescentVertex(iu / 18, iv / 10, 0.98, 0.42, 0.62));
+          }
+        }
+        const dFaces = [];
+        for (let iv = 0; iv < 10; iv++) {
+          for (let iu = 0; iu < 18; iu++) {
+            const a = iv * 19 + iu;
+            dFaces.push([a, a + 1, a + 20, a + 19]);
+          }
+        }
+
+        // 8 LEDs around ring
+        const leds = [];
+        for (let i = 0; i < 8; i++) {
+          const ang = (i / 8) * Math.PI * 2;
+          leds.push({ x: Math.cos(ang) * 0.68, y: 0, z: Math.sin(ang) * 0.46, phase: ang });
+        }
+
+        // Pointer + Multi-touch pinch-zoom + inertia rotation
+        const activePtrs = new Map();
+        let dragging = false, pressingCenter = false, lastX = 0, lastY = 0;
+        let downX = 0, downY = 0, pinchDist = 0, velYaw = 0, velPitch = 0;
+
+        function getPinchDist() {
+          const pts = Array.from(activePtrs.values());
+          if (pts.length < 2) return 0;
+          return Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+        }
+
+        canvas.addEventListener('pointerdown', (e) => {
+          activePtrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+          canvas.setPointerCapture && canvas.setPointerCapture(e.pointerId);
+          if (activePtrs.size === 2) {
+            pinchDist = getPinchDist();
+            pressingCenter = false;
+            state.pressTarget = 0.0;
+            return;
+          }
+          downX = lastX = e.clientX;
+          downY = lastY = e.clientY;
+          velYaw = 0; velPitch = 0;
+          const dx = e.clientX - W * 0.5;
+          const dy = e.clientY - H * 0.44;
+          if (state.explodeCurrent < 0.25 && Math.hypot(dx, dy) < Math.min(W, H) * 0.24) {
+            pressingCenter = true;
+            state.pressTarget = 1.0;
+          }
+          dragging = true;
+        });
+
+        canvas.addEventListener('pointermove', (e) => {
+          if (!activePtrs.has(e.pointerId)) return;
+          activePtrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+          if (activePtrs.size === 2) {
+            const d = getPinchDist();
+            if (pinchDist > 0) {
+              state.zoom = Math.max(0.62, Math.min(1.65, state.zoom * (d / pinchDist)));
+            }
+            pinchDist = d;
+            return;
+          }
+          if (!dragging) return;
+          const dx = e.clientX - lastX;
+          const dy = e.clientY - lastY;
+          if (Math.hypot(e.clientX - downX, e.clientY - downY) > 6) {
+            if (pressingCenter && Math.hypot(e.clientX - downX, e.clientY - downY) > 14) {
+              pressingCenter = false;
+              state.pressTarget = 0.0;
+            }
+            velYaw = dx * 0.0085;
+            velPitch = dy * 0.0075;
+            state.yaw += velYaw;
+            state.pitch = Math.max(-0.35, Math.min(1.38, state.pitch + velPitch));
+          }
+          lastX = e.clientX;
+          lastY = e.clientY;
+        });
+
+        function endPtr(e) {
+          activePtrs.delete(e.pointerId);
+          if (activePtrs.size < 2) pinchDist = 0;
+          if (activePtrs.size === 0) dragging = false;
+          if (pressingCenter) {
+            pressingCenter = false;
+            state.pressTarget = 0.0;
+          }
+        }
+        canvas.addEventListener('pointerup', endPtr);
+        canvas.addEventListener('pointercancel', endPtr);
+        canvas.addEventListener('wheel', (e) => {
+          e.preventDefault();
+          state.zoom = Math.max(0.62, Math.min(1.65, state.zoom - e.deltaY * 0.0008));
+        }, { passive: false });
+
+        function project(x, y, z, scaleFactor, cx, cy) {
+          const cyaw = Math.cos(state.yaw), syaw = Math.sin(state.yaw);
+          const cp = Math.cos(state.pitch), sp = Math.sin(state.pitch);
+          // Rotate Y
+          const rx = x * cyaw - z * syaw;
+          const rz = x * syaw + z * cyaw;
+          // Rotate X
+          const ry = y * cp - rz * sp;
+          const fz = y * sp + rz * cp;
+          const dist = 5.4;
+          const k = (dist / (dist + fz)) * scaleFactor;
+          return { x: cx + rx * k, y: cy - ry * k, z: fz, k };
+        }
+
+        const curCore = EMOTIONS.amber.core.slice();
+        const curHalo = EMOTIONS.amber.halo.slice();
+        let lastT = performance.now();
+
+        function drawEllipsoidDisc(cx, cy, yOff, rx, rz, h, color, stroke, scaleFactor, labelIdx) {
+          const p = project(0, yOff, 0, scaleFactor, cx, cy);
+          const w = rx * p.k;
+          const hh = rz * p.k * (0.28 + Math.sin(state.pitch) * 0.62);
+          ctx.save();
+          ctx.beginPath();
+          ctx.ellipse(p.x, p.y, w, hh, 0, 0, Math.PI * 2);
+          ctx.fillStyle = color;
+          ctx.fill();
+          if (stroke) {
+            ctx.strokeStyle = stroke;
+            ctx.lineWidth = 1.2;
+            ctx.stroke();
+          }
+          if (h > 0) {
+            ctx.fillRect(p.x - w * 0.25, p.y - h * p.k, w * 0.5, h * p.k);
+          }
+          ctx.restore();
+          return p;
+        }
+
+        function drawFrame(now) {
+          requestAnimationFrame(drawFrame);
+          const dt = Math.min((now - lastT) / 1000, 0.05);
+          lastT = now;
+          const t = now * 0.001;
+
+          // Opening wireframe sketch -> solid transition
+          if (state.sketchReplaying) {
+            const p = Math.min((now - state.sketchStart) / 1350, 1);
+            state.sketchProgress = p * p * (3 - 2 * p);
+            if (p >= 1) state.sketchReplaying = false;
+          }
+          const sp = state.sketchProgress;
+
+          // Explode easing
+          state.explodeCurrent += (state.explodeTarget - state.explodeCurrent) * Math.min(1, dt * 6.5);
+          const ex = state.explodeCurrent;
+
+          // Soft-body spring squish
+          const stiff = pressingCenter ? 130 : 70;
+          const damp = pressingCenter ? 13 : 9;
+          const force = (state.pressTarget - state.pressStrength) * stiff - state.pressVel * damp;
+          state.pressVel += force * dt;
+          state.pressStrength += state.pressVel * dt;
+          const ps = Math.max(-0.22, state.pressStrength);
+
+          // Auto rotate + smooth inertia coasting after flick
+          if (!dragging) {
+            state.yaw += velYaw;
+            state.pitch = Math.max(-0.35, Math.min(1.38, state.pitch + velPitch));
+            velYaw *= 0.91;
+            velPitch *= 0.91;
+            if (state.autoRotate) state.yaw += dt * 0.42;
+          }
+
+          // Part selection highlight helper
+          const selId = state.selectedPart ? state.selectedPart.id : null;
+          const partAlpha = (id) => (!selId || selId === id ? 1.0 : 0.28);
+          const partGlowStroke = (id, fallback) => (selId === id ? EMOTIONS[state.emotion].hex : fallback);
+
+          // Smooth color lerp
+          const em = EMOTIONS[state.emotion];
+          lerpRGB(curCore, em.core, Math.min(1, dt * 4));
+          lerpRGB(curHalo, em.halo, Math.min(1, dt * 4));
+
+          state.lightLevel += (state.lightTarget - state.lightLevel) * Math.min(1, dt * 1.8);
+          let breath = 0.5 + 0.5 * Math.sin(t * 1.35);
+          if (state.mode === 'sleep') {
+            state.sleepElapsed += dt;
+            const cyc = state.sleepElapsed % 10;
+            const inhale = cyc < 4;
+            breath = inhale ? (cyc / 4) : (1 - (cyc - 4) / 6);
+            breathPill.textContent = inhale ? '호흡형 진동 · 4초 들이마시기' : '호흡형 진동 · 6초 천천히 내쉬기';
+            breathPill.classList.toggle('show', !state.selectedPart);
+          } else {
+            breathPill.classList.remove('show');
+          }
+
+          const glow = state.lightLevel * (0.7 + 0.35 * breath) * sp;
+          const cr = Math.round(curCore[0]), cg = Math.round(curCore[1]), cb = Math.round(curCore[2]);
+          const hr = Math.round(curHalo[0]), hg = Math.round(curHalo[1]), hb = Math.round(curHalo[2]);
+
+          ctx.clearRect(0, 0, W, H);
+
+          const cx = W * 0.5;
+          const cy = H * (0.43 + ex * 0.01);
+          const scaleFactor = Math.min(W * 0.25, H * 0.24) * state.zoom * (1 - ex * 0.32);
+
+          // Background floor glow + shadow plinth
+          const floorPt = project(0, -0.45 - ex * 0.72, 0, scaleFactor, cx, cy);
+          const bgGrad = ctx.createRadialGradient(floorPt.x, floorPt.y, 10, floorPt.x, floorPt.y, scaleFactor * 2.1);
+          bgGrad.addColorStop(0, `rgba(${hr},${hg},${hb},${(0.26 * glow).toFixed(3)})`);
+          bgGrad.addColorStop(0.55, `rgba(${hr},${hg},${hb},${(0.06 * glow).toFixed(3)})`);
+          bgGrad.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = bgGrad;
+          ctx.beginPath();
+          ctx.ellipse(floorPt.x, floorPt.y, scaleFactor * 2.0, scaleFactor * 1.15, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Dark travertine-like disc plinth
+          ctx.beginPath();
+          ctx.ellipse(floorPt.x, floorPt.y + 4, scaleFactor * 1.48, scaleFactor * 0.56, 0, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(20,22,28,0.85)';
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+          ctx.lineWidth = 1;
+          ctx.stroke();
+
+          // Sleep breath ripple rings
+          if (state.mode === 'sleep') {
+            for (let i = 0; i < 3; i++) {
+              const p = ((state.sleepElapsed * 0.28) + i / 3) % 1;
+              const s = 0.85 + p * 1.5;
+              ctx.beginPath();
+              ctx.ellipse(floorPt.x, floorPt.y, scaleFactor * 1.15 * s, scaleFactor * 0.44 * s, 0, 0, Math.PI * 2);
+              ctx.strokeStyle = `rgba(${hr},${hg},${hb},${(Math.sin(p * Math.PI) * 0.36).toFixed(3)})`;
+              ctx.lineWidth = 1.6;
+              ctx.stroke();
+            }
+          }
+
+          // ---- Draw Internal Layers (bottom -> top) ----
+          const pulseScale = state.mode === 'sleep' ? 1 + (breath - 0.5) * 0.025 : 1 + Math.sin(t * 1.3) * 0.008;
+
+          // Layer 6: Motor & Lower Cradle
+          if (ex > 0.03) {
+            ctx.save();
+            ctx.globalAlpha = partAlpha('motor');
+            const my = PARTS_META[5].yOffset * ex;
+            drawEllipsoidDisc(cx, cy, my - 0.05, 1.06, 0.68, 0, 'rgba(34,38,48,0.92)', partGlowStroke('motor', 'rgba(255,255,255,0.16)'), scaleFactor);
+            const mp = project(-0.2, my + 0.04, 0, scaleFactor, cx, cy);
+            ctx.fillStyle = 'rgba(65,72,86,0.95)';
+            ctx.fillRect(mp.x - 0.28 * mp.k, mp.y - 0.08 * mp.k, 0.56 * mp.k, 0.14 * mp.k);
+            ctx.strokeStyle = partGlowStroke('motor', 'rgba(255,255,255,0.22)');
+            ctx.strokeRect(mp.x - 0.28 * mp.k, mp.y - 0.08 * mp.k, 0.56 * mp.k, 0.14 * mp.k);
+            const coin = project(0.32, my + 0.05, 0.05, scaleFactor, cx, cy);
+            ctx.beginPath();
+            ctx.ellipse(coin.x, coin.y, 0.18 * coin.k, 0.1 * coin.k, 0, 0, Math.PI * 2);
+            ctx.fillStyle = '#c5cbd4';
+            ctx.fill();
+            ctx.strokeStyle = partGlowStroke('motor', 'rgba(255,255,255,0.5)');
+            ctx.stroke();
+            ctx.restore();
+
+            // Layer 5: INMP441 Mic
+            ctx.save();
+            ctx.globalAlpha = partAlpha('mic');
+            const micY = PARTS_META[4].yOffset * ex;
+            const micP = project(-0.36, micY, 0.15, scaleFactor, cx, cy);
+            ctx.beginPath();
+            ctx.ellipse(micP.x, micP.y, 0.22 * micP.k, 0.11 * micP.k, 0, 0, Math.PI * 2);
+            ctx.fillStyle = '#1f2630';
+            ctx.fill();
+            ctx.strokeStyle = partGlowStroke('mic', '#d9b56c');
+            ctx.lineWidth = selId === 'mic' ? 2.4 : 1.4;
+            ctx.stroke();
+            ctx.fillStyle = '#d9b56c';
+            ctx.fillRect(micP.x - 0.06 * micP.k, micP.y - 0.04 * micP.k, 0.12 * micP.k, 0.08 * micP.k);
+            ctx.restore();
+
+            // Layer 4: XIAO ESP32-S3 MCU Board
+            ctx.save();
+            ctx.globalAlpha = partAlpha('mcu');
+            const mcuY = PARTS_META[3].yOffset * ex;
+            const mcuP = project(0, mcuY, 0, scaleFactor, cx, cy);
+            ctx.fillStyle = '#1c352a';
+            ctx.strokeStyle = partGlowStroke('mcu', 'rgba(130,210,170,0.4)');
+            ctx.lineWidth = selId === 'mcu' ? 2.4 : 1.2;
+            const bw = 0.62 * mcuP.k, bh = 0.28 * mcuP.k;
+            ctx.fillRect(mcuP.x - bw / 2, mcuP.y - bh / 2, bw, bh);
+            ctx.strokeRect(mcuP.x - bw / 2, mcuP.y - bh / 2, bw, bh);
+            ctx.fillStyle = '#cbd2dc';
+            ctx.fillRect(mcuP.x - bw * 0.22, mcuP.y - bh * 0.26, bw * 0.44, bh * 0.52);
+            ctx.restore();
+
+            // Layer 3: WS2812B 8-LED Curved Ring
+            ctx.save();
+            ctx.globalAlpha = partAlpha('leds');
+            const ledY = PARTS_META[2].yOffset * ex;
+            drawEllipsoidDisc(cx, cy, ledY, 0.72, 0.5, 0, 'rgba(28,32,42,0.85)', partGlowStroke('leds', 'rgba(255,255,255,0.22)'), scaleFactor);
+            leds.forEach((l) => {
+              const lp = project(l.x, ledY + 0.02, l.z, scaleFactor, cx, cy);
+              const w = 0.5 + 0.5 * Math.sin(t * 2.0 + l.phase);
+              const rr = Math.round(lerp(cr, hr, w));
+              const gg = Math.round(lerp(cg, hg, w));
+              const bb = Math.round(lerp(cb, hb, w));
+              const g = ctx.createRadialGradient(lp.x, lp.y, 0, lp.x, lp.y, 0.2 * lp.k);
+              g.addColorStop(0, `rgba(255,255,255,${(0.75 * Math.max(0.25, glow)).toFixed(2)})`);
+              g.addColorStop(0.35, `rgba(${rr},${gg},${bb},${(0.85 * Math.max(0.22, glow)).toFixed(2)})`);
+              g.addColorStop(1, `rgba(${rr},${gg},${bb},0)`);
+              ctx.fillStyle = g;
+              ctx.beginPath();
+              ctx.arc(lp.x, lp.y, 0.2 * lp.k, 0, Math.PI * 2);
+              ctx.fill();
+            });
+            ctx.restore();
+
+            // Layer 2: Inner Diffuser Dome
+            ctx.save();
+            ctx.globalAlpha = partAlpha('diffuser');
+            const difY = PARTS_META[1].yOffset * ex;
+            const dpList = dVerts.map(v => project(v[0], v[1] + difY, v[2], scaleFactor, cx, cy));
+            const difDraw = dFaces.map(f => ({
+              f, z: (dpList[f[0]].z + dpList[f[1]].z + dpList[f[2]].z + dpList[f[3]].z) * 0.25
+            })).sort((a, b) => b.z - a.z);
+            difDraw.forEach(({ f }) => {
+              const p0 = dpList[f[0]], p1 = dpList[f[1]], p2 = dpList[f[2]], p3 = dpList[f[3]];
+              ctx.beginPath();
+              ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.lineTo(p3.x, p3.y);
+              ctx.closePath();
+              ctx.fillStyle = `rgba(${cr},${cg},${cb},${(0.16 * Math.max(0.3, glow)).toFixed(3)})`;
+              ctx.fill();
+              ctx.strokeStyle = partGlowStroke('diffuser', 'rgba(255,255,255,0.06)');
+              ctx.lineWidth = selId === 'diffuser' ? 1.0 : 0.6;
+              ctx.stroke();
+            });
+            ctx.restore();
+          }
+
+          // ---- Inner Glowing Mist Core (when assembled or transitioning) ----
+          const shellY = PARTS_META[0].yOffset * ex;
+          const corePt = project(0, shellY, 0, scaleFactor, cx, cy);
+          const swirlX = Math.sin(t * 0.9) * scaleFactor * 0.14;
+          const swirlY = Math.cos(t * 0.7) * scaleFactor * 0.08;
+          const mistGrad = ctx.createRadialGradient(
+            corePt.x + swirlX, corePt.y + swirlY, 4,
+            corePt.x, corePt.y, scaleFactor * 1.15
+          );
+          mistGrad.addColorStop(0, `rgba(${cr},${cg},${cb},${(0.82 * glow).toFixed(3)})`);
+          mistGrad.addColorStop(0.5, `rgba(${hr},${hg},${hb},${(0.38 * glow).toFixed(3)})`);
+          mistGrad.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = mistGrad;
+          ctx.beginPath();
+          ctx.ellipse(corePt.x, corePt.y, scaleFactor * 1.18, scaleFactor * 0.68, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          // ---- Layer 1: Curved Crescent Outer Matte Silicone Shell ----
+          ctx.save();
+          ctx.globalAlpha = partAlpha('shell');
+          const pVerts = new Array(baseVerts.length);
+          for (let i = 0; i < baseVerts.length; i++) {
+            const bv = baseVerts[i];
+            // Soft-body squish dent at top center + surrounding bulge
+            let vx = bv[0] * pulseScale;
+            let vy = bv[1] * pulseScale;
+            let vz = bv[2] * pulseScale;
+            if (Math.abs(ps) > 0.002) {
+              const dTop = vx * vx * 0.9 + vz * vz * 1.3;
+              const dent = Math.exp(-dTop * 1.8) * 0.28 * ps;
+              const bulge = Math.exp(-dTop * 0.5) * 0.11 * ps;
+              if (vy > 0) vy -= dent;
+              vx *= (1 + bulge);
+              vz *= (1 + bulge);
+            }
+            pVerts[i] = project(vx, vy + shellY, vz, scaleFactor, cx, cy);
+          }
+
+          const drawList = faces.map(f => {
+            const z = (pVerts[f[0]].z + pVerts[f[1]].z + pVerts[f[2]].z + pVerts[f[3]].z) * 0.25;
+            return { f, z };
+          }).sort((a, b) => b.z - a.z);
+
+          // Lighting direction (top-right key + cool back rim)
+          const Lx = 0.52, Ly = 0.72, Lz = -0.45;
+          const solidAlpha = sp * (ex > 0.15 ? 0.52 : 0.78);
+          const wireAlpha = Math.max(0.05, (1 - sp) * 0.85);
+
+          for (let i = 0; i < drawList.length; i++) {
+            const f = drawList[i].f;
+            const p0 = pVerts[f[0]], p1 = pVerts[f[1]], p2 = pVerts[f[2]], p3 = pVerts[f[3]];
+            const ux = p1.x - p0.x, uy = p1.y - p0.y;
+            const vx = p3.x - p0.x, vy = p3.y - p0.y;
+            const nz = ux * vy - uy * vx;
+
+            // Approximate facing normal for rich matte-velvet + opalescent rim shading
+            const ax = (p0.x + p2.x) * 0.5 - corePt.x;
+            const ay = (p0.y + p2.y) * 0.5 - corePt.y;
+            const rad = Math.min(1, Math.hypot(ax, ay) / (scaleFactor * 1.15));
+            const ndotl = Math.max(0, 0.55 - (ay / (scaleFactor * 1.6)) * 0.55 + (ax / (scaleFactor * 2.2)) * 0.28);
+            const rim = Math.pow(rad, 2.2);
+
+            const rr = Math.round(lerp(225, cr, 0.35 + glow * 0.42) * (0.58 + ndotl * 0.48) + rim * 45);
+            const gg = Math.round(lerp(226, cg, 0.35 + glow * 0.42) * (0.58 + ndotl * 0.48) + rim * 48);
+            const bb = Math.round(lerp(232, cb, 0.35 + glow * 0.42) * (0.58 + ndotl * 0.48) + rim * 58);
+
+            ctx.beginPath();
+            ctx.moveTo(p0.x, p0.y);
+            ctx.lineTo(p1.x, p1.y);
+            ctx.lineTo(p2.x, p2.y);
+            ctx.lineTo(p3.x, p3.y);
+            ctx.closePath();
+
+            if (sp > 0.03) {
+              const fa = (nz < 0 ? 0.32 : 0.72) * solidAlpha * (0.68 + rim * 0.38);
+              ctx.fillStyle = `rgba(${Math.min(255, rr)},${Math.min(255, gg)},${Math.min(255, bb)},${fa.toFixed(3)})`;
+              ctx.fill();
+            }
+            if (wireAlpha > 0.07 || i % 1 === 0) {
+              ctx.strokeStyle = selId === 'shell'
+                ? EMOTIONS[state.emotion].hex
+                : (sp > 0.92
+                  ? 'rgba(255,255,255,0.035)'
+                  : `rgba(205,228,255,${(wireAlpha * 0.7).toFixed(3)})`);
+              ctx.lineWidth = selId === 'shell' ? 0.8 : (sp > 0.92 ? 0.5 : 0.85);
+              ctx.stroke();
+            }
+          }
+          ctx.restore();
+
+          // Update clickable 3D part labels when exploded
+          const showLabels = ex > 0.25;
+          PARTS_META.forEach((meta, idx) => {
+            const el = labelEls[idx];
+            if (!showLabels) {
+              el.style.opacity = '0';
+              el.style.pointerEvents = 'none';
+              return;
+            }
+            const sideX = meta.side === 'right' ? 1.18 : -1.18;
+            const lp = project(sideX, meta.yOffset * ex, 0, scaleFactor, cx, cy);
+            const sx = Math.max(14, Math.min(W - 14, lp.x));
+            const sy = Math.max(80, Math.min(H - 205, lp.y));
+            el.style.left = sx + 'px';
+            el.style.top = sy + 'px';
+            el.style.opacity = String(Math.min(1, (ex - 0.25) * 2.4));
+            el.style.pointerEvents = 'auto';
+
+            // Leader line
+            const ap = project(0, meta.yOffset * ex, 0, scaleFactor, cx, cy);
+            ctx.beginPath();
+            ctx.moveTo(ap.x, ap.y);
+            ctx.lineTo(sx, sy);
+            ctx.strokeStyle = `rgba(255,255,255,${(Math.min(0.45, (ex - 0.25))).toFixed(2)})`;
+            ctx.lineWidth = 1;
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.arc(ap.x, ap.y, 2.8, 0, Math.PI * 2);
+            ctx.fillStyle = EMOTIONS[state.emotion].hex;
+            ctx.fill();
+          });
+        }
+
+        requestAnimationFrame(drawFrame);
+      }
+
+      // Always check WebGL availability cleanly without throwing uncaught exceptions!
+      let webglOk = false;
+      try {
+        const test = document.createElement('canvas');
+        webglOk = !!(window.WebGLRenderingContext && (test.getContext('webgl2') || test.getContext('webgl') || test.getContext('experimental-webgl')));
+      } catch (e) {
+        webglOk = false;
+      }
+
+      // Use our rock-solid 3D Canvas2D engine inside restricted WebViews where WebGL fails
+      startSoftware3D();
+    })();
+  </script>
+</body>
+</html>

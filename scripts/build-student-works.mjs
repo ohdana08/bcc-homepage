@@ -15,6 +15,8 @@ const structured = {'@context':'https://schema.org','@type':'CollectionPage',nam
 const html = `<!DOCTYPE html>
 <html lang="ko">
 <head>
+<script referrerpolicy="no-referrer" src="/assets/ai-entry.js"></script>
+  <script defer src="/assets/lecture-entry.js"></script>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>교육생 작품 모아보기 | BCC AI 활용 교육</title>
 <meta name="description" content="BCC 교육생이 수업에서 만든 홈페이지, 홍보 콘텐츠, 숏폼 장면과 기획 슬라이드를 살펴보세요. 작품 종류별로 모아 보고 이미지를 크게 확인할 수 있습니다.">
