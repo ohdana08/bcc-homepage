@@ -1,0 +1,173 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font:17px/1.65 system-ui;color:#163f35;background:#faf9f6;max-width:760px;margin:4vh auto;padding:0 5%;word-break:keep-all}a{color:inherit}h1{font-size:26px}td,th{padding:10px;border-bottom:1px solid #ccd7ce;text-align:left}video{width:min(100%,370px);border-radius:15px}button{padding:10px;border-radius:8px;background:#174538;color:white;border:none;font:inherit}canvas{position:fixed;inset:0;width:100%;height:100%;z-index:-1}</style><title>창업교육_3D 모형 제작 실습</title><canvas id="scene"></canvas><a href="clean.html">← 광고 영상으로</a><h1>창업교육_3D 모형 제작 실습</h1><p>제출한 모형 중 한 가지 형태를 발췌했습니다.</p><div style="position:fixed;bottom:6vh"><label>회전 <input type="range" min="-314" max="314" value="-60" id="angle"></label> <button id="tone">색상 변경</button></div><script>  const PALETTES = {
+    pink:  { body:[247,210,220], accent:[214,126,154], softBlue:[244,182,199], gel:[236,154,180], metal:[214,218,224], padA:[244,182,199], padB:[248,226,204], sheet:[255,255,255] },
+    blue:  { body:[208,229,245], accent:[84,142,188],  softBlue:[148,196,230], gel:[98,166,216],  metal:[206,214,224], padA:[148,196,230], padB:[248,226,176], sheet:[255,255,255] },
+    white: { body:[248,250,252], accent:[148,163,184], softBlue:[186,212,232], gel:[135,190,226], metal:[210,218,228], padA:[186,212,232], padB:[248,224,174], sheet:[255,255,255] },
+    black: { body:[50,55,64],    accent:[28,31,38],    softBlue:[86,96,110],   gel:[100,148,184], metal:[142,150,162], padA:[100,122,146], padB:[216,192,152], sheet:[245,247,250] },
+    gray:  { body:[176,184,196], accent:[98,108,122],  softBlue:[148,158,172], gel:[132,166,194], metal:[198,205,214], padA:[148,163,184], padB:[238,218,176], sheet:[255,255,255] }
+  };
+const state={head:'floor',color:'blue',rodCur:.45,zoom:1.15,yaw:-.6,pitch:.32};
+  const canvas = document.getElementById('scene');
+  const ctx = canvas.getContext('2d');
+  let W = 0, H = 0, DPR = 1;
+  function resize() {
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth; H = window.innerHeight;
+    canvas.width = Math.round(W * DPR);
+    canvas.height = Math.round(H * DPR);
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  const LIGHT = norm([0.45, 0.85, 0.65]);
+  function norm(v){ const l = Math.hypot(v[0],v[1],v[2]) || 1; return [v[0]/l,v[1]/l,v[2]/l]; }
+  function sub(a,b){ return [a[0]-b[0],a[1]-b[1],a[2]-b[2]]; }
+  function cross(a,b){ return [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]]; }
+
+  function project(p) {
+    const cy = Math.cos(state.yaw), sy = Math.sin(state.yaw);
+    const cp = Math.cos(state.pitch), sp = Math.sin(state.pitch);
+    const ty = p[1] - (1.42 + state.rodCur * 0.42);
+    const x1 = p[0]*cy - p[2]*sy;
+    const z1 = p[0]*sy + p[2]*cy;
+    const y2 = ty*cp - z1*sp;
+    const z2 = ty*sp + z1*cp;
+    const dist = 7.4 / state.zoom;
+    const s = (Math.min(W, H) * 0.90) / (dist - z2);
+    return [W * 0.5 + x1 * s, H * 0.46 - y2 * s, z2];
+  }
+
+  let faces = [];
+  function pushPoly(verts, rgb, alpha, opts) {
+    const pverts = verts.map(project);
+    let cz = 0;
+    for (let i = 0; i < pverts.length; i++) cz += pverts[i][2];
+    cz /= pverts.length;
+    const e1 = sub(verts[1], verts[0]);
+    const e2 = sub(verts[2], verts[0]);
+    const n = norm(cross(e1, e2));
+    const cy = Math.cos(-state.yaw), sy = Math.sin(-state.yaw);
+    const lrx = LIGHT[0]*cy - LIGHT[2]*sy;
+    const lrz = LIGHT[0]*sy + LIGHT[2]*cy;
+    const nl = Math.max(0, n[0]*lrx + n[1]*LIGHT[1] + n[2]*lrz);
+    const amb = opts && opts.metal ? 0.50 : 0.60;
+    const diff = opts && opts.metal ? 0.48 : 0.34;
+    const spec = opts && opts.metal ? Math.pow(Math.max(0, nl), 10) * 0.46 : 0;
+    const f = amb + nl * diff;
+    const hl = opts && opts.hl ? 1 : 0;
+    const r = Math.min(255, Math.round((rgb[0]*f + 255*spec)*(hl?0.85:1) + (hl?42:0)));
+    const g = Math.min(255, Math.round((rgb[1]*f + 255*spec)*(hl?0.92:1) + (hl?120:0)));
+    const b = Math.min(255, Math.round((rgb[2]*f + 255*spec)*(hl?0.96:1) + (hl?168:0)));
+    faces.push({ pverts, z: cz, r, g, b, alpha: alpha==null?1:alpha, wire: state.wire, hl });
+  }
+
+  function addBox(cx, cy, cz, sx, sy, sz, rgb, alpha, opts) {
+    const hx=sx/2, hy=sy/2, hz=sz/2;
+    const v = [
+      [cx-hx,cy-hy,cz+hz],[cx+hx,cy-hy,cz+hz],[cx+hx,cy+hy,cz+hz],[cx-hx,cy+hy,cz+hz],
+      [cx-hx,cy-hy,cz-hz],[cx+hx,cy-hy,cz-hz],[cx+hx,cy+hy,cz-hz],[cx-hx,cy+hy,cz-hz]
+    ];
+    [[0,1,2,3],[5,4,7,6],[4,0,3,7],[1,5,6,2],[3,2,6,7],[4,5,1,0]].forEach(q =>
+      pushPoly([v[q[0]],v[q[1]],v[q[2]],v[q[3]]], rgb, alpha, opts)
+    );
+  }
+
+  function addCylinder(cx, cy, cz, rad, len, axis, segs, rgb, alpha, opts) {
+    const h = len/2;
+    const ring = (o) => {
+      const a=[];
+      for(let i=0;i<segs;i++){
+        const th=(i/segs)*Math.PI*2, c=Math.cos(th)*rad, s=Math.sin(th)*rad;
+        if(axis==='y') a.push([cx+c,cy+o,cz+s]);
+        else if(axis==='x') a.push([cx+o,cy+c,cz+s]);
+        else a.push([cx+c,cy+s,cz+o]);
+      }
+      return a;
+    };
+    const r0=ring(-h), r1=ring(h);
+    for(let i=0;i<segs;i++){
+      const j=(i+1)%segs;
+      pushPoly([r0[i],r0[j],r1[j],r1[i]], rgb, alpha, opts);
+    }
+    pushPoly([...r0].reverse(), rgb, alpha, opts);
+    pushPoly(r1, rgb, alpha, opts);
+  }
+
+  function drawScene(t) {
+    faces = [];
+    const p = PALETTES[state.color];
+
+    // Studio floor shadow
+    const shCenter = project([0, 0.02, 0]);
+    const shRx = 110 * state.zoom, shRy = 28 * state.zoom;
+    ctx.clearRect(0, 0, W, H);
+    const bg = ctx.createRadialGradient(W*0.5, H*0.32, 40, W*0.5, H*0.55, Math.max(W,H)*0.78);
+    bg.addColorStop(0, '#ffffff');
+    bg.addColorStop(1, '#dce5ef');
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+
+    // Subtle ground halo shadow
+    ctx.save();
+    ctx.fillStyle = 'rgba(15,23,42,0.09)';
+    ctx.beginPath();
+    ctx.ellipse(shCenter[0], shCenter[1] + 10, state.head==='floor' ? shRx*1.35 : shRx, shRy, 0, 0, Math.PI*2);
+    ctx.fill();
+    ctx.restore();
+
+    const hy = 1.05;
+      addBox(0, hy + 0.04, 0, 0.36, 0.28, 0.30, p.accent, 1, { hl: state.selectedHs === 3 });
+      addBox(0, hy - 0.19, 0, 2.02, 0.11, 0.76, p.body, 1, { hl: state.selectedHs === 3 });
+      // 4 rubber corner pinch-clips holding disposable sheet
+      [[-0.78,0.22],[0.78,0.22],[-0.78,-0.22],[0.78,-0.22]].forEach(([cx,cz]) =>
+        addBox(cx, hy - 0.125, cz, 0.18, 0.035, 0.16, p.accent, 1)
+      );
+      // Disposable electrostatic sheet with swap slide offset
+      const slide = state.padSwapT > 0 ? Math.sin(state.padSwapT * Math.PI) * 0.9 : 0;
+      addBox(slide, hy - 0.275, 0, 2.12, 0.045, 0.86, p.sheet, 1, { hl: state.selectedHs === 3 });
+      // Soft blue pleated stripes so the white sheet clearly reads as electrostatic cloth
+      addBox(slide, hy - 0.248, 0.25, 1.98, 0.015, 0.06, p.softBlue, 0.75);
+      addBox(slide, hy - 0.248, -0.25, 1.98, 0.015, 0.06, p.softBlue, 0.75);
+
+    // Lower snap-lock collar & front/rear buttons (finished 360°)
+    addCylinder(0, 1.42, 0, 0.165, 0.42, 'y', 16, p.accent, 1, { hl: state.selectedHs === 1 });
+    addBox(0, 1.44, 0.155, 0.13, 0.22, 0.09, p.metal, 1, { metal: true, hl: state.selectedHs === 1 });
+    addBox(0, 1.44, -0.155, 0.13, 0.16, 0.065, p.metal, 1, { metal: true, hl: state.selectedHs === 1 });
+
+    // 3-stage telescopic silver shaft
+    const ext = state.rodCur;
+    addCylinder(0, 2.06, 0, 0.105, 0.98, 'y', 14, p.metal, 1, { metal: true, hl: state.selectedHs === 2 });
+    const s2y = 2.12 + ext * 0.68;
+    addCylinder(0, s2y, 0, 0.085, 0.92, 'y', 14, p.metal, 1, { metal: true, hl: state.selectedHs === 2 });
+    addCylinder(0, s2y - 0.42, 0, 0.12, 0.10, 'y', 14, p.accent, 1, { hl: state.selectedHs === 2 });
+    const gY = 2.90 + ext * 1.25;
+    addCylinder(0, gY, 0, 0.13, 0.90, 'y', 16, p.body, 1);
+    addCylinder(0, gY + 0.48, 0, 0.115, 0.08, 'y', 14, p.accent, 1);
+    // Hanging loop hole detail at rear top of handle
+    addCylinder(0, gY + 0.34, 0, 0.056, 0.23, 'z', 10, p.accent, 1);
+
+    // Painter's depth sort
+    faces.sort((a,b) => a.z - b.z);
+    for (let i = 0; i < faces.length; i++) {
+      const f = faces[i];
+      ctx.beginPath();
+      ctx.moveTo(f.pverts[0][0], f.pverts[0][1]);
+      for (let j = 1; j < f.pverts.length; j++) ctx.lineTo(f.pverts[j][0], f.pverts[j][1]);
+      ctx.closePath();
+      if (f.wire) {
+        ctx.strokeStyle = f.hl ? 'rgba(14,165,233,1)' : 'rgba(59,130,166,0.92)';
+        ctx.lineWidth = f.hl ? 1.8 : 1.05;
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = `rgba(${f.r},${f.g},${f.b},${f.alpha})`;
+        ctx.fill();
+        ctx.strokeStyle = f.hl ? 'rgba(14,165,233,0.95)' : `rgba(30,41,59,${0.09*f.alpha})`;
+        ctx.lineWidth = f.hl ? 1.5 : 0.7;
+        ctx.stroke();
+      }
+    }
+  }
+const angle=document.querySelector('#angle');
+angle.oninput=()=>{state.yaw=angle.value/100;drawScene(0)};
+document.querySelector('#tone').onclick=()=>{state.color=state.color==='blue'?'pink':'blue';drawScene(0)};
+window.addEventListener('resize',()=>drawScene(0));drawScene(0);
+</script></html>
